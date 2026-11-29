@@ -38,6 +38,8 @@ First public cut of the Fluxer webhook builder, wearing fluxer.com's own visual 
 - Live preview rendered like a Fluxer channel message, with Markdown support: bold, italic, underline, strikethrough, clickable spoilers, inline code and code blocks, links, quotes, lists, headings and subtext.
 - Send messages straight from the browser to any Fluxer instance webhook URL, then edit the sent message in place; webhook URLs are remembered locally for quick switching.
 - Export and import message configs as JSON; drafts persist in localStorage. No accounts, no tracking.
+- Named workspaces: keep several message drafts side by side, rename and switch between them, with everything persisted in localStorage. Export every workspace into a single fluhook JSON file and import it back anywhere.
+- Interface localised into seven languages — English, Português, Español, Deutsch, Français, हिन्दी and Bahasa Indonesia — with browser-language detection and a header picker.
 - Colour picking with the same popover component as the Fluxer app itself (HSB area, hue slider, reset), plus a Fluxer-inspired wave-hook logo.
 - Identity overrides (webhook name and avatar) in their own card below the preview, and a friendlier red for destructive actions.
 - Various other UI polish
