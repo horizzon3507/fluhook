@@ -12,6 +12,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",
+    "react-aria-components": "^1.22.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5"
   },
@@ -25,5 +26,5 @@
     "vite": "^8.4.0"
   },
   "license": "AGPL-3.0",
-  "description": "Webhook builder for Fluxer \u2014 compose, preview and send webhook messages with Fluxer-native visuals"
+  "description": "Webhook builder for Fluxer — compose, preview and send webhook messages with Fluxer-native visuals"
 }

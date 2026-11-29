@@ -1,16 +1,6 @@
 import type { EmbedDraft, EmbedField } from '../lib/types'
+import { ColorField } from './ColorPicker'
 import { Button, Field, Input, TextArea } from './ui'
-
-function hexToInt(hex: string): number | undefined {
-  const clean = hex.replace('#', '').trim()
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return undefined
-  return parseInt(clean, 16)
-}
-
-function intToHexString(color?: number): string {
-  if (color === undefined) return ''
-  return `#${color.toString(16).padStart(6, '0')}`
-}
 
 export function EmbedEditor({
   embed,
@@ -42,8 +32,6 @@ export function EmbedEditor({
   const removeField = (i: number) =>
     set({ fields: (embed.fields ?? []).filter((_, j) => j !== i) })
 
-  const colorHex = intToHexString(embed.color)
-
   return (
     <div className="ledge-card-2 flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
@@ -64,23 +52,10 @@ export function EmbedEditor({
           />
         </Field>
         <Field label="Colour">
-          <div className="flex items-center gap-2">
-            <input
-              type="color"
-              value={colorHex || '#4641d9'}
-              onChange={(e) => set({ color: hexToInt(e.target.value) })}
-              className="h-9 w-12 cursor-pointer rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] p-1"
-            />
-            {embed.color !== undefined ? (
-              <button
-                type="button"
-                onClick={() => set({ color: undefined })}
-                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)]"
-              >
-                clear
-              </button>
-            ) : null}
-          </div>
+          <ColorField
+            color={embed.color}
+            onChange={(color) => set({ color })}
+          />
         </Field>
       </div>
 
