@@ -1,4 +1,4 @@
-import { useT } from '../lib/i18n'
+import { useI18n, useT } from '../lib/i18n'
 import { Markdown } from '../lib/markdown'
 import type { Embed, MessageDraft } from '../lib/types'
 import { toPayload } from '../lib/types'
@@ -107,7 +107,7 @@ function EmbedView({ embed }: { embed: Embed }) {
               {embed.footer?.text ? <span>{embed.footer.text}</span> : null}
               {embed.footer?.text && embed.timestamp ? <span>•</span> : null}
               {embed.timestamp ? (
-                <span>{new Date(embed.timestamp).toLocaleString()}</span>
+                <span>{new Date(embed.timestamp).toLocaleString(document.documentElement.lang || undefined)}</span>
               ) : null}
             </div>
           ) : null}
@@ -143,10 +143,11 @@ function Avatar({ url, name }: { url?: string; name: string }) {
 
 export function Preview({ draft }: { draft: MessageDraft }) {
   const t = useT()
+  const { lang } = useI18n()
   const payload = toPayload(draft)
   const name = payload.username?.trim() || 'fluhook'
   const now = new Date()
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const time = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
   const empty = !payload.content && !payload.embeds?.length
 
   return (

@@ -91,7 +91,9 @@ export function SendPanel({
         kind: 'error',
         text:
             err instanceof WebhookError
-              ? err.message
+              ? err.network
+                ? t('send.networkError')
+                : err.message
               : t('send.sendFailed'),
       })
     } finally {
@@ -111,7 +113,9 @@ export function SendPanel({
         kind: 'error',
         text:
             err instanceof WebhookError
-              ? err.message
+              ? err.network
+                ? t('send.networkError')
+                : err.message
               : t('send.editFailed'),
       })
     } finally {

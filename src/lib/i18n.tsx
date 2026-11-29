@@ -91,6 +91,7 @@ const en = {
   'send.sentEditable': 'Message sent — you can still edit it below.',
   'send.edited': 'Message edited.',
   'send.sendFailed': 'Unable to send. Check your connection and try again.',
+  'send.networkError': 'Network error — the instance may be unreachable or blocking browser requests (CORS).',
   'send.editFailed':
     'Unable to edit the message. Check your connection and try again.',
   'send.imported': 'Message imported.',
@@ -191,6 +192,7 @@ const pt: Dict = {
   'send.sentEditable': 'Mensagem enviada — você ainda pode editá-la abaixo.',
   'send.edited': 'Mensagem editada.',
   'send.sendFailed': 'Não foi possível enviar. Verifique sua conexão e tente de novo.',
+  'send.networkError': 'Erro de rede — a instância pode estar inacessível ou bloqueando requisições do navegador (CORS).',
   'send.editFailed':
     'Não foi possível editar a mensagem. Verifique sua conexão e tente de novo.',
   'send.imported': 'Mensagem importada.',
@@ -287,6 +289,7 @@ const es: Dict = {
   'send.sentEditable': 'Mensaje enviado — aún puedes editarlo abajo.',
   'send.edited': 'Mensaje editado.',
   'send.sendFailed': 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.',
+  'send.networkError': 'Error de red — la instancia puede estar inaccesible o bloqueando las peticiones del navegador (CORS).',
   'send.editFailed':
     'No se pudo editar el mensaje. Revisa tu conexión e inténtalo de nuevo.',
   'send.imported': 'Mensaje importado.',
@@ -384,6 +387,7 @@ const de: Dict = {
   'send.edited': 'Nachricht bearbeitet.',
   'send.sendFailed':
     'Senden fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.',
+  'send.networkError': 'Netzwerkfehler — die Instanz ist möglicherweise nicht erreichbar oder blockiert Browser-Anfragen (CORS).',
   'send.editFailed':
     'Die Nachricht konnte nicht bearbeitet werden. Prüfe deine Verbindung und versuche es erneut.',
   'send.imported': 'Nachricht importiert.',
@@ -481,6 +485,7 @@ const fr: Dict = {
   'send.edited': 'Message modifié.',
   'send.sendFailed':
     'Échec de l’envoi. Vérifiez votre connexion et réessayez.',
+  'send.networkError': 'Erreur réseau — l’instance est peut-être injoignable ou bloque les requêtes du navigateur (CORS).',
   'send.editFailed':
     'Impossible de modifier le message. Vérifiez votre connexion et réessayez.',
   'send.imported': 'Message importé.',
@@ -577,6 +582,7 @@ const hi: Dict = {
   'send.sentEditable': 'संदेश भेजा गया — आप इसे नीचे अभी भी संपादित कर सकते हैं।',
   'send.edited': 'संदेश संपादित हुआ।',
   'send.sendFailed': 'भेजा नहीं जा सका। अपना कनेक्शन जांचें और फिर कोशिश करें।',
+  'send.networkError': 'नेटवर्क त्रुटि — इंस्टेंस पहुंच से बाहर हो सकता है या ब्राउज़र अनुरोधों को ब्लॉक कर रहा है (CORS)।',
   'send.editFailed':
     'संदेश संपादित नहीं हो सका। अपना कनेक्शन जांचें और फिर कोशिश करें।',
   'send.imported': 'संदेश इम्पोर्ट हुआ।',
@@ -673,6 +679,7 @@ const id: Dict = {
   'send.sentEditable': 'Pesan terkirim — kamu masih bisa mengeditnya di bawah.',
   'send.edited': 'Pesan diedit.',
   'send.sendFailed': 'Gagal mengirim. Periksa koneksimu dan coba lagi.',
+  'send.networkError': 'Kesalahan jaringan — instansi mungkin tidak terjangkau atau memblokir permintaan browser (CORS).',
   'send.editFailed':
     'Gagal mengedit pesan. Periksa koneksimu dan coba lagi.',
   'send.imported': 'Pesan diimpor.',
