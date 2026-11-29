@@ -3,6 +3,36 @@ import { newId } from '../lib/types'
 import { EmbedEditor } from './EmbedEditor'
 import { Button, Field, TextArea } from './ui'
 
+const MD_TOKENS = [
+  '**bold**',
+  '*italic*',
+  '__underline__',
+  '~~strike~~',
+  '||spoiler||',
+  '`code`',
+  '```block```',
+  '> quote',
+  '-# subtext',
+]
+
+export function MarkdownHint() {
+  return (
+    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <span className="text-[var(--text-micro)] text-[var(--color-text-faint)]">
+        Markdown supported
+      </span>
+      {MD_TOKENS.map((t) => (
+        <code
+          key={t}
+          className="rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--color-text-muted)]"
+        >
+          {t}
+        </code>
+      ))}
+    </span>
+  )
+}
+
 const MAX_EMBEDS = 10
 
 export function Composer({
@@ -28,10 +58,7 @@ export function Composer({
 
   return (
     <div className="flex flex-col gap-5">
-      <Field
-        label="Message content"
-        hint="Markdown supported — **bold**, *italic*, __underline__, ~~strike~~, ||spoiler||, `code`, ```blocks```, > quotes, -# subtext"
-      >
+      <Field label="Message content" hint={<MarkdownHint />}>
         <TextArea
           rows={4}
           value={draft.content}

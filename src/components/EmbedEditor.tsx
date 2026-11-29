@@ -1,5 +1,6 @@
 import type { EmbedDraft, EmbedField } from '../lib/types'
 import { ColorField } from './ColorPicker'
+import { MarkdownHint } from './Composer'
 import { Button, Field, Input, TextArea } from './ui'
 
 function toLocalInputValue(iso: string): string {
@@ -74,7 +75,7 @@ export function EmbedEditor({
         />
       </Field>
 
-      <Field label="Description" hint="Markdown supported">
+      <Field label="Description" hint={<MarkdownHint />}>
         <TextArea
           rows={3}
           value={embed.description ?? ''}
