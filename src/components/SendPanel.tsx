@@ -78,7 +78,10 @@ export function SendPanel({
     } catch (err) {
       setFeedback({
         kind: 'error',
-        text: err instanceof WebhookError ? err.message : 'Something went wrong',
+        text:
+            err instanceof WebhookError
+              ? err.message
+              : 'Unable to send. Check your connection and try again.',
       })
     } finally {
       setSending(false)
@@ -95,7 +98,10 @@ export function SendPanel({
     } catch (err) {
       setFeedback({
         kind: 'error',
-        text: err instanceof WebhookError ? err.message : 'Something went wrong',
+        text:
+            err instanceof WebhookError
+              ? err.message
+              : 'Unable to edit the message. Check your connection and try again.',
       })
     } finally {
       setSending(false)
@@ -120,7 +126,7 @@ export function SendPanel({
       onLoadDraft(imported)
       setFeedback({ kind: 'success', text: 'Message imported.' })
     } else {
-      setFeedback({ kind: 'error', text: 'That file is not a fluhook message.' })
+      setFeedback({ kind: 'error', text: 'That file is not a fluhook message — use a JSON file exported from fluhook.' })
     }
   }
 
@@ -141,7 +147,7 @@ export function SendPanel({
 
       {urlInvalid ? (
         <p className="text-[var(--text-micro)] text-[var(--color-danger-text)]">
-          That does not look like a Fluxer webhook URL.
+          That doesn't look like a Fluxer webhook URL — copy it from Community settings → Webhooks.
         </p>
       ) : null}
 

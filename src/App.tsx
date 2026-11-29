@@ -41,9 +41,9 @@ export default function App() {
           Hook your community.
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-[var(--text-lead)] leading-relaxed text-white/85">
-          Craft webhook messages for Fluxer with live preview, multi-embed
-          support and zero accounts — requests go straight from your browser
-          to your instance.
+          Compose webhook messages for Fluxer and see exactly how they
+          render. Requests go straight from your browser to your instance —
+          no accounts, no tracking.
         </p>
         <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[var(--text-meta)] text-white/75">
           <span>◆ Live preview</span>
@@ -54,7 +54,8 @@ export default function App() {
       </section>
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
-        <section className="ledge-card p-5">
+        <section>
+          <div className="ledge-card p-5">
           <SectionTitle>Compose</SectionTitle>
           <div className="mt-4">
             <Composer draft={draft} onChange={setDraft} />
@@ -64,26 +65,6 @@ export default function App() {
               Reset
             </Button>
           </div>
-        </section>
-
-        <section className="lg:sticky lg:top-5">
-          <div
-            className="ledge-card overflow-hidden p-0"
-            aria-live="polite"
-          >
-            <div className="border-b border-[var(--color-border-subtle)] px-4 py-2.5">
-              <span className="text-[var(--text-micro)] font-semibold text-[var(--color-text-faint)]">
-                # your-channel
-              </span>
-            </div>
-            <Preview draft={draft} />
-          </div>
-
-          <div className="ledge-card mt-6 p-5">
-            <h3 className="mb-3 text-[var(--text-subheading)] font-bold text-[var(--color-text-strong)]">
-              Send
-            </h3>
-            <SendPanel draft={draft} onLoadDraft={setDraft} />
           </div>
 
           <div className="ledge-card mt-6 p-5">
@@ -109,6 +90,27 @@ export default function App() {
                 />
               </Field>
             </div>
+          </div>
+        </section>
+
+        <section className="lg:sticky lg:top-5">
+          <div
+            className="ledge-card overflow-hidden p-0"
+            aria-live="polite"
+          >
+            <div className="border-b border-[var(--color-border-subtle)] px-4 py-2.5">
+              <span className="text-[var(--text-micro)] font-semibold text-[var(--color-text-faint)]">
+                # your-channel
+              </span>
+            </div>
+            <Preview draft={draft} />
+          </div>
+
+          <div className="ledge-card mt-6 p-5">
+            <h3 className="mb-3 text-[var(--text-subheading)] font-bold text-[var(--color-text-strong)]">
+              Send
+            </h3>
+            <SendPanel draft={draft} onLoadDraft={setDraft} />
           </div>
         </section>
       </div>
