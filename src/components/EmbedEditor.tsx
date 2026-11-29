@@ -2,6 +2,13 @@ import type { EmbedDraft, EmbedField } from '../lib/types'
 import { ColorField } from './ColorPicker'
 import { Button, Field, Input, TextArea } from './ui'
 
+function toLocalInputValue(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 export function EmbedEditor({
   embed,
   index,
@@ -137,7 +144,7 @@ export function EmbedEditor({
       <Field label="Timestamp" hint="ISO date, shown next to the footer">
         <Input
           type="datetime-local"
-          value={embed.timestamp ? embed.timestamp.slice(0, 16) : ''}
+          value={embed.timestamp ? toLocalInputValue(embed.timestamp) : ''}
           onChange={(e) =>
             set({
               timestamp: e.target.value
