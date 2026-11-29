@@ -1,7 +1,7 @@
 {
   "name": "fluhook",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,5 +23,7 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
-  }
+  },
+  "license": "AGPL-3.0",
+  "description": "Webhook builder for Fluxer \u2014 compose, preview and send webhook messages with Fluxer-native visuals"
 }
