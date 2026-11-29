@@ -33,6 +33,23 @@ export default function App() {
         </a>
       </header>
 
+      <section className="pb-10 pt-8 text-center">
+        <h1 className="text-[var(--text-display)] font-bold leading-[1.06] tracking-[-0.02em] text-white">
+          Hook your community.
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-[var(--text-lead)] leading-relaxed text-white/85">
+          Craft webhook messages for Fluxer with live preview, multi-embed
+          support and zero accounts — requests go straight from your browser
+          to your instance.
+        </p>
+        <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[var(--text-meta)] text-white/75">
+          <span>◆ Live preview</span>
+          <span>◆ Multi-embed</span>
+          <span>◆ No tracking</span>
+          <span>◆ AGPL open source</span>
+        </div>
+      </section>
+
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section className="ledge-card p-5">
           <SectionTitle>Compose</SectionTitle>
@@ -64,6 +81,30 @@ export default function App() {
           </div>
         </section>
       </div>
+
+      <footer className="mt-16 border-t border-white/20 pt-6 pb-4 text-center text-[var(--text-micro)] text-white/60">
+        <p>
+          fluhook is free and open source under the{' '}
+          <a
+            href="https://github.com/horizzon3507/fluhook/blob/main/LICENSE"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="text-white/85 underline underline-offset-2 hover:text-white"
+          >
+            AGPL licence
+          </a>
+          , like{' '}
+          <a
+            href="https://fluxer.com"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="text-white/85 underline underline-offset-2 hover:text-white"
+          >
+            Fluxer
+          </a>{' '}
+          itself. Not affiliated with Fluxer.
+        </p>
+      </footer>
     </div>
   )
 }
