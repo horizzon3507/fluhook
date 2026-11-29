@@ -1,7 +1,7 @@
 import type { MessageDraft } from '../lib/types'
 import { newId } from '../lib/types'
 import { EmbedEditor } from './EmbedEditor'
-import { Button, Field, Input, TextArea } from './ui'
+import { Button, Field, TextArea } from './ui'
 
 const MAX_EMBEDS = 10
 
@@ -39,23 +39,6 @@ export function Composer({
           placeholder="Write your message…"
         />
       </Field>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Webhook name override" hint="Defaults to the webhook's own name">
-          <Input
-            value={draft.username}
-            onChange={(e) => set({ username: e.target.value })}
-            placeholder="Captain Hook"
-          />
-        </Field>
-        <Field label="Avatar URL override">
-          <Input
-            value={draft.avatarUrl}
-            onChange={(e) => set({ avatarUrl: e.target.value })}
-            placeholder="https://…"
-          />
-        </Field>
-      </div>
 
       <div className="flex flex-col gap-4">
         {draft.embeds.map((embed, i) => (
