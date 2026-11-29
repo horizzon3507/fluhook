@@ -24,9 +24,11 @@ type Feedback =
 
 export function SendPanel({
   draft,
+  workspaceId,
   onLoadDraft,
 }: {
   draft: MessageDraft
+  workspaceId?: string
   onLoadDraft: (draft: MessageDraft) => void
 }) {
   const t = useT()
@@ -43,6 +45,13 @@ export function SendPanel({
       setLastMessageId(null)
     }
   }, [draft])
+
+  // the sent-message id belongs to the workspace it was sent from — editing
+  // it with another workspace's draft would overwrite the wrong message
+  useEffect(() => {
+    setFeedback(null)
+    setLastMessageId(null)
+  }, [workspaceId])
 
   useEffect(() => {
     const hooks = loadWebhooks()

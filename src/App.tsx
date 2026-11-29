@@ -240,7 +240,7 @@ function Shell() {
             <h3 className="mb-3 text-[var(--text-subheading)] font-bold text-[var(--color-text-strong)]">
               {t('send.title')}
             </h3>
-            <SendPanel draft={draft} onLoadDraft={setDraft} />
+            <SendPanel draft={draft} workspaceId={activeId} onLoadDraft={setDraft} />
           </div>
         </section>
       </div>
