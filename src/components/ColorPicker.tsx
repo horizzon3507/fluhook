@@ -36,16 +36,27 @@ function Popover({
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+      const path = e.composedPath()
+      if (ref.current && !path.includes(ref.current)) onClose()
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('mousedown', handler)
     document.addEventListener('keydown', esc)
+    // The field rows are wrapped in <label> elements; without this, a click
+    // inside the popover bubbles to the label, whose native activation
+    // behavior fires a synthetic click on the swatch button and closes us.
+    const el = ref.current
+    const stopClick = (e: Event) => {
+      e.stopPropagation()
+      e.preventDefault()
+    }
+    el?.addEventListener('click', stopClick)
     return () => {
       document.removeEventListener('mousedown', handler)
       document.removeEventListener('keydown', esc)
+      el?.removeEventListener('click', stopClick)
     }
   }, [onClose])
 
