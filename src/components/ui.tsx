@@ -58,17 +58,24 @@ TextArea.displayName = 'TextArea'
 
 export function Field({
   label,
+  suffix,
   hint,
   children,
 }: {
   label: string
+  suffix?: ReactNode
   hint?: ReactNode
   children: ReactNode
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <span className="mb-1.5 flex items-baseline gap-2 text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
         {label}
+        {suffix ? (
+          <span className="font-normal normal-case tracking-normal text-[var(--color-text-faint)]">
+            {suffix}
+          </span>
+        ) : null}
       </span>
       {children}
       {hint ? (

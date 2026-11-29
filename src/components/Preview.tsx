@@ -1,3 +1,4 @@
+import { useT } from '../lib/i18n'
 import { Markdown } from '../lib/markdown'
 import type { Embed, MessageDraft } from '../lib/types'
 import { toPayload } from '../lib/types'
@@ -141,6 +142,7 @@ function Avatar({ url, name }: { url?: string; name: string }) {
 }
 
 export function Preview({ draft }: { draft: MessageDraft }) {
+  const t = useT()
   const payload = toPayload(draft)
   const name = payload.username?.trim() || 'fluhook'
   const now = new Date()
@@ -159,12 +161,12 @@ export function Preview({ draft }: { draft: MessageDraft }) {
             App
           </span>
           <span className="text-[0.72rem] text-[var(--color-text-faint)]">
-            Today at {time}
+            {t('preview.today')} {time}
           </span>
         </div>
         {empty ? (
           <div className="mt-0.5 text-[0.95rem] italic text-[var(--color-text-faint)]">
-            Your message preview appears here…
+            {t('preview.empty')}
           </div>
         ) : (
           <>
