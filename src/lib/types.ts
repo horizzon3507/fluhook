@@ -58,7 +58,9 @@ export function toPayload(draft: MessageDraft): WebhookMessage {
   if (draft.content.trim()) payload.content = draft.content
   if (draft.username.trim()) payload.username = draft.username
   if (draft.avatarUrl.trim()) payload.avatar_url = draft.avatarUrl
-  const embeds = draft.embeds.map(({ id: _id, ...embed }) => cleanEmbed(embed))
+  const embeds = draft.embeds
+    .map(({ id: _id, ...embed }) => cleanEmbed(embed))
+    .filter((embed) => Object.keys(embed).length > 0)
   if (embeds.length) payload.embeds = embeds
   return payload
 }
