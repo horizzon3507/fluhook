@@ -283,6 +283,10 @@ body {
   outline-offset: 2px;
 }
 
+.break-anywhere {
+  overflow-wrap: anywhere;
+}
+
 /* scrollbars */
 ::-webkit-scrollbar {
   width: 12px;

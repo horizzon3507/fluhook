@@ -35,12 +35,12 @@ function EmbedView({ embed }: { embed: Embed }) {
                   href={embed.author.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="text-[0.85rem] font-semibold text-[var(--color-text-strong)] hover:underline"
+                  className="break-anywhere text-[0.85rem] font-semibold text-[var(--color-text-strong)] hover:underline"
                 >
                   {embed.author.name}
                 </a>
               ) : (
-                <span className="text-[0.85rem] font-semibold text-[var(--color-text-strong)]">
+                <span className="break-anywhere text-[0.85rem] font-semibold text-[var(--color-text-strong)]">
                   {embed.author.name}
                 </span>
               )}
@@ -52,12 +52,12 @@ function EmbedView({ embed }: { embed: Embed }) {
                 href={embed.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="block text-[0.95rem] font-semibold text-[var(--color-text-accent)] hover:underline"
+                className="break-anywhere block text-[0.95rem] font-semibold text-[var(--color-text-accent)] hover:underline"
               >
                 {embed.title}
               </a>
             ) : (
-              <div className="text-[0.95rem] font-semibold text-[var(--color-text-strong)]">
+              <div className="break-anywhere text-[0.95rem] font-semibold text-[var(--color-text-strong)]">
                 {embed.title}
               </div>
             )
