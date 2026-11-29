@@ -42,7 +42,18 @@ function inlineNodes(text: string, keyBase: string): ReactNode[] {
 
     const bare = rest.match(/^(https?:\/\/[^\s<]+)/)
     if (bare) {
-      pushLink(bare[1], bare[1])
+      flush()
+      nodes.push(
+        <a
+          key={`${keyBase}-${key++}`}
+          href={bare[1]}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-[var(--color-text-accent)] hover:underline"
+        >
+          {bare[1]}
+        </a>,
+      )
       i += bare[0].length
       continue
     }
@@ -61,8 +72,9 @@ function inlineNodes(text: string, keyBase: string): ReactNode[] {
             <em>{children}</em>
           </strong>,
         )
-      else if (mark === '**' || mark === '__')
+      else if (mark === '**')
         nodes.push(<strong key={k}>{children}</strong>)
+      else if (mark === '__') nodes.push(<u key={k}>{children}</u>)
       else if (mark === '*' || mark === '_')
         nodes.push(<em key={k}>{children}</em>)
       else if (mark === '~~') nodes.push(<s key={k}>{children}</s>)
@@ -193,5 +205,5 @@ export function Markdown({ text }: { text: string }) {
     blocks.push(renderBlock(line, `b${key++}`))
     i += 1
   }
-  return <div className="leading-[1.45] break-words">{blocks}</div>
+  return <div className="break-anywhere leading-[1.45]">{blocks}</div>
 }
