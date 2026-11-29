@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+/* ── Radio Canada Big — the typeface of fluxer.com ─────────────────────── */
+
+@font-face {
+  font-family: 'Radio Canada Big';
+  src: url('/fonts/RadioCanadaBig-latin.woff2') format('woff2');
+  font-display: optional;
+  font-weight: 400 700;
+  font-style: normal;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Radio Canada Big';
+  src: url('/fonts/RadioCanadaBig-latin-ext.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400 700;
+  font-style: normal;
+  unicode-range: U+0100-010E, U+0110-013C, U+013F-0164, U+0166-02BA, U+02BD-02C5,
+    U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ── Design tokens, extracted from fluxer.com's own stylesheet ─────────── */
+
+@theme {
+  --font-sans: 'Radio Canada Big', 'Noto Sans', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+
+  /* indigo scale */
+  --color-indigo-0: #fcfdff;
+  --color-indigo-1: #eff3ff;
+  --color-indigo-2: #dde5ff;
+  --color-indigo-3: #c6d2ff;
+  --color-indigo-4: #acbdff;
+  --color-indigo-5: #92a6fd;
+  --color-indigo-6: #7b8ef8;
+  --color-indigo-7: #6777f2;
+  --color-indigo-8: #535aeb;
+  --color-indigo-9: #4641d9;
+  --color-indigo-10: #3d38c2;
+  --color-indigo-11: #3631a9;
+  --color-indigo-12: #2f2b94;
+  --color-indigo-13: #292580;
+  --color-indigo-14: #231f6c;
+  --color-indigo-15: #1d1a5b;
+  --color-indigo-16: #19164e;
+  --color-indigo-17: #151242;
+  --color-indigo-18: #121039;
+  --color-indigo-19: #0f0d32;
+  --color-indigo-20: #0d0b2b;
+  --color-indigo-21: #0b0925;
+  --color-indigo-22: #090820;
+  --color-indigo-23: #07061b;
+  --color-indigo-24: #060516;
+
+  /* neutral scale */
+  --color-neutral-0: #fdfdff;
+  --color-neutral-1: #f2f3f8;
+  --color-neutral-2: #e5e6eb;
+  --color-neutral-3: #d3d4d9;
+  --color-neutral-4: #bfc0c7;
+  --color-neutral-5: #aaacb4;
+  --color-neutral-6: #9598a2;
+  --color-neutral-7: #838691;
+  --color-neutral-8: #6e717e;
+  --color-neutral-9: #5b5f6c;
+  --color-neutral-10: #51535f;
+  --color-neutral-11: #464853;
+  --color-neutral-12: #3d3f48;
+  --color-neutral-13: #34363e;
+  --color-neutral-14: #2c2d34;
+  --color-neutral-15: #25262c;
+  --color-neutral-16: #1f2025;
+  --color-neutral-17: #1a1b1f;
+  --color-neutral-18: #16171b;
+  --color-neutral-19: #131417;
+  --color-neutral-20: #101114;
+  --color-neutral-21: #0d0e11;
+
+  /* surfaces (dark, indigo-tinted) */
+  --color-surface-0: oklch(18.5% .058 280);
+  --color-surface-0-ledge: oklch(13.5% .044 281);
+  --color-surface-0-hover: oklch(21% .065 280);
+  --color-surface-1: oklch(20.5% .065 280);
+  --color-surface-1-ledge: oklch(15.5% .049 281);
+  --color-surface-2: oklch(23.5% .078 279.5);
+  --color-surface-2-ledge: oklch(17.5% .058 281);
+  --color-surface-2-hover: oklch(25.5% .086 279.5);
+  --color-surface-4: oklch(30% .115 278.5);
+  --color-surface-4-ledge: oklch(22.5% .086 280);
+  --color-surface-4-hover: oklch(32.5% .126 278.5);
+
+  /* text */
+  --color-text-strong: oklch(98.5% .004 275);
+  --color-text-copy: oklch(94% .014 276);
+  --color-text-muted: oklch(90% .022 277);
+  --color-text-faint: oklch(72% .035 277);
+  --color-text-accent: oklch(80% .12 277);
+
+  /* borders */
+  --color-border-subtle: oklch(34% .08 279);
+  --color-border-strong: oklch(66% .11 277);
+
+  /* accent */
+  --color-accent-face: #4641d9;
+  --color-accent-hover: oklch(53% .255 275);
+  --color-accent-press: oklch(45% .235 276.5);
+  --color-accent-ledge: oklch(33% .165 279);
+  --color-accent-on: oklch(99% .004 275);
+
+  /* status */
+  --color-success-text: oklch(83% .14 155);
+  --color-success-surface: oklch(25.5% .055 158);
+  --color-success-border: oklch(70% .16 155);
+  --color-danger-text: oklch(80% .115 22);
+  --color-danger-surface: oklch(25.5% .065 20);
+  --color-danger-border: oklch(65% .19 24);
+
+  /* type scale */
+  --text-display: clamp(2.375rem, 1.68rem + 2.9vw, 4rem);
+  --text-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+  --text-heading: clamp(1.25rem, 1.15rem + .45vw, 1.5rem);
+  --text-subheading: 1.0625rem;
+  --text-lead: clamp(1.0625rem, 1rem + .32vw, 1.25rem);
+  --text-body: 1rem;
+  --text-meta: .9375rem;
+  --text-micro: .8125rem;
+
+  /* radii */
+  --radius-xs: .5rem;
+  --radius-s: .75rem;
+  --radius-m: 1rem;
+  --radius-l: 1.25rem;
+  --radius-xl: 1.5rem;
+}
+
+:root {
+  /* r3d — fluxer's raised-3d control effect */
+  --r3d-bevel-light: oklch(100% 0 0 / .42);
+  --r3d-bevel-shade: oklch(15% .08 280 / .22);
+  --r3d-drop: 0 1px 0 oklch(12% .08 280 / .35);
+  --r3d-ease: cubic-bezier(.22, 1, .36, 1);
+  --r3d-time: .24s;
+  --r3d-press-time: 90ms;
+  --r3d-lift: 1px;
+  --r3d-press: 3px;
+  --ledge-s: 4px;
+  --ledge-m: 6px;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background-color: oklch(28% .145 277);
+  background-image: linear-gradient(
+    to bottom in oklch,
+    #4641d9 0%,
+    oklch(40% .21 276.5) 45%,
+    oklch(28% .145 277) 100%
+  );
+  background-attachment: fixed;
+  color: var(--color-text-copy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: oklch(53% .255 275 / .45);
+  color: var(--color-text-strong);
+}
+
+/* ── r3d controls ──────────────────────────────────────────────────────── */
+
+.r3d {
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    inset 0 1px 0 var(--r3d-bevel-light),
+    inset 0 -2px 0 var(--r3d-bevel-shade),
+    var(--r3d-drop);
+  transition-property: transform, box-shadow, background-color, border-color, color;
+  transition-duration: var(--r3d-time);
+  transition-timing-function: var(--r3d-ease);
+}
+
+.r3d:hover:not(:disabled) {
+  transform: translateY(calc(-1 * var(--r3d-lift)));
+}
+
+.r3d:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    inset 0 2px 0 var(--r3d-bevel-shade),
+    var(--r3d-drop);
+  transition-duration: var(--r3d-press-time);
+  transform: translateY(0);
+}
+
+.r3d:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.r3d-accent {
+  background-color: var(--color-accent-face);
+  color: var(--color-accent-on);
+}
+
+.r3d-accent:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.r3d-accent:active:not(:disabled) {
+  background-color: var(--color-accent-press);
+}
+
+.r3d-tile {
+  background-color: var(--color-surface-4);
+  color: var(--color-text-strong);
+}
+
+.r3d-tile:hover:not(:disabled) {
+  background-color: var(--color-surface-4-hover);
+}
+
+.r3d-quiet {
+  background-color: var(--color-surface-2);
+  color: var(--color-text-copy);
+}
+
+.r3d-quiet:hover:not(:disabled) {
+  background-color: var(--color-surface-2-hover);
+}
+
+/* ledged card — surface on a darker base, fluxer's signature card */
+.ledge-card {
+  background-color: var(--color-surface-1);
+  box-shadow: 0 var(--ledge-m) 0 var(--color-surface-1-ledge);
+  border-radius: var(--radius-l);
+}
+
+.ledge-card-2 {
+  background-color: var(--color-surface-2);
+  box-shadow: 0 var(--ledge-s) 0 var(--color-surface-2-ledge);
+  border-radius: var(--radius-m);
+}
+
+/* fields */
+.flux-field {
+  background-color: var(--color-surface-0);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-s);
+  color: var(--color-text-strong);
+  transition: border-color var(--r3d-time) var(--r3d-ease),
+    box-shadow var(--r3d-time) var(--r3d-ease);
+}
+
+.flux-field::placeholder {
+  color: var(--color-text-faint);
+}
+
+.flux-field:hover {
+  border-color: oklch(60% .1 277);
+}
+
+.flux-field:focus {
+  outline: none;
+  border-color: var(--color-accent-hover);
+  box-shadow: 0 0 0 3px oklch(53% .255 275 / .35);
+}
+
+/* focus ring everywhere */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-text-accent);
+  outline-offset: 2px;
+}
+
+.break-anywhere {
+  overflow-wrap: anywhere;
+}
+
+/* scrollbars */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-4);
+  border-radius: 999px;
+  border: 3px solid var(--color-surface-0);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

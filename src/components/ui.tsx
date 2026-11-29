@@ -1,0 +1,99 @@
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react'
+
+type ButtonVariant = 'accent' | 'tile' | 'quiet' | 'danger'
+
+const buttonVariants: Record<ButtonVariant, string> = {
+  accent: 'r3d-accent',
+  tile: 'r3d-tile',
+  quiet: 'r3d-quiet',
+  danger:
+    'bg-[oklch(55%_.17_25)] text-white hover:bg-[oklch(60%_.19_25)] active:bg-[oklch(50%_.16_25)]',
+}
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = 'accent', className = '', type = 'button', ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      className={`r3d inline-flex items-center justify-center gap-2 rounded-[var(--radius-s)] px-4 py-2 text-[var(--text-meta)] font-semibold select-none ${buttonVariants[variant]} ${className}`}
+      {...props}
+    />
+  ),
+)
+Button.displayName = 'Button'
+
+export const Input = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement>
+>(({ className = '', ...props }, ref) => (
+  <input
+    ref={ref}
+    className={`flux-field w-full px-3 py-2 text-[var(--text-meta)] ${className}`}
+    {...props}
+  />
+))
+Input.displayName = 'Input'
+
+export const TextArea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement>
+>(({ className = '', ...props }, ref) => (
+  <textarea
+    ref={ref}
+    className={`flux-field w-full px-3 py-2 text-[var(--text-meta)] leading-relaxed resize-y ${className}`}
+    {...props}
+  />
+))
+TextArea.displayName = 'TextArea'
+
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string
+  hint?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+        {label}
+      </span>
+      {children}
+      {hint ? (
+        <span className="mt-1 block text-[var(--text-micro)] text-[var(--color-text-faint)]">
+          {hint}
+        </span>
+      ) : null}
+    </label>
+  )
+}
+
+export function Card({
+  children,
+  className = '',
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return <div className={`ledge-card p-5 ${className}`}>{children}</div>
+}
+
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-[var(--text-heading)] font-bold leading-snug text-[var(--color-text-strong)]">
+      {children}
+    </h2>
+  )
+}
