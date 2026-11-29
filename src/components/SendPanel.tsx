@@ -36,6 +36,13 @@ export function SendPanel({
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    if (isEmpty(toPayload(draft))) {
+      setFeedback(null)
+      setLastMessageId(null)
+    }
+  }, [draft])
+
+  useEffect(() => {
     const hooks = loadWebhooks()
     setSaved(hooks)
     if (hooks.length && !webhookUrl) setWebhookUrl(hooks[0].url)
