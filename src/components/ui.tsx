@@ -13,7 +13,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
   tile: 'r3d-tile',
   quiet: 'r3d-quiet',
   danger:
-    'bg-[var(--color-danger-surface)] text-[var(--color-danger-text)] hover:bg-[oklch(29%_.075_20)]',
+    'bg-[oklch(55%_.17_25)] text-white hover:bg-[oklch(60%_.19_25)] active:bg-[oklch(50%_.16_25)]',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
