@@ -4,6 +4,7 @@ Webhook builder for Fluxer — compose, preview and send webhook messages with F
 
 ## Recursos
 
+- Landing page em português com entrada direta para o composer
 - Composer visual em português para mensagens de webhook do Fluxer
 - Prévia aproximada do chat com nome, avatar, markdown simples, embeds e anexos
 - Embeds ricos com autor, cor, imagens, miniatura, rodapé e até 25 campos por embed
