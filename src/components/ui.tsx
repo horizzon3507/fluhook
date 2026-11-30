@@ -1,4 +1,4 @@
-import ClickSpark from './bits/ClickSpark'
+import SpecularButton from './bits/SpecularButton'
 import {
   forwardRef,
   type ButtonHTMLAttributes,
@@ -9,12 +9,11 @@ import {
 
 type ButtonVariant = 'accent' | 'tile' | 'quiet' | 'danger'
 
-const buttonVariants: Record<ButtonVariant, string> = {
-  accent: 'r3d-accent',
-  tile: 'r3d-tile',
-  quiet: 'r3d-quiet',
-  danger:
-    'bg-[oklch(55%_.17_25)] text-white hover:bg-[oklch(60%_.19_25)] active:bg-[oklch(50%_.16_25)]',
+const specularVariants: Record<ButtonVariant, { tint: string; tintOpacity: number; textColor: string; lineColor: string; baseColor: string }> = {
+  accent: { tint: '#fb923c', tintOpacity: 0.22, textColor: '#ffffff', lineColor: '#fdba74', baseColor: '#7c2d12' },
+  tile: { tint: '#ffffff', tintOpacity: 0.07, textColor: '#f5f5f5', lineColor: '#ffffff', baseColor: '#525252' },
+  quiet: { tint: '#ffffff', tintOpacity: 0.04, textColor: '#e8e6e3', lineColor: '#ffffff', baseColor: '#525252' },
+  danger: { tint: '#f87171', tintOpacity: 0.16, textColor: '#fecaca', lineColor: '#f87171', baseColor: '#7f1d1d' },
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -22,26 +21,22 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'accent', className = '', type = 'button', children, ...props }, ref) => (
-    <button
-      ref={ref}
+  ({ variant = "accent", className = "", type = "button", children, onClick, disabled }, _ref) => (
+    <SpecularButton
+      size="sm"
+      radius={10}
+      intensity={0}
+      idleIntensity={0.22}
+      followMouse
+      proximity={200}
+      disabled={disabled}
       type={type}
-      className={`r3d inline-flex items-center justify-center gap-2 rounded-[var(--radius-s)] px-4 py-2 text-[var(--text-meta)] font-semibold select-none ${buttonVariants[variant]} ${className}`}
-      {...props}
+      onClick={onClick as never}
+      className={className}
+      {...specularVariants[variant]}
     >
-      <ClickSpark
-        sparkColor={variant === 'accent' ? '#431407' : '#fb923c'}
-        sparkCount={9}
-        sparkRadius={18}
-        sparkSize={9}
-        duration={380}
-        easing="ease-out"
-        shape="line"
-        className="inline-flex items-center justify-center gap-2"
-      >
-        {children}
-      </ClickSpark>
-    </button>
+      {children}
+    </SpecularButton>
   ),
 )
 Button.displayName = 'Button'

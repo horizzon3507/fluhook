@@ -19,7 +19,9 @@ declare interface SpecularButtonProps {
   followMouse?: boolean
   autoAnimate?: boolean
   proximity?: number
-  onClick?: () => void
+  onClick?: (e: unknown) => void
+  disabled?: boolean
+  type?: "button" | "submit" | "reset"
   className?: string
   style?: CSSProperties
 }
