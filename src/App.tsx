@@ -3,6 +3,7 @@ import Beams from './components/bits/Beams'
 import PillNav from './components/bits/PillNav'
 import SpotlightCard from './components/bits/SpotlightCard'
 import SpecularButton from './components/bits/SpecularButton'
+import HeroDemo from './components/HeroDemo'
 import { Preview } from './components/Preview'
 import { I18nProvider, useT } from './lib/i18n'
 import type { MessageDraft } from './lib/types'
@@ -122,9 +123,10 @@ function Shell() {
           aria-hidden="true"
           style={{ background: 'radial-gradient(ellipse 62% 52% at 50% 52%, rgb(13 11 9 / .72) 0%, rgb(13 11 9 / .38) 55%, transparent 100%)' }}
         />
-        <div className="relative flex flex-col items-center gap-5 px-6 text-center">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
+          <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
           <img src="/favicon.svg" alt="" className="h-10 w-10" />
-          <h1 className="max-w-3xl text-[clamp(2.2rem,1.4rem+3.4vw,4rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-white">
+          <h1 className="max-w-3xl text-[clamp(2.2rem,1.4rem+3.4vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-white">
             <BlurText
               key={t('hero.title')}
               text={t('hero.title')}
@@ -174,6 +176,10 @@ function Shell() {
             >
               GitHub
             </SpecularButton>
+          </div>
+          </div>
+          <div className="hidden justify-center lg:flex">
+            <HeroDemo />
           </div>
         </div>
         <div className="absolute bottom-8 text-white/40" aria-hidden="true">
