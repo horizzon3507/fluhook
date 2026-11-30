@@ -1,10 +1,34 @@
 import BlurText from './components/bits/BlurText'
+import PillNav from './components/bits/PillNav'
 import Lightfall from './components/bits/Lightfall'
 import { I18nProvider } from './lib/i18n'
 
 function Shell() {
   return (
     <div className="relative flex min-h-screen items-center justify-center">
+      <div className="fixed inset-x-0 top-4 z-20 flex justify-center px-4">
+        <PillNav
+          logo="/favicon.svg"
+          logoAlt="fluhook"
+          logoHref="#top"
+          items={[
+            { label: 'Compose', href: '#compose' },
+            { label: 'Preview', href: '#preview' },
+            { label: 'Send', href: '#send' },
+            { label: 'GitHub', href: 'https://github.com/horizzon3507/fluhook' },
+          ]}
+          theme="dark"
+          layout="split"
+          itemStyle="pill"
+          hoverEffect="fill"
+          indicator="dot"
+          surface="glass"
+          size="md"
+          highlightColor="#fb923c"
+          barColor="#1a1713"
+          textColor="#fef3c7"
+        />
+      </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
         <Lightfall
           colors={['#fdba74', '#fb923c', '#fef3c7']}
