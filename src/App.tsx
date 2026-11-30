@@ -313,10 +313,79 @@ function Shell() {
         </p>
       ) : null}
 
-      <footer className="mt-16 border-t border-[var(--color-border-subtle)] pt-6 pb-4 text-[var(--text-micro)] text-[var(--color-text-faint)]">
-        <p>
-          {footerNodes} {t('footer.disclaimer')}
-        </p>
+      <footer className="relative mt-20 pb-8">
+        <svg
+          viewBox="0 0 560 28"
+          className="absolute -top-2 left-0 h-7 w-full text-[var(--color-border-strong)]"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 14 C 23 4, 47 4, 70 14 S 116 24, 140 14 S 186 4, 210 14 S 256 24, 280 14 S 326 4, 350 14 S 396 24, 420 14 S 466 4, 490 14 S 536 24, 560 14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeOpacity="0.35"
+          />
+        </svg>
+        <div className="grid gap-10 pt-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <img src="/favicon.svg" alt="" className="h-7 w-7" />
+              <span className="text-[15px] font-semibold tracking-tight text-[var(--color-text-strong)]">fluhook</span>
+            </div>
+            <p className="mt-3 max-w-xs text-[var(--text-micro)] leading-relaxed text-[var(--color-text-faint)]">
+              {t('hero.tagline')}
+            </p>
+          </div>
+          <nav aria-label="Project" className="text-[var(--text-micro)]">
+            <h4 className="text-[var(--text-micro)] font-medium text-[var(--color-text-muted)]">Project</h4>
+            <ul className="mt-3 space-y-2">
+              {[
+                ['GitHub', 'https://github.com/horizzon3507/fluhook'],
+                ['Issues', 'https://github.com/horizzon3507/fluhook/issues'],
+                [t('footer.agpl'), 'https://github.com/horizzon3507/fluhook/blob/main/LICENSE'],
+                ['Changelog', 'https://github.com/horizzon3507/fluhook/blob/main/CHANGELOG.md'],
+              ].map(([label, href]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-[var(--color-text-faint)] transition-colors duration-150 hover:text-[var(--color-text-strong)]"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Fluxer" className="text-[var(--text-micro)]">
+            <h4 className="text-[var(--text-micro)] font-medium text-[var(--color-text-muted)]">Fluxer</h4>
+            <ul className="mt-3 space-y-2">
+              {[
+                ['fluxer.com', 'https://fluxer.com'],
+                ['React Bits', 'https://reactbits.dev'],
+              ].map(([label, href]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-[var(--color-text-faint)] transition-colors duration-150 hover:text-[var(--color-text-strong)]"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div className="mt-10 border-t border-[var(--color-border-subtle)] pt-5 text-[var(--text-micro)] text-[var(--color-text-faint)]">
+          <p>
+            {footerNodes} {t('footer.disclaimer')}
+          </p>
+        </div>
       </footer>
     </div>
   )
