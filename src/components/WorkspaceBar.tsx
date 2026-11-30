@@ -86,7 +86,7 @@ export function WorkspaceBar({
             if (ws) onSelect(ws.id)
           }}
           theme="dark"
-          color="#f68b3c"
+          color="#fb923c"
           size="sm"
           frame
           particleCount={14}

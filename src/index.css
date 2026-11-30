@@ -28,18 +28,18 @@
   --color-text-copy: oklch(92% 0.006 70);
   --color-text-muted: oklch(78% 0.006 70);
   --color-text-faint: oklch(60% 0.006 70);
-  --color-text-accent: oklch(85% .13 70);
+  --color-text-accent: #fef3c7;
 
   /* borders */
   --color-border-subtle: oklch(100% 0 0 / .08);
   --color-border-strong: oklch(100% 0 0 / .16);
 
   /* accent — bioluminescent teal */
-  --color-accent-face: oklch(80% .155 62);
-  --color-accent-hover: oklch(85% .155 62);
-  --color-accent-press: oklch(72% .15 62);
-  --color-accent-ledge: oklch(58% .13 62);
-  --color-accent-on: oklch(20% .04 62);
+  --color-accent-face: #fb923c;
+  --color-accent-hover: #fdba74;
+  --color-accent-press: #f97316;
+  --color-accent-ledge: #7c2d12;
+  --color-accent-on: #431407;
 
   /* status */
   --color-success-text: oklch(85% .13 160);
@@ -106,7 +106,7 @@ body {
 }
 
 ::selection {
-  background: oklch(78% .16 58 / .35);
+  background: rgb(251 146 60 / .35);
   color: var(--color-text-strong);
 }
 
@@ -197,8 +197,8 @@ body {
 
 .flux-field:focus {
   outline: none;
-  border-color: oklch(78% .16 58 / .6);
-  box-shadow: 0 0 0 3px oklch(78% .16 58 / .15);
+  border-color: rgb(251 146 60 / .6);
+  box-shadow: 0 0 0 3px rgb(251 146 60 / .15);
 }
 
 /* focus ring everywhere */

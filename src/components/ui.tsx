@@ -30,7 +30,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       {...props}
     >
       <ClickSpark
-        sparkColor={variant === 'accent' ? '#1c1109' : '#f68b3c'}
+        sparkColor={variant === 'accent' ? '#431407' : '#fb923c'}
         sparkCount={9}
         sparkRadius={18}
         sparkSize={9}

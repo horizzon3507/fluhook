@@ -191,8 +191,8 @@ function Shell() {
         >
         <MicroSlats
           preset="swell"
-          color="#1c1109"
-          glintColor="#e8853d"
+          color="#431407"
+          glintColor="#fb923c"
           backgroundColor="transparent"
           slatWidth={9}
           slatHeight={22}
