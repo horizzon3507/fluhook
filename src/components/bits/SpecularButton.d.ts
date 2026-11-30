@@ -17,6 +17,7 @@ declare interface SpecularButtonProps {
   thickness?: number
   glow?: number
   followMouse?: boolean
+  autoAnimate?: boolean
   proximity?: number
   onClick?: () => void
   className?: string

@@ -143,8 +143,9 @@ function Shell() {
               textColor="#ffffff"
               lineColor="#fdba74"
               baseColor="#7c2d12"
-              intensity={0}
+              intensity={0.9}
               idleIntensity={0.35}
+              autoAnimate
               glow={1}
               followMouse
               proximity={250}
@@ -259,8 +260,9 @@ function Shell() {
               textColor="#ffffff"
               lineColor="#fdba74"
               baseColor="#7c2d12"
-              intensity={0}
+              intensity={0.9}
               idleIntensity={0.35}
+              autoAnimate
               followMouse
               proximity={250}
               onClick={() => window.open('https://github.com/horizzon3507/fluhook', '_blank', 'noopener')}
