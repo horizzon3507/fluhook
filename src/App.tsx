@@ -4,9 +4,16 @@ import PillNav from './components/bits/PillNav'
 import SpotlightCard from './components/bits/SpotlightCard'
 import SpecularButton from './components/bits/SpecularButton'
 import HeroDemo from './components/HeroDemo'
+import AppPage from './pages/AppPage'
 import { Preview } from './components/Preview'
 import { I18nProvider, useT } from './lib/i18n'
 import type { MessageDraft } from './lib/types'
+
+const APP_HREF = (() => {
+  const h = window.location.hostname
+  if (h === 'localhost' || h === '127.0.0.1' || h.endsWith('.devinapps.com')) return '/app'
+  return `https://app.${h}`
+})()
 
 const SAMPLE: MessageDraft = {
   content: 'weekend fishing trip is **on** 🎣 — details below',
@@ -97,7 +104,7 @@ function Shell() {
             { label: 'Features', href: '#features' },
             { label: 'How it works', href: '#how' },
             { label: 'Open source', href: '#oss' },
-            { label: 'GitHub', href: 'https://github.com/horizzon3507/fluhook' },
+            { label: 'App', href: APP_HREF },
           ]}
           theme="dark"
           layout="split"
@@ -339,6 +346,7 @@ function Shell() {
 }
 
 export default function App() {
+  if (window.location.pathname.startsWith('/app')) return <AppPage />
   return (
     <I18nProvider>
       <Shell />
