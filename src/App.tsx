@@ -28,7 +28,7 @@ function Shell() {
           size="md"
           highlightColor="#fb923c"
           barColor="#1a1713"
-          textColor="#fef3c7"
+          textColor="#ffffff"
         />
       </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
@@ -57,13 +57,13 @@ function Shell() {
             text={t('hero.title')}
             effect="blur"
             animateBy="words"
-            direction="top"
+            direction="bottom"
             staggerFrom="start"
             trigger="view"
             delay={200}
             stepDuration={0.35}
             blur={10}
-            distance={50}
+            distance={20}
           />
         </h1>
         <p className="max-w-xl text-[var(--text-lead)] leading-relaxed text-[var(--color-text-muted)]">

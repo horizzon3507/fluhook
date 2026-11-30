@@ -20,10 +20,10 @@
   --color-surface-4-hover: #36302a;
 
   /* text — sand tones */
-  --color-text-strong: #fef3c7;
-  --color-text-copy: #e7decb;
-  --color-text-muted: #a89f8c;
-  --color-text-faint: #6f6555;
+  --color-text-strong: #ffffff;
+  --color-text-copy: #e8e6e3;
+  --color-text-muted: #a3a099;
+  --color-text-faint: #6b6862;
   --color-text-accent: #fdba74;
 
   /* borders — sand at low light */
