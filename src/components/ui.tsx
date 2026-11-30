@@ -69,7 +69,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-baseline gap-2 text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <span className="mb-1.5 flex items-baseline gap-2 text-[var(--text-micro)] font-semibold text-[var(--color-text-muted)]">
         {label}
         {suffix ? (
           <span className="font-normal normal-case tracking-normal text-[var(--color-text-faint)]">
@@ -99,7 +99,7 @@ export function Card({
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="text-[var(--text-heading)] font-bold leading-snug text-[var(--color-text-strong)]">
+    <h2 className="text-[var(--text-heading)] font-semibold leading-snug text-[var(--color-text-strong)]">
       {children}
     </h2>
   )

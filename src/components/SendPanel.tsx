@@ -168,7 +168,7 @@ export function SendPanel({
 
       {saved.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <span className="text-[var(--text-micro)] font-semibold text-[var(--color-text-muted)]">
             {t('send.saved')}
           </span>
           {saved.map((w) => (

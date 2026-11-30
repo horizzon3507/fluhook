@@ -155,17 +155,17 @@ function Shell() {
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
         <MicroSlats
           preset="swell"
-          color="#4a2a15"
+          color="#1c1109"
           glintColor="#e8853d"
           backgroundColor="transparent"
           slatWidth={9}
           slatHeight={22}
           gap={4}
           roundness={0.75}
-          contrast={0.75}
+          contrast={0.6}
           scale={2.2}
-          fog={0.85}
-          stretch={0.3}
+          fog={1.1}
+          stretch={0.55}
           interactive
           cursorStrength={1}
           cursorSize={56}
@@ -179,7 +179,7 @@ function Shell() {
       <header className="flex items-center justify-between py-5">
         <div className="flex items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <span className="text-lg font-bold tracking-tight text-white">fluhook</span>
+          <span className="text-lg font-semibold tracking-tight text-white">fluhook</span>
         </div>
         <div className="flex items-center gap-4">
           <button
@@ -203,12 +203,8 @@ function Shell() {
       </header>
 
       <section className="relative pb-8 pt-4">
-        <div
-          className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full opacity-25 blur-[110px]"
-          style={{ background: 'var(--color-accent-face)' }}
-          aria-hidden="true"
-        />
-        <h1 className="relative max-w-2xl text-[clamp(1.9rem,1.3rem+2.4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
+
+        <h1 className="relative max-w-2xl text-[clamp(1.9rem,1.3rem+2.4vw,2.9rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-white">
           <BlurText
             key={t('hero.title')}
             text={t('hero.title')}
@@ -263,7 +259,7 @@ function Shell() {
           </div>
 
           <div className="ledge-card mt-6 p-5">
-            <h3 className="text-[var(--text-subheading)] font-bold text-[var(--color-text-strong)]">
+            <h3 className="text-[var(--text-subheading)] font-semibold text-[var(--color-text-strong)]">
               {t('identity.title')}
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -296,7 +292,7 @@ function Shell() {
           </div>
 
           <div className="ledge-card mt-6 p-5">
-            <h3 className="mb-3 text-[var(--text-subheading)] font-bold text-[var(--color-text-strong)]">
+            <h3 className="mb-3 text-[var(--text-subheading)] font-semibold text-[var(--color-text-strong)]">
               {t('send.title')}
             </h3>
             <SendPanel draft={draft} workspaceId={activeId} onLoadDraft={setDraft} />

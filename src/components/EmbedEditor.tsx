@@ -44,7 +44,7 @@ export function EmbedEditor({
   return (
     <div className="ledge-card-2 flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
-        <span className="text-[var(--text-micro)] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
+        <span className="text-[var(--text-micro)] font-bold text-[var(--color-text-muted)]">
           {t('embed.number', { n: index + 1 })}
         </span>
         <Button variant="danger" className="px-2.5 py-1 text-xs" onClick={onRemove}>
@@ -162,7 +162,7 @@ export function EmbedEditor({
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          <span className="text-[var(--text-micro)] font-semibold text-[var(--color-text-muted)]">
             {t('embed.fields')}
           </span>
           <Button
