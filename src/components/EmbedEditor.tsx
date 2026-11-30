@@ -1,7 +1,7 @@
 import type { EmbedDraft, EmbedField } from '../lib/types'
 import { useT } from '../lib/i18n'
 import { ColorField } from './ColorPicker'
-import { Button, Field, Input, TextArea } from './ui'
+import { Button, Checkbox, Field, Input, TextArea } from './ui'
 
 function toLocalInputValue(iso: string): string {
   const d = new Date(iso)
@@ -187,15 +187,11 @@ export function EmbedEditor({
               placeholder={t('embed.fieldValue')}
               className="flex-[2]"
             />
-            <label className="flex h-9 items-center gap-1 text-xs text-[var(--color-text-muted)]">
-              <input
-                type="checkbox"
-                checked={!!f.inline}
-                onChange={(e) => setField(i, { inline: e.target.checked })}
-                className="accent-[#4641d9]"
-              />
-              {t('embed.inline')}
-            </label>
+            <Checkbox
+              checked={!!f.inline}
+              onChange={(inline) => setField(i, { inline })}
+              label={t('embed.inline')}
+            />
             <button
               type="button"
               onClick={() => removeField(i)}

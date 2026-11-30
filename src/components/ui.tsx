@@ -104,3 +104,38 @@ export function SectionTitle({ children }: { children: ReactNode }) {
     </h2>
   )
 }
+
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="group flex h-9 items-center gap-1.5 select-none"
+    >
+      <span
+        className={`flex h-[1.05rem] w-[1.05rem] items-center justify-center rounded-[4px] border transition-colors ${
+          checked
+            ? 'border-transparent bg-[var(--color-accent-face)] text-[var(--color-accent-on)]'
+            : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] text-transparent group-hover:border-[oklch(60%_.1_277)]'
+        }`}
+      >
+        <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" aria-hidden="true">
+          <path d="M2 6.2 4.8 9 10 3.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span className="text-xs text-[var(--color-text-muted)] group-hover:text-[var(--color-text-copy)]">
+        {label}
+      </span>
+    </button>
+  )
+}
