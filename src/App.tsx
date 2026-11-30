@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import Composer from './Composer'
 import Landing from './components/Landing'
-
-const routeFromHash = () => window.location.hash.replace(/^#\/?/, '').startsWith('composer') ? 'composer' : 'landing'
+import { isComposerRoute } from './lib/routes'
 
 export default function App() {
-  const [route, setRoute] = useState(routeFromHash)
+  const [route, setRoute] = useState(() => isComposerRoute() ? 'composer' : 'landing')
 
   useEffect(() => {
-    const syncRoute = () => setRoute(routeFromHash())
+    const syncRoute = () => setRoute(isComposerRoute() ? 'composer' : 'landing')
     window.addEventListener('hashchange', syncRoute)
-    return () => window.removeEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
+    return () => {
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
+    }
   }, [])
 
   useEffect(() => {

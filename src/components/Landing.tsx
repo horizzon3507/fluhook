@@ -1,5 +1,6 @@
 import { ArrowRight, Braces, Eye, FileUp, ShieldCheck } from 'lucide-react'
 import LogoMark from './LogoMark'
+import { composerHref } from '../lib/routes'
 
 const features = [
   {
@@ -51,7 +52,7 @@ export default function Landing() {
         <div className="landing-nav-links">
           <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
           <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-          <a className="landing-nav-cta" href="#composer">abrir composer</a>
+          <a className="landing-nav-cta" href={composerHref()}>abrir composer</a>
         </div>
       </nav>
 
@@ -62,7 +63,7 @@ export default function Landing() {
             Componha mensagens, embeds e anexos com preview fiel, valide o payload localmente e envie direto para a instância — sem backend e sem adivinhação.
           </p>
           <div className="landing-actions">
-            <a className="landing-primary" href="#composer">
+            <a className="landing-primary" href={composerHref()}>
               Abrir composer <ArrowRight size={17} />
             </a>
             <a className="landing-secondary" href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">
@@ -145,7 +146,7 @@ export default function Landing() {
       <section className="landing-final">
         <span className="final-meta">open source · AGPL-3.0</span>
         <h2>Pronto para montar o próximo webhook?</h2>
-        <a className="landing-primary" href="#composer">
+        <a className="landing-primary" href={composerHref()}>
           Abrir composer <ArrowRight size={17} />
         </a>
       </section>
@@ -157,7 +158,7 @@ export default function Landing() {
         </a>
         <code>POST /v1/webhooks/:id/:token</code>
         <div className="landing-footer-links">
-          <a href="#composer">composer</a>
+          <a href={composerHref()}>composer</a>
           <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs</a>
           <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">GitHub</a>
         </div>

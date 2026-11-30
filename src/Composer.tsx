@@ -3,6 +3,7 @@ import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-r
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
+import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
 import { Preview } from './components/Preview'
 import {
@@ -14,6 +15,7 @@ import {
   webhookTargetIssue,
   withQuery,
 } from './lib/payload'
+import { composerHref, landingHref } from './lib/routes'
 import { usePersistentState } from './lib/usePersistentState'
 import type { AttachmentState, MentionParse, MessageState } from './types'
 
@@ -111,61 +113,29 @@ export default function Composer() {
 
   return (
     <main className="app-shell">
-      <header className="hero">
+      <nav className="landing-nav app-nav" aria-label="Navegação principal">
+        <a className="landing-brand" href={landingHref()} aria-label="fluhook">
+          <span className="brand-mark"><LogoMark /></span>
+          <span>fluhook</span>
+        </a>
+        <div className="landing-nav-links">
+          <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+          <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+          <a className="landing-nav-cta" href={composerHref()}>composer</a>
+        </div>
+      </nav>
+
+      <header className="hero composer-hero">
         <div>
-          <div className="brand-row">
-            <span className="brand-mark"><LogoMark /></span>
-            <span className="eyebrow">webhook builder para Fluxer</span>
-          </div>
           <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
           <p>
             Composer local com payload fiel à API do Fluxer, embeds, anexos e prévia com a cara do app.
           </p>
         </div>
-        <div className="hero-actions">
-          <a className="docs-link" href="#">início</a>
-          <a className="docs-link" href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">
-            docs da API
-          </a>
-        </div>
       </header>
 
       <section className="workspace">
         <div className="editor-column">
-          <section className="panel target-panel">
-            <div className="panel-heading">
-              <div>
-                <span className="section-kicker">destino</span>
-                <h2>Webhook</h2>
-              </div>
-              <button type="button" className="small-button subtle" onClick={reset}>
-                <Eraser size={14} /> limpar
-              </button>
-            </div>
-
-            <FieldShell
-              label="URL do webhook"
-              hint="Formato: https://fluxer.com/api/v1/webhooks/{id}/{token}. Por segurança, a URL não fica salva no rascunho."
-            >
-              <TextInput
-                value={message.webhookUrl}
-                onChange={(event) => update({ webhookUrl: event.target.value })}
-                placeholder="https://fluxer.com/api/v1/webhooks/…"
-                inputMode="url"
-                spellCheck={false}
-              />
-            </FieldShell>
-
-            <div className="embed-grid">
-              <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
-                <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
-              </FieldShell>
-              <FieldShell label="Avatar por mensagem">
-                <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
-              </FieldShell>
-            </div>
-          </section>
-
           <section className="panel">
             <div className="panel-heading">
               <div>
@@ -181,20 +151,19 @@ export default function Composer() {
             <div className="mentions-row" role="group" aria-label="Menções permitidas">
               <span>menções que notificam</span>
               {mentionOptions.map((option) => (
-                <label className="check-line" key={option.value}>
-                  <input
-                    type="checkbox"
-                    checked={message.mentions.includes(option.value)}
-                    onChange={(event) => {
-                      update({
-                        mentions: event.target.checked
-                          ? [...message.mentions, option.value]
-                          : message.mentions.filter((mention) => mention !== option.value),
-                      })
-                    }}
-                  />
+                <Checkbox
+                  key={option.value}
+                  checked={message.mentions.includes(option.value)}
+                  onChange={(event) => {
+                    update({
+                      mentions: event.target.checked
+                        ? [...message.mentions, option.value]
+                        : message.mentions.filter((mention) => mention !== option.value),
+                    })
+                  }}
+                >
                   {option.label}
-                </label>
+                </Checkbox>
               ))}
             </div>
 
@@ -211,10 +180,9 @@ export default function Composer() {
                   <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
                 </FieldShell>
               </div>
-              <label className="check-line">
-                <input type="checkbox" checked={message.wait} onChange={(event) => update({ wait: event.target.checked })} />
+              <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
                 esperar a mensagem criada (`wait=true`)
-              </label>
+              </Checkbox>
             </details>
 
             <div className="attachment-editor">
@@ -267,6 +235,41 @@ export default function Composer() {
         <aside className="preview-column">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} />
+
+            <section className="panel target-panel">
+              <div className="panel-heading">
+                <div>
+                  <span className="section-kicker">destino</span>
+                  <h2>Webhook</h2>
+                </div>
+                <button type="button" className="small-button subtle" onClick={reset}>
+                  <Eraser size={14} /> limpar
+                </button>
+              </div>
+
+              <FieldShell
+                label="URL do webhook"
+                hint="Formato: https://fluxer.com/api/v1/webhooks/{id}/{token}. Por segurança, a URL não fica salva no rascunho."
+              >
+                <TextInput
+                  value={message.webhookUrl}
+                  onChange={(event) => update({ webhookUrl: event.target.value })}
+                  placeholder="https://fluxer.com/api/v1/webhooks/…"
+                  inputMode="url"
+                  spellCheck={false}
+                />
+              </FieldShell>
+
+              <div className="embed-grid">
+                <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
+                  <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
+                </FieldShell>
+                <FieldShell label="Avatar por mensagem">
+                  <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
+                </FieldShell>
+              </div>
+            </section>
+
             <JsonPanel json={built.json} hasAttachments={attachments.length > 0} />
 
             <section className="send-panel">

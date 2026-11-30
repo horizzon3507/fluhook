@@ -480,6 +480,207 @@ button:disabled {
   align-items: center;
 }
 
+.custom-check {
+  position: relative;
+}
+
+.custom-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-box {
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 8%);
+  border-radius: 5px;
+  color: transparent;
+  background: color-mix(in oklch, var(--surface-0), black 7%);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / .2);
+  transition: background var(--r3d-time) var(--r3d-ease), border-color var(--r3d-time) var(--r3d-ease), color var(--r3d-time) var(--r3d-ease);
+}
+
+.custom-check input:checked + .check-box {
+  border-color: color-mix(in oklch, var(--indigo-5), transparent 35%);
+  color: white;
+  background: linear-gradient(180deg, var(--indigo-7), var(--indigo-9));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -1px 0 rgb(0 0 0 / .2);
+}
+
+.custom-check input:focus-visible + .check-box {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.color-picker,
+.date-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.color-picker-trigger,
+.date-picker-trigger {
+  display: inline-flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 18%);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--text-strong);
+  background: color-mix(in oklch, var(--surface-0), black 6%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .18);
+  cursor: pointer;
+  font-size: .86rem;
+}
+
+.color-picker-trigger svg,
+.date-picker-trigger svg {
+  color: var(--text-muted);
+  flex: none;
+}
+
+.color-picker-trigger > span:nth-child(2),
+.date-picker-trigger > span {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.color-swatch {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), inset 0 -1px 0 rgb(0 0 0 / .22), 0 0 0 1px rgb(255 255 255 / .1);
+}
+
+.color-popover,
+.date-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(280px, 100%);
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 22%);
+  border-radius: 14px;
+  padding: 12px;
+  background: linear-gradient(180deg, var(--surface-1), color-mix(in oklch, var(--surface-1), black 5%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 18px 48px rgb(0 0 0 / .38);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.color-option {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .2), 0 0 0 1px rgb(255 255 255 / .08);
+}
+
+.color-option.selected {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 2px;
+}
+
+.date-popover {
+  width: 292px;
+}
+
+.date-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.date-popover-header strong {
+  color: var(--text-strong);
+  font-size: .86rem;
+  text-transform: capitalize;
+}
+
+.date-weekdays,
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.date-weekdays {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: .68rem;
+  text-align: center;
+}
+
+.date-day {
+  min-width: 0;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text-copy);
+  background: transparent;
+  cursor: pointer;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .date-day:hover {
+    color: var(--text-strong);
+    background: var(--surface-2-hover);
+  }
+}
+
+.date-day.selected {
+  color: white;
+  background: linear-gradient(180deg, var(--indigo-7), var(--indigo-9));
+}
+
+.date-time-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: .76rem;
+}
+
+.embed-card {
+  overflow: visible;
+}
+
+.app-nav {
+  margin-inline: auto;
+}
+
+.composer-hero {
+  padding-block: 22px 26px;
+}
+
+.composer-hero h1 {
+  max-width: 860px;
+}
+
 .preview-column {
   min-width: 0;
 }

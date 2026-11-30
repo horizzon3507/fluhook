@@ -1,6 +1,9 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
+import { Checkbox } from './Checkbox'
+import { ColorPicker } from './ColorPicker'
+import { DateTimePicker } from './DateTimePicker'
 import { FieldShell, TextArea, TextInput } from './Field'
 
 interface EmbedEditorProps {
@@ -47,13 +50,10 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
 
       <div className="embed-grid three">
         <FieldShell label="Cor">
-          <span className="color-control">
-            <input type="color" value={embed.color || '#6777f2'} onChange={(event) => update({ color: event.target.value })} aria-label="Cor do embed" />
-            <TextInput value={embed.color} onChange={(event) => update({ color: event.target.value })} placeholder="#6777f2" />
-          </span>
+          <ColorPicker value={embed.color} onChange={(color) => update({ color })} />
         </FieldShell>
         <FieldShell label="Data">
-          <TextInput type="datetime-local" value={embed.timestamp} onChange={(event) => update({ timestamp: event.target.value })} />
+          <DateTimePicker value={embed.timestamp} onChange={(timestamp) => update({ timestamp })} />
         </FieldShell>
         <FieldShell label="Rodapé" count={embed.footerText.length} max={2048}>
           <TextInput value={embed.footerText} onChange={(event) => update({ footerText: event.target.value })} placeholder="rodapé" />
@@ -94,10 +94,9 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
             <div className="embed-field-row" key={field.id}>
               <TextInput value={field.name} onChange={(event) => updateField(field.id, { name: event.target.value })} placeholder="Nome" />
               <TextInput value={field.value} onChange={(event) => updateField(field.id, { value: event.target.value })} placeholder="Valor" />
-              <label className="check-line">
-                <input type="checkbox" checked={field.inline} onChange={(event) => updateField(field.id, { inline: event.target.checked })} />
+              <Checkbox checked={field.inline} onChange={(event) => updateField(field.id, { inline: event.target.checked })}>
                 inline
-              </label>
+              </Checkbox>
               <button type="button" className="icon-button" onClick={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })} aria-label="Remover campo">
                 <Trash2 size={15} />
               </button>
