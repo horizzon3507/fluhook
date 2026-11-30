@@ -56,7 +56,7 @@ function Creator() {
     }))
 
   return (
-    <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pl-72">
+    <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pl-80">
       <div className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
         <PillNav
           logo="/favicon.svg"
@@ -83,9 +83,9 @@ function Creator() {
       <div className="fixed right-4 top-4 z-50">
         <LanguagePicker />
       </div>
-      <div className="h-16" />
+      <div className="h-24" />
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <WorkspaceSidebar
           workspaces={workspaces}
           activeId={activeId}
@@ -97,9 +97,9 @@ function Creator() {
           onImport={importWorkspaces}
         />
 
-      <div className="grid flex-1 items-start gap-8 lg:grid-cols-2">
+      <div className="grid flex-1 items-start gap-10 lg:grid-cols-2">
         <section>
-          <div className="ledge-card p-5">
+          <div className="ledge-card p-6">
             <SectionTitle>{t('compose.title')}</SectionTitle>
             <div className="mt-4">
               <Composer draft={draft} onChange={setDraft} />
@@ -111,7 +111,7 @@ function Creator() {
             </div>
           </div>
 
-          <div className="ledge-card mt-6 p-5">
+          <div className="ledge-card mt-8 p-6">
             <h3 className="text-[var(--text-subheading)] font-semibold text-[var(--color-text-strong)]">
               {t('identity.title')}
             </h3>
@@ -144,7 +144,7 @@ function Creator() {
             <Preview draft={draft} />
           </div>
 
-          <div className="ledge-card mt-6 p-5">
+          <div className="ledge-card mt-8 p-6">
             <h3 className="mb-3 text-[var(--text-subheading)] font-semibold text-[var(--color-text-strong)]">
               {t('send.title')}
             </h3>
