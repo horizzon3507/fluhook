@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
@@ -44,10 +44,20 @@ export default function App() {
   ]
   const canSend = issues.length === 0 && sendState.kind !== 'sending'
 
+  useEffect(() => {
+    setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
+  }, [message, attachments])
+
   const update = (patch: Partial<MessageState>) => setMessage({ ...message, ...patch })
 
   const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
+  }
+
+  const openFilePicker = () => {
+    if (!fileInput.current) return
+    fileInput.current.value = ''
+    fileInput.current.click()
   }
 
   const addFiles = (files: FileList | null) => {
@@ -205,7 +215,7 @@ export default function App() {
 
             <div className="attachment-editor">
               <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-              <button type="button" className="small-button" onClick={() => fileInput.current?.click()}>
+              <button type="button" className="small-button" onClick={openFilePicker}>
                 <Paperclip size={14} /> anexar arquivos
               </button>
               <p className="empty-note">Anexos são temporários e não ficam salvos no rascunho.</p>
@@ -217,7 +227,7 @@ export default function App() {
                     onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
                     placeholder="texto alternativo"
                   />
-                  <button type="button" className="icon-button" onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
+                  <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
                     remover
                   </button>
                 </div>
