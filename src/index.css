@@ -28,18 +28,18 @@
   --color-text-copy: oklch(92% .012 240);
   --color-text-muted: oklch(78% .018 240);
   --color-text-faint: oklch(60% .02 240);
-  --color-text-accent: oklch(84% .14 60);
+  --color-text-accent: oklch(85% .13 70);
 
   /* borders */
   --color-border-subtle: oklch(100% 0 0 / .08);
   --color-border-strong: oklch(100% 0 0 / .16);
 
   /* accent — bioluminescent teal */
-  --color-accent-face: oklch(78% .16 58);
-  --color-accent-hover: oklch(83% .16 58);
-  --color-accent-press: oklch(70% .15 58);
-  --color-accent-ledge: oklch(55% .13 58);
-  --color-accent-on: oklch(17% .03 60);
+  --color-accent-face: oklch(80% .155 62);
+  --color-accent-hover: oklch(85% .155 62);
+  --color-accent-press: oklch(72% .15 62);
+  --color-accent-ledge: oklch(58% .13 62);
+  --color-accent-on: oklch(20% .04 62);
 
   /* status */
   --color-success-text: oklch(85% .13 160);

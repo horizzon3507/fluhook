@@ -151,11 +151,11 @@ function Shell() {
   })()
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
         <MicroSlats
           preset="swell"
-          color="#472612"
+          color="#4a2a15"
           glintColor="#e8853d"
           backgroundColor="transparent"
           slatWidth={9}
@@ -175,21 +175,12 @@ function Shell() {
           style={{ width: '100%', height: '100%' }}
         />
       </div>
-      <aside className="shrink-0 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:border-b-0 lg:border-r">
-        <WorkspaceBar
-          workspaces={workspaces}
-          activeId={activeId}
-          feedback={(text, kind) => setWsFeedback({ text, kind })}
-          onSelect={(id) => setState((state) => ({ ...state, activeId: id }))}
-          onCreate={createWorkspace}
-          onRename={renameWorkspace}
-          onDelete={deleteWorkspace}
-          onImport={importWorkspaces}
-        />
-      </aside>
 
-      <div className="min-w-0 flex-1 px-5 pb-16 sm:px-8 lg:px-12">
-      <header className="flex items-center justify-end gap-4 py-5">
+      <header className="flex items-center justify-between py-5">
+        <div className="flex items-center gap-2.5">
+          <img src="/favicon.svg" alt="" className="h-8 w-8" />
+          <span className="text-lg font-bold tracking-tight text-white">fluhook</span>
+        </div>
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -243,6 +234,19 @@ function Shell() {
           )}
         </div>
       </section>
+
+      <div className="mb-6">
+        <WorkspaceBar
+          workspaces={workspaces}
+          activeId={activeId}
+          feedback={(text, kind) => setWsFeedback({ text, kind })}
+          onSelect={(id) => setState((state) => ({ ...state, activeId: id }))}
+          onCreate={createWorkspace}
+          onRename={renameWorkspace}
+          onDelete={deleteWorkspace}
+          onImport={importWorkspaces}
+        />
+      </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section>
@@ -318,7 +322,6 @@ function Shell() {
           {footerNodes} {t('footer.disclaimer')}
         </p>
       </footer>
-      </div>
     </div>
   )
 }
