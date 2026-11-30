@@ -2,35 +2,84 @@ import BlurText from './components/bits/BlurText'
 import Beams from './components/bits/Beams'
 import PillNav from './components/bits/PillNav'
 import SpotlightCard from './components/bits/SpotlightCard'
+import { Preview } from './components/Preview'
 import { I18nProvider, useT } from './lib/i18n'
+import type { MessageDraft } from './lib/types'
 
-function EyeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+const SAMPLE: MessageDraft = {
+  content: 'weekend fishing trip is **on** 🎣 — details below',
+  username: 'fluhook',
+  avatarUrl: '',
+  embeds: [
+    {
+      id: 'sample',
+      title: 'Saturday at the north pier',
+      description: 'Meet at 6am sharp. Bring your own bait.\nRain moves the trip to Sunday.',
+      color: 16483132,
+      fields: [
+        { name: 'When', value: 'Sat 6:00', inline: true },
+        { name: 'Where', value: 'North pier', inline: true },
+      ],
+      footer: { text: 'Sent with fluhook' },
+    },
+  ],
+}
+
+const ICONS = {
+  eye: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" strokeWidth="1.5" />
       <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
     </svg>
-  )
-}
-
-function LayersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+  ),
+  layers: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
       <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="m3 12.5 9 5 9-5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="m3 17 9 5 9-5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" opacity=".55" />
     </svg>
-  )
-}
-
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+  ),
+  shield: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
       <path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="m9 12 2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  )
+  ),
+  folder: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  ),
+  smile: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="9" cy="9.5" r=".8" fill="currentColor" />
+      <circle cx="15" cy="9.5" r=".8" fill="currentColor" />
+    </svg>
+  ),
+  globe: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3 12h18M12 3c2.5 2.5 4 5.7 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.7-4-9s1.5-6.5 4-9Z" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  ),
 }
+
+const FEATURES = [
+  { icon: ICONS.eye, title: 'Live preview', desc: 'The message renders as you type, exactly as it will land in the channel — markdown, embeds, jumbo emoji and all.' },
+  { icon: ICONS.layers, title: 'Multi-embed', desc: 'Stack up to ten rich embeds with fields, images, footers and colors, arranged in the same grid Fluxer uses.' },
+  { icon: ICONS.smile, title: 'Real emoji', desc: 'Unicode emoji render as proper glyphs and custom <:name:id> tags resolve inline, jumbo when the message is all emoji.' },
+  { icon: ICONS.folder, title: 'Workspaces', desc: 'Keep every draft in its own workspace, rename and switch freely. Everything persists locally, nothing leaves the browser.' },
+  { icon: ICONS.globe, title: 'Seven languages', desc: 'The interface speaks English, Português, Español, Deutsch, Français, हिन्दी and Bahasa Indonesia, detected on arrival.' },
+  { icon: ICONS.shield, title: 'No tracking', desc: 'No accounts, no servers, no analytics. Webhook URLs stay in your localStorage and exports travel as plain JSON.' },
+]
+
+const STEPS = [
+  { n: '01', title: 'Paste the webhook URL', desc: 'Create a webhook in your Fluxer community settings and drop the URL in. It never leaves your browser.' },
+  { n: '02', title: 'Compose the message', desc: 'Write content, build embeds, override the name and avatar. Watch the exact render update live.' },
+  { n: '03', title: 'Send, then edit', desc: 'Fire it into the channel, and edit it afterwards right from the same draft when something needs fixing.' },
+]
 
 function Shell() {
   const t = useT()
@@ -43,9 +92,9 @@ function Shell() {
           logoAlt="fluhook"
           logoHref="#top"
           items={[
-            { label: 'Compose', href: '#compose' },
-            { label: 'Preview', href: '#preview' },
-            { label: 'Send', href: '#send' },
+            { label: 'Features', href: '#features' },
+            { label: 'How it works', href: '#how' },
+            { label: 'Open source', href: '#oss' },
             { label: 'GitHub', href: 'https://github.com/horizzon3507/fluhook' },
           ]}
           theme="dark"
@@ -65,14 +114,7 @@ function Shell() {
       {/* hero */}
       <section id="top" className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0" aria-hidden="true">
-          <Beams
-            color="#fb923c"
-            beamWidth={140}
-            rotation={30}
-            speed={1}
-            glow={0.6}
-            style={{ width: '100%', height: '100%' }}
-          />
+          <Beams color="#fb923c" beamWidth={140} rotation={30} speed={1} glow={0.6} style={{ width: '100%', height: '100%' }} />
         </div>
         <div className="relative flex flex-col items-center gap-5 px-6 text-center">
           <img src="/favicon.svg" alt="" className="h-10 w-10" />
@@ -83,7 +125,6 @@ function Shell() {
               effect="blur"
               animateBy="words"
               direction="bottom"
-              staggerFrom="start"
               trigger="view"
               delay={200}
               stepDuration={0.35}
@@ -91,11 +132,25 @@ function Shell() {
               distance={20}
             />
           </h1>
-          <p className="max-w-xl text-[var(--text-lead)] leading-relaxed text-white/70">
-            {t('hero.tagline')}
-          </p>
+          <p className="max-w-xl text-[var(--text-lead)] leading-relaxed text-white/70">{t('hero.tagline')}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <a
+              href="#features"
+              className="rounded-[var(--radius-s)] bg-[#fb923c] px-5 py-2.5 text-[var(--text-meta)] font-semibold text-[#431407] transition-colors duration-150 hover:bg-[#fdba74]"
+            >
+              See what it does
+            </a>
+            <a
+              href="https://github.com/horizzon3507/fluhook"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="rounded-[var(--radius-s)] border border-white/20 px-5 py-2.5 text-[var(--text-meta)] font-medium text-white/85 transition-colors duration-150 hover:border-white/40 hover:text-white"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
-        <div className="absolute bottom-8 flex flex-col items-center gap-2 text-white/40" aria-hidden="true">
+        <div className="absolute bottom-8 text-white/40" aria-hidden="true">
           <svg viewBox="0 0 16 16" className="h-4 w-4 animate-bounce" fill="none">
             <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -103,22 +158,85 @@ function Shell() {
       </section>
 
       {/* features */}
-      <section className="relative mx-auto max-w-5xl px-6 py-24">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            { icon: <EyeIcon />, label: t('hero.live') },
-            { icon: <LayersIcon />, label: t('hero.multi') },
-            { icon: <ShieldIcon />, label: t('hero.tracking') },
-          ].map(({ icon, label }) => (
+      <section id="features" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
+        <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Features</p>
+        <h2 className="mt-2 max-w-xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
+          Everything a webhook message can carry
+        </h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ icon, title, desc }) => (
             <SpotlightCard
-              key={label}
+              key={title}
               spotlightColor="rgb(251 146 60 / .12)"
               className="rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-6"
             >
               <div className="text-[#fb923c]">{icon}</div>
-              <h3 className="mt-4 text-[var(--text-subheading)] font-medium text-white">{label}</h3>
+              <h3 className="mt-4 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
+              <p className="mt-2 text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">{desc}</p>
             </SpotlightCard>
           ))}
+        </div>
+      </section>
+
+      {/* showcase */}
+      <section className="relative border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] py-24">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Exact render</p>
+            <h2 className="mt-2 text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
+              What you type is what lands
+            </h2>
+            <p className="mt-4 text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">
+              This is not a mockup. The composer preview uses the same renderer you are looking at now — markdown, embed chrome, emoji and timestamps included — so nothing about the message surprises you after it is sent.
+            </p>
+          </div>
+          <div className="overflow-hidden rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]">
+            <div className="border-b border-[var(--color-border-subtle)] px-4 py-2.5">
+              <span className="text-[var(--text-micro)] font-medium text-[var(--color-text-faint)]"># fishing-trips</span>
+            </div>
+            <Preview draft={SAMPLE} />
+          </div>
+        </div>
+      </section>
+
+      {/* how it works */}
+      <section id="how" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
+        <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">How it works</p>
+        <h2 className="mt-2 max-w-xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
+          Three steps, no account
+        </h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          {STEPS.map(({ n, title, desc }) => (
+            <div key={n} className="rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-6">
+              <span className="font-mono text-[var(--text-micro)] text-[#fb923c]">{n}</span>
+              <h3 className="mt-3 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
+              <p className="mt-2 text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* open source */}
+      <section id="oss" className="relative scroll-mt-24 overflow-hidden border-t border-[var(--color-border-subtle)] py-24">
+        <div className="mx-auto flex max-w-5xl flex-col items-center px-6 text-center">
+          <img src="/favicon.svg" alt="" className="h-9 w-9" />
+          <h2 className="mt-5 max-w-2xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
+            Free and open source, like Fluxer itself
+          </h2>
+          <p className="mt-4 max-w-xl text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">
+            fluhook is AGPL-3.0. Read the code, run it yourself, open an issue or send a pull request.
+          </p>
+          <a
+            href="https://github.com/horizzon3507/fluhook"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-7 inline-flex items-center gap-2 rounded-[var(--radius-s)] bg-[#fb923c] px-5 py-2.5 text-[var(--text-meta)] font-semibold text-[#431407] transition-colors duration-150 hover:bg-[#fdba74]"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
+            </svg>
+            horizzon3507/fluhook
+          </a>
         </div>
       </section>
 
@@ -127,7 +245,7 @@ function Shell() {
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-6 text-center">
           <img src="/favicon.svg" alt="" className="h-6 w-6 opacity-70" />
           <p className="text-[var(--text-micro)] text-[var(--color-text-faint)]">
-            {t('footer.text', { agpl: 'AGPL', fluxer: 'Fluxer' })} {t('footer.disclaimer')}
+            fluhook is free and open source under the AGPL licence, like Fluxer itself. Not affiliated with Fluxer.
           </p>
         </div>
       </footer>
