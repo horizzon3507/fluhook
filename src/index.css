@@ -88,6 +88,11 @@
 
 html {
   color-scheme: dark;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 body {
