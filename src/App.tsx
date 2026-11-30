@@ -1,9 +1,10 @@
 import BlurText from './components/bits/BlurText'
 import PillNav from './components/bits/PillNav'
 import Lightfall from './components/bits/Lightfall'
-import { I18nProvider } from './lib/i18n'
+import { I18nProvider, useT } from './lib/i18n'
 
 function Shell() {
+  const t = useT()
   return (
     <div className="relative flex min-h-screen items-center justify-center">
       <div className="fixed inset-x-0 top-4 z-20 flex justify-center px-4">
@@ -48,11 +49,26 @@ function Shell() {
           style={{ width: '100%', height: '100%' }}
         />
       </div>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <img src="/favicon.svg" alt="" className="h-12 w-12" />
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-text-strong)]">
-          <BlurText text="fluhook" animateBy="letters" direction="bottom" delay={50} stepDuration={0.3} />
+      <div className="flex flex-col items-center gap-5 px-6 text-center">
+        <img src="/favicon.svg" alt="" className="h-10 w-10" />
+        <h1 className="max-w-3xl text-[clamp(2.2rem,1.4rem+3.4vw,4rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-[var(--color-text-strong)]">
+          <BlurText
+            key={t('hero.title')}
+            text={t('hero.title')}
+            effect="blur"
+            animateBy="words"
+            direction="top"
+            staggerFrom="start"
+            trigger="view"
+            delay={200}
+            stepDuration={0.35}
+            blur={10}
+            distance={50}
+          />
         </h1>
+        <p className="max-w-xl text-[var(--text-lead)] leading-relaxed text-[var(--color-text-muted)]">
+          {t('hero.tagline')}
+        </p>
       </div>
     </div>
   )
