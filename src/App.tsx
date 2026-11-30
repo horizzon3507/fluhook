@@ -5,6 +5,7 @@ import SpotlightCard from './components/bits/SpotlightCard'
 import SpecularButton from './components/bits/SpecularButton'
 import HeroDemo from './components/HeroDemo'
 import AppPage from './pages/AppPage'
+import { LanguagePicker } from './components/LanguagePicker'
 import { Preview } from './components/Preview'
 import { I18nProvider, useT, type MessageKey } from './lib/i18n'
 import type { MessageDraft } from './lib/types'
@@ -118,6 +119,10 @@ function Shell() {
           barColor="#1a1713"
           textColor="#ffffff"
         />
+      </div>
+
+      <div className="fixed right-4 top-4 z-50">
+        <LanguagePicker />
       </div>
 
       {/* hero */}
