@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import GooeyNav from './bits/GooeyNav'
 import { useT } from '../lib/i18n'
 import { exportAllJson, importAllJson } from '../lib/storage'
 import type { Workspace } from '../lib/types'
@@ -23,9 +24,12 @@ export function WorkspaceBar({
   onImport: (workspaces: Workspace[]) => void
 }) {
   const t = useT()
-  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
   const [editName, setEditName] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
+
+  const activeIndex = Math.max(0, workspaces.findIndex((w) => w.id === activeId))
+  const active = workspaces[activeIndex]
 
   const exportAll = () => {
     const blob = new Blob([exportAllJson(workspaces)], {
@@ -50,140 +54,102 @@ export function WorkspaceBar({
   }
 
   const commitRename = () => {
-    if (editingId) onRename(editingId, editName.trim())
-    setEditingId(null)
+    if (editing && active) onRename(active.id, editName.trim())
+    setEditing(false)
   }
 
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-5 pb-5 pt-5">
-        <img src="/favicon.svg" alt="" className="h-7 w-7" />
-        <span className="text-[15px] font-bold tracking-tight text-[var(--color-text-strong)]">
-          fluhook
-        </span>
-      </div>
+  const iconBtn =
+    'flex h-8 w-8 items-center justify-center rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] text-[var(--color-text-faint)] transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]'
 
-      <nav aria-label={t('workspace.new')} className="flex-1 space-y-0.5 overflow-y-auto px-3">
-        {workspaces.map((w) => {
-          const active = w.id === activeId
-          const name = w.name || t('workspace.untitled')
-          if (editingId === w.id) {
-            return (
-              <input
-                key={w.id}
-                autoFocus
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                onBlur={commitRename}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitRename()
-                  if (e.key === 'Escape') setEditingId(null)
-                }}
-                aria-label={t('workspace.rename')}
-                className="flux-field w-full px-2.5 py-1.5 text-[var(--text-meta)]"
-              />
-            )
-          }
-          return (
-            <div key={w.id} className="group relative flex items-center">
-              <span
-                className={`absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[var(--color-accent-face)] transition-all duration-200 ${
-                  active ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50 group-hover:opacity-60'
-                }`}
-                aria-hidden="true"
-              />
-              <button
-                type="button"
-                onClick={() => onSelect(w.id)}
-                onDoubleClick={() => {
-                  setEditingId(w.id)
-                  setEditName(w.name)
-                }}
-                title={name}
-                className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-xs)] px-2.5 py-2 text-left text-[var(--text-meta)] transition-colors duration-150 ${
-                  active
-                    ? 'bg-[var(--color-surface-2)] text-[var(--color-text-strong)]'
-                    : 'text-[var(--color-text-muted)] hover:bg-[oklch(100%_0_0/.04)] hover:text-[var(--color-text-copy)]'
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${
-                    active
-                      ? 'bg-[var(--color-accent-face)] text-[var(--color-accent-on)]'
-                      : 'bg-[oklch(100%_0_0/.06)] text-[var(--color-text-faint)]'
-                  }`}
-                  aria-hidden="true"
-                >
-                  {(w.name || '?').slice(0, 1).toUpperCase()}
-                </span>
-                <span className="truncate">{name}</span>
-              </button>
-              {active ? (
-                <span className="absolute right-1.5 flex items-center opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                  <button
-                    type="button"
-                    aria-label={t('workspace.rename')}
-                    title={t('workspace.rename')}
-                    onClick={() => {
-                      setEditingId(w.id)
-                      setEditName(w.name)
-                    }}
-                    className="rounded p-1 text-[var(--color-text-faint)] hover:text-[var(--color-text-strong)]"
-                  >
-                    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="currentColor" aria-hidden="true">
-                      <path d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4l-8.3 8.3-3.4 1.2a.5.5 0 0 1-.62-.62l1.2-3.4 8.1-8.5Zm1.6 2.2-1-1-7.6 7.9-.6 1.7 1.7-.6 7.5-8Z" />
-                    </svg>
-                  </button>
-                  {workspaces.length > 1 ? (
-                    <button
-                      type="button"
-                      aria-label={t('workspace.delete')}
-                      title={t('workspace.delete')}
-                      onClick={() => onDelete(w.id)}
-                      className="rounded p-1 text-[var(--color-text-faint)] hover:text-[var(--color-danger-text)]"
-                    >
-                      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="currentColor" aria-hidden="true">
-                        <path d="M8 6.6 4.7 3.3 3.3 4.7 6.6 8l-3.3 3.3 1.4 1.4L8 9.4l3.3 3.3 1.4-1.4L9.4 8l3.3-3.3-1.4-1.4L8 6.6Z" />
-                      </svg>
-                    </button>
-                  ) : null}
-                </span>
-              ) : null}
-            </div>
-          )
-        })}
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {editing ? (
+        <input
+          autoFocus
+          value={editName}
+          onChange={(e) => setEditName(e.target.value)}
+          onBlur={commitRename}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commitRename()
+            if (e.key === 'Escape') setEditing(false)
+          }}
+          aria-label={t('workspace.rename')}
+          className="flux-field w-44 px-2.5 py-1.5 text-[var(--text-meta)]"
+        />
+      ) : (
+        <GooeyNav
+          key={workspaces.map((w) => w.id + (w.name || '')).join('|')}
+          items={workspaces.map((w) => ({ label: w.name || t('workspace.untitled') }))}
+          activeIndex={activeIndex}
+          onChange={(i) => {
+            const ws = workspaces[i]
+            if (ws) onSelect(ws.id)
+          }}
+          theme="dark"
+          color="#f68b3c"
+          size="sm"
+          frame
+          particleCount={14}
+          spread={52}
+          animationTime={550}
+          timeVariance={260}
+          gooeyness={0.55}
+          wobble={0.55}
+        />
+      )}
+
+      <button
+        type="button"
+        onClick={onCreate}
+        title={t('workspace.new')}
+        aria-label={t('workspace.new')}
+        className={iconBtn}
+      >
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+          <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setEditing(true)
+          setEditName(active?.name ?? '')
+        }}
+        title={t('workspace.rename')}
+        aria-label={t('workspace.rename')}
+        className={iconBtn}
+      >
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+          <path d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4l-8.3 8.3-3.4 1.2a.5.5 0 0 1-.62-.62l1.2-3.4 8.1-8.5Zm1.6 2.2-1-1-7.6 7.9-.6 1.7 1.7-.6 7.5-8Z" />
+        </svg>
+      </button>
+      {workspaces.length > 1 ? (
         <button
           type="button"
-          onClick={onCreate}
-          title={t('workspace.new')}
-          className="flex w-full items-center gap-2.5 rounded-[var(--radius-xs)] px-2.5 py-2 text-[var(--text-meta)] text-[var(--color-text-faint)] transition-colors duration-150 hover:bg-[oklch(100%_0_0/.04)] hover:text-[var(--color-text-copy)]"
+          onClick={() => active && onDelete(active.id)}
+          title={t('workspace.delete')}
+          aria-label={t('workspace.delete')}
+          className={`${iconBtn} hover:text-[var(--color-danger-text)]`}
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-[var(--color-border-strong)] text-sm" aria-hidden="true">
-            +
-          </span>
-          {t('workspace.new')}
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+            <path d="M8 6.6 4.7 3.3 3.3 4.7 6.6 8l-3.3 3.3 1.4 1.4L8 9.4l3.3 3.3 1.4-1.4L9.4 8l3.3-3.3-1.4-1.4L8 6.6Z" />
+          </svg>
         </button>
-      </nav>
+      ) : null}
 
-      <div className="space-y-1 border-t border-[var(--color-border-subtle)] p-3">
+      <div className="ml-auto flex items-center gap-2">
         <button
           type="button"
           onClick={exportAll}
-          className="flex w-full items-center gap-2.5 rounded-[var(--radius-xs)] px-2.5 py-1.5 text-[var(--text-micro)] font-medium text-[var(--color-text-faint)] transition-colors duration-150 hover:bg-[oklch(100%_0_0/.04)] hover:text-[var(--color-text-copy)]"
+          className="rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] px-2.5 py-1.5 text-[var(--text-micro)] font-medium text-[var(--color-text-faint)] transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]"
         >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-            <path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
           {t('workspace.exportAll')}
         </button>
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
-          className="flex w-full items-center gap-2.5 rounded-[var(--radius-xs)] px-2.5 py-1.5 text-[var(--text-micro)] font-medium text-[var(--color-text-faint)] transition-colors duration-150 hover:bg-[oklch(100%_0_0/.04)] hover:text-[var(--color-text-copy)]"
+          className="rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] px-2.5 py-1.5 text-[var(--text-micro)] font-medium text-[var(--color-text-faint)] transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]"
         >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-            <path d="M8 10V2m0 0L5 5m3-3 3 3M3 13h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
           {t('workspace.importAll')}
         </button>
         <input
