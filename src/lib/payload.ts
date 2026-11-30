@@ -264,6 +264,10 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
     .filter(hasVisibleEmbedContent)
   if (embeds.length) payload.embeds = embeds
 
+  if (attachments.length > 10) {
+    issues.push({ path: 'attachments', message: 'Uma mensagem aceita no máximo 10 anexos por padrão.' })
+  }
+
   if (attachments.length) {
     payload.attachments = attachments.map((attachment, index) => ({
       id: index,
