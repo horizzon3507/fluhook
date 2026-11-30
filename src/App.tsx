@@ -1,6 +1,6 @@
 import BlurText from './components/bits/BlurText'
 import PillNav from './components/bits/PillNav'
-import Lightfall from './components/bits/Lightfall'
+import Beams from './components/bits/Beams'
 import { I18nProvider, useT } from './lib/i18n'
 
 function Shell() {
@@ -32,20 +32,12 @@ function Shell() {
         />
       </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        <Lightfall
-          colors={['#fdba74', '#fb923c', '#fef3c7']}
-          backgroundColor="#2a170a"
-          speed={0.3}
-          streakCount={3}
-          streakWidth={0.8}
-          density={0.5}
-          twinkle={0.3}
-          backgroundGlow={0.15}
-          headGlow={0.6}
-          bloom={0.35}
-          mouseInteraction
-          holdToWarp
-          intro
+        <Beams
+          color="#fb923c"
+          beamWidth={140}
+          rotation={30}
+          speed={1}
+          glow={0.6}
           style={{ width: '100%', height: '100%' }}
         />
       </div>
