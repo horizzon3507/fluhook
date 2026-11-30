@@ -1,6 +1,6 @@
 # fluhook brand kit
 
-**Deep water, one lantern.** fluhook is a night sea: near-black blue-black depths, and a single lantern-orange light that means warmth, guidance and the hook. Everything else is quiet so the light can work.
+**Night desert, one light.** fluhook is the React Bits Dune palette made product: warm dark sand, streaks of spice light falling through it. Everything is quiet so the light can work. Type is white; the warmth lives in surfaces and in the orange, never in the text.
 
 ## Logo
 
@@ -10,11 +10,11 @@ The double wave and hook (`public/favicon.svg`): a plain `~` swell above a hooke
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Lantern | `#f68b3c` / `oklch(80% .155 62)` | The one accent. Buttons that matter, the active mark, glints on the sea. Sparingly — one lantern per view |
-| Lantern hover | `oklch(85% .155 62)` | Hover of the above |
-| Sea floor | `oklch(11.5% .014 240)` | Page background |
-| Surface 1 / 2 | `oklch(15.5% / 19%, hue 240)` | Cards and raised areas, defined by thin borders (`white/8`), never shadows |
-| Ink strong / copy / faint | `oklch(98% / 92% / 60%)` | Text hierarchy |
+| Spice | `#fb923c` | The one accent, from the React Bits Dune wave. Primary actions, the active mark, the falling light. Sparingly — one light source per view |
+| Spice hover | `#fdba74` | Hover of the above |
+| Night sand | `#0d0b09` | Page background |
+| Surface 1 / 2 | `#1a1713` / `#231e19` | Cards and raised areas, defined by thin borders, never shadows |
+| Ink strong / copy / faint | `#ffffff` / `#e8e6e3` / `#6b6862` | Text is white and neutral — never cream, never tinted. Warmth lives in the surfaces and the light, not in the type |
 
 Rules: orange is never a background wash, never a gradient, never decoration for its own sake — it marks what is interactive or alive. Success is green, danger is red, both desaturated into the deep.
 
