@@ -58,7 +58,7 @@ export function WorkspaceSidebar({
   }
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]">
+    <aside className="flex w-56 shrink-0 flex-col rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-60 lg:rounded-none lg:border-y-0 lg:border-l-0">
       <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-4 py-3">
         <span className="text-[var(--text-micro)] font-medium uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
           {t('workspace.title')}

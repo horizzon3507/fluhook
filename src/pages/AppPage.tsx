@@ -56,7 +56,7 @@ function Creator() {
     }))
 
   return (
-    <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+    <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pl-72">
       <div className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
         <PillNav
           logo="/favicon.svg"
