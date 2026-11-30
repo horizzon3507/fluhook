@@ -1,3 +1,4 @@
+import ClickSpark from './bits/ClickSpark'
 import {
   forwardRef,
   type ButtonHTMLAttributes,
@@ -21,13 +22,26 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'accent', className = '', type = 'button', ...props }, ref) => (
+  ({ variant = 'accent', className = '', type = 'button', children, ...props }, ref) => (
     <button
       ref={ref}
       type={type}
       className={`r3d inline-flex items-center justify-center gap-2 rounded-[var(--radius-s)] px-4 py-2 text-[var(--text-meta)] font-semibold select-none ${buttonVariants[variant]} ${className}`}
       {...props}
-    />
+    >
+      <ClickSpark
+        sparkColor={variant === 'accent' ? '#1c1109' : '#f68b3c'}
+        sparkCount={9}
+        sparkRadius={18}
+        sparkSize={9}
+        duration={380}
+        easing="ease-out"
+        shape="line"
+        className="inline-flex items-center justify-center gap-2"
+      >
+        {children}
+      </ClickSpark>
+    </button>
   ),
 )
 Button.displayName = 'Button'
