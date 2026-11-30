@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../lib/i18n'
 import {
   type Color,
   ColorArea,
@@ -24,11 +25,12 @@ function Popover({
   onReset: () => void
   onClose: () => void
 }) {
+  const t = useT()
   const parsed = (() => {
     try {
       return parseColor(color).toFormat('hsb')
     } catch {
-      return parseColor('#4641d9').toFormat('hsb')
+      return parseColor('#e8853d').toFormat('hsb')
     }
   })()
   const [pickerColor, setPickerColor] = useState<Color>(parsed)
@@ -98,7 +100,7 @@ function Popover({
         onClick={onReset}
         className="mt-2 flex min-h-6 w-full items-center justify-center text-sm text-[var(--color-text-copy)] hover:underline"
       >
-        Reset
+        {t('picker.reset')}
       </button>
     </div>
   )
@@ -111,6 +113,7 @@ export function ColorField({
   color: number | undefined
   onChange: (color: number | undefined) => void
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const hex =
     color !== undefined ? `#${color.toString(16).padStart(6, '0')}` : null
@@ -121,7 +124,7 @@ export function ColorField({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={hex ? `Colour ${hex}` : 'Pick a colour'}
+        aria-label={hex ? t('picker.colour', { hex }) : t('picker.pick')}
         className="flex h-9 items-center gap-2 rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] px-2 transition-colors hover:border-[oklch(60%_.1_277)]"
       >
         <span
@@ -139,7 +142,7 @@ export function ColorField({
       </button>
       {open ? (
         <Popover
-          color={hex ?? '#4641d9'}
+          color={hex ?? '#e8853d'}
           onChange={(h) => onChange(parseInt(h.slice(1), 16))}
           onReset={() => {
             onChange(undefined)

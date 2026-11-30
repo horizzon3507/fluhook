@@ -28,9 +28,11 @@ export function parseWebhookUrl(raw: string): ParsedWebhookUrl | null {
 
 export class WebhookError extends Error {
   status?: number
-  constructor(message: string, status?: number) {
+  network?: boolean
+  constructor(message: string, status?: number, network?: boolean) {
     super(message)
     this.status = status
+    this.network = network
   }
 }
 
@@ -54,9 +56,7 @@ export async function executeWebhook(
       body: JSON.stringify(payload),
     })
   } catch {
-    throw new WebhookError(
-      'Network error — the instance may be unreachable or blocking browser requests (CORS)',
-    )
+    throw new WebhookError('network', undefined, true)
   }
   if (!res.ok) {
     throw new WebhookError(await errorMessage(res), res.status)
@@ -85,7 +85,7 @@ export async function editWebhookMessage(
       body: JSON.stringify(payload),
     })
   } catch {
-    throw new WebhookError('Network error — could not reach the instance')
+    throw new WebhookError('network', undefined, true)
   }
   if (!res.ok) throw new WebhookError(await errorMessage(res), res.status)
 }

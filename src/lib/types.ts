@@ -42,6 +42,12 @@ export interface MessageDraft {
   embeds: EmbedDraft[]
 }
 
+export interface Workspace {
+  id: string
+  name: string
+  draft: MessageDraft
+}
+
 export const emptyDraft = (): MessageDraft => ({
   content: '',
   username: '',

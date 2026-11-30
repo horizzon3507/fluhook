@@ -14,6 +14,7 @@ import {
   parseWebhookUrl,
   WebhookError,
 } from '../lib/webhook'
+import { useT } from '../lib/i18n'
 import { Button, Field, Input } from './ui'
 
 type Feedback =
@@ -23,11 +24,14 @@ type Feedback =
 
 export function SendPanel({
   draft,
+  workspaceId,
   onLoadDraft,
 }: {
   draft: MessageDraft
+  workspaceId?: string
   onLoadDraft: (draft: MessageDraft) => void
 }) {
+  const t = useT()
   const [webhookUrl, setWebhookUrl] = useState('')
   const [saved, setSaved] = useState<SavedWebhook[]>([])
   const [feedback, setFeedback] = useState<Feedback>(null)
@@ -41,6 +45,13 @@ export function SendPanel({
       setLastMessageId(null)
     }
   }, [draft])
+
+  // the sent-message id belongs to the workspace it was sent from — editing
+  // it with another workspace's draft would overwrite the wrong message
+  useEffect(() => {
+    setFeedback(null)
+    setLastMessageId(null)
+  }, [workspaceId])
 
   useEffect(() => {
     const hooks = loadWebhooks()
@@ -72,16 +83,18 @@ export function SendPanel({
       setFeedback({
         kind: 'success',
         text: result.messageId
-          ? 'Message sent — you can still edit it below.'
-          : 'Message sent.',
+          ? t('send.sentEditable')
+          : t('send.sent'),
       })
     } catch (err) {
       setFeedback({
         kind: 'error',
         text:
             err instanceof WebhookError
-              ? err.message
-              : 'Unable to send. Check your connection and try again.',
+              ? err.network
+                ? t('send.networkError')
+                : err.message
+              : t('send.sendFailed'),
       })
     } finally {
       setSending(false)
@@ -94,14 +107,16 @@ export function SendPanel({
     setFeedback(null)
     try {
       await editWebhookMessage(webhookUrl, lastMessageId, payload)
-      setFeedback({ kind: 'success', text: 'Message edited.' })
+      setFeedback({ kind: 'success', text: t('send.edited') })
     } catch (err) {
       setFeedback({
         kind: 'error',
         text:
             err instanceof WebhookError
-              ? err.message
-              : 'Unable to edit the message. Check your connection and try again.',
+              ? err.network
+                ? t('send.networkError')
+                : err.message
+              : t('send.editFailed'),
       })
     } finally {
       setSending(false)
@@ -124,17 +139,17 @@ export function SendPanel({
     const imported = importDraftJson(text)
     if (imported) {
       onLoadDraft(imported)
-      setFeedback({ kind: 'success', text: 'Message imported.' })
+      setFeedback({ kind: 'success', text: t('send.imported') })
     } else {
-      setFeedback({ kind: 'error', text: 'That file is not a fluhook message — use a JSON file exported from fluhook.' })
+      setFeedback({ kind: 'error', text: t('send.importFailed') })
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
       <Field
-        label="Webhook URL"
-        hint="Community settings → Webhooks on your Fluxer instance"
+        label={t('send.webhookUrl')}
+        hint={t('send.webhookHint')}
       >
         <Input
           value={webhookUrl}
@@ -147,14 +162,14 @@ export function SendPanel({
 
       {urlInvalid ? (
         <p className="text-[var(--text-micro)] text-[var(--color-danger-text)]">
-          That doesn't look like a Fluxer webhook URL — copy it from Community settings → Webhooks.
+          {t('send.invalidUrl')}
         </p>
       ) : null}
 
       {saved.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[var(--text-micro)] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Saved
+          <span className="text-[var(--text-micro)] font-semibold text-[var(--color-text-muted)]">
+            {t('send.saved')}
           </span>
           {saved.map((w) => (
             <button
@@ -177,20 +192,20 @@ export function SendPanel({
         <Button
           onClick={send}
           disabled={sending || !parsedUrl || empty}
-          title={empty ? 'Write a message or add an embed first' : undefined}
+          title={empty ? t('send.writeFirst') : undefined}
         >
-          {sending ? 'Sending…' : 'Send message'}
+          {sending ? t('send.sending') : t('send.send')}
         </Button>
         {lastMessageId ? (
           <Button variant="tile" onClick={editLast} disabled={sending || empty}>
-            Edit sent message
+            {t('send.edit')}
           </Button>
         ) : null}
         <Button variant="quiet" onClick={exportJson}>
-          Export JSON
+          {t('send.export')}
         </Button>
         <Button variant="quiet" onClick={() => fileInput.current?.click()}>
-          Import JSON
+          {t('send.import')}
         </Button>
         <input
           ref={fileInput}
