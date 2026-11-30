@@ -203,6 +203,11 @@ export function buildEmbed(embed: EmbedState, index: number, issues: ValidationI
   return output
 }
 
+const visibleEmbedKeys = new Set(['title', 'description', 'author', 'image', 'thumbnail', 'footer', 'fields'])
+
+const hasVisibleEmbedContent = (embed: Record<string, unknown>) =>
+  Object.keys(embed).some((key) => visibleEmbedKeys.has(key))
+
 export function buildPayload(message: MessageState, attachments: AttachmentState[] = []): BuiltPayload {
   const issues: ValidationIssue[] = []
   const payload: Record<string, unknown> = {}
@@ -256,7 +261,7 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
   const embeds = message.embeds
     .slice(0, 10)
     .map((embed, index) => buildEmbed(embed, index, issues))
-    .filter((embed) => Object.keys(embed).length > 0)
+    .filter(hasVisibleEmbedContent)
   if (embeds.length) payload.embeds = embeds
 
   if (attachments.length) {
