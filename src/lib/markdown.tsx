@@ -1,9 +1,92 @@
 import { useState, type ReactNode } from 'react'
 
 // Minimal Fluxer-flavoured markdown: headings, bold, italic, underline,
-// strikethrough, spoilers, inline/code blocks, links, blockquotes, lists.
+// strikethrough, spoilers, inline/code blocks, links, blockquotes, lists,
+// unicode emojis (rendered as twemoji, like Fluxer) and custom emojis.
 
-function inlineNodes(text: string, keyBase: string): ReactNode[] {
+const UNICODE_EMOJI =
+  /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u20E3)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\u20E3)?)*|[\u{1F1E6}-\u{1F1FF}]{2}|\p{Emoji}\uFE0F)/u
+
+const CUSTOM_EMOJI = /^<(a?):([a-zA-Z0-9_]{2,32}):(\d{17,20})>/
+
+function emojiCodePoints(text: string): string {
+  const out: string[] = []
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!
+    if (cp === 0xfe0f) continue
+    out.push(cp.toString(16))
+  }
+  return out.join('-')
+}
+
+function twemojiUrl(emoji: string): string {
+  return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/72x72/${emojiCodePoints(emoji)}.png`
+}
+
+function customEmojiUrl(id: string, animated: boolean): string {
+  return `https://cdn.discordapp.com/emojis/${id}.${animated ? 'gif' : 'webp'}`
+}
+
+export function isOnlyEmojis(text: string): boolean {
+  const rest = text
+    .replace(/<a?:[a-zA-Z0-9_]{2,32}:\d{17,20}>/g, '')
+    .replace(
+      /\p{Extended_Pictographic}(?:\uFE0F|\u20E3)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\u20E3)?)*|[\u{1F1E6}-\u{1F1FF}]{2}|\p{Emoji}\uFE0F?/gu,
+      '',
+    )
+  return rest.trim() === '' && text.trim() !== ''
+}
+
+function UnicodeEmoji({
+  emoji,
+  jumbo,
+  k,
+}: {
+  emoji: string
+  jumbo: boolean
+  k: string
+}) {
+  return (
+    <img
+      key={k}
+      src={twemojiUrl(emoji)}
+      alt={emoji}
+      draggable={false}
+      className={`inline-block select-none align-[-0.3em] ${
+        jumbo ? 'h-11 w-11' : 'h-[1.3em] w-[1.3em]'
+      }`}
+    />
+  )
+}
+
+function CustomEmoji({
+  name,
+  id,
+  animated,
+  jumbo,
+  k,
+}: {
+  name: string
+  id: string
+  animated: boolean
+  jumbo: boolean
+  k: string
+}) {
+  return (
+    <img
+      key={k}
+      src={customEmojiUrl(id, animated)}
+      alt={`:${name}:`}
+      title={`:${name}:`}
+      draggable={false}
+      className={`inline-block select-none align-[-0.35em] object-contain ${
+        jumbo ? 'h-11' : 'h-[1.45em]'
+      }`}
+    />
+  )
+}
+
+function inlineNodes(text: string, keyBase: string, jumbo = false): ReactNode[] {
   const nodes: ReactNode[] = []
   let i = 0
   let key = 0
@@ -55,6 +138,36 @@ function inlineNodes(text: string, keyBase: string): ReactNode[] {
         </a>,
       )
       i += bare[0].length
+      continue
+    }
+
+    const customEmoji = rest.match(CUSTOM_EMOJI)
+    if (customEmoji) {
+      flush()
+      nodes.push(
+        <CustomEmoji
+          k={`${keyBase}-${key++}`}
+          name={customEmoji[2]}
+          id={customEmoji[3]}
+          animated={customEmoji[1] === 'a'}
+          jumbo={jumbo}
+        />,
+      )
+      i += customEmoji[0].length
+      continue
+    }
+
+    const unicodeEmoji = rest.match(UNICODE_EMOJI)
+    if (unicodeEmoji) {
+      flush()
+      nodes.push(
+        <UnicodeEmoji
+          k={`${keyBase}-${key++}`}
+          emoji={unicodeEmoji[0]}
+          jumbo={jumbo}
+        />,
+      )
+      i += unicodeEmoji[0].length
       continue
     }
 
@@ -116,7 +229,7 @@ function Spoiler({ children }: { children: ReactNode }) {
   )
 }
 
-function renderBlock(line: string, key: string): ReactNode {
+function renderBlock(line: string, key: string, jumbo = false): ReactNode {
   const heading = line.match(/^(#{1,3})\s+(.*)/)
   if (heading) {
     const level = heading[1].length
@@ -140,10 +253,14 @@ function renderBlock(line: string, key: string): ReactNode {
       </div>
     )
   }
+  if (jumbo) {
+    return <div key={key}>{inlineNodes(line, key, true) || <br />}</div>
+  }
   return <div key={key}>{inlineNodes(line, key) || <br />}</div>
 }
 
 export function Markdown({ text }: { text: string }) {
+  const jumbo = isOnlyEmojis(text)
   const blocks: ReactNode[] = []
   const lines = text.split('\n')
   let i = 0
@@ -202,7 +319,7 @@ export function Markdown({ text }: { text: string }) {
       i += 1
       continue
     }
-    blocks.push(renderBlock(line, `b${key++}`))
+    blocks.push(renderBlock(line, `b${key++}`, jumbo))
     i += 1
   }
   return <div className="break-anywhere leading-[1.45]">{blocks}</div>
