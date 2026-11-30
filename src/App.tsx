@@ -152,29 +152,7 @@ function Shell() {
 
   return (
     <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        <MicroSlats
-          preset="swell"
-          color="#1c1109"
-          glintColor="#e8853d"
-          backgroundColor="transparent"
-          slatWidth={9}
-          slatHeight={22}
-          gap={4}
-          roundness={0.75}
-          contrast={0.6}
-          scale={2.2}
-          fog={1.1}
-          stretch={0.55}
-          interactive
-          cursorStrength={1}
-          cursorSize={56}
-          swirl={0.5}
-          trail={1.8}
-          intro
-          style={{ width: '100%', height: '100%' }}
-        />
-      </div>
+
 
       <header className="flex items-center justify-between py-5">
         <div className="flex items-center gap-2.5">
@@ -203,6 +181,36 @@ function Shell() {
       </header>
 
       <section className="relative pb-8 pt-4">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[140%] overflow-hidden"
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent 95%)',
+            maskImage: 'linear-gradient(to bottom, black 55%, transparent 95%)',
+          }}
+        >
+        <MicroSlats
+          preset="swell"
+          color="#1c1109"
+          glintColor="#e8853d"
+          backgroundColor="transparent"
+          slatWidth={9}
+          slatHeight={22}
+          gap={4}
+          roundness={0.75}
+          contrast={0.6}
+          scale={2.2}
+          fog={1.1}
+          stretch={0.55}
+          interactive
+          cursorStrength={1}
+          cursorSize={56}
+          swirl={0.5}
+          trail={1.8}
+          intro
+          style={{ width: '100%', height: '100%' }}
+        />
+        </div>
 
         <h1 className="relative max-w-2xl text-[clamp(1.9rem,1.3rem+2.4vw,2.9rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-white">
           <BlurText
@@ -313,7 +321,15 @@ function Shell() {
         </p>
       ) : null}
 
-      <footer className="relative mt-20 pb-8">
+      <footer
+        className="relative mt-20 pb-8 pt-2"
+        style={{
+          marginLeft: 'calc(50% - 50vw)',
+          marginRight: 'calc(50% - 50vw)',
+          backgroundColor: 'oklch(9.5% .005 70)',
+          borderTop: '1px solid var(--color-border-subtle)',
+        }}
+      >
         <svg
           viewBox="0 0 560 28"
           className="absolute -top-2 left-0 h-7 w-full text-[var(--color-border-strong)]"
@@ -328,7 +344,7 @@ function Shell() {
             strokeOpacity="0.35"
           />
         </svg>
-        <div className="grid gap-10 pt-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8"><div className="grid gap-10 pt-10 sm:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
               <img src="/favicon.svg" alt="" className="h-7 w-7" />
@@ -385,6 +401,7 @@ function Shell() {
           <p>
             {footerNodes} {t('footer.disclaimer')}
           </p>
+        </div>
         </div>
       </footer>
     </div>
