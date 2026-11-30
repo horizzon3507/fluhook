@@ -113,7 +113,7 @@ function Shell() {
       href="https://github.com/horizzon3507/fluhook/blob/main/LICENSE"
       target="_blank"
       rel="noreferrer noopener"
-      className="text-white/85 underline underline-offset-2 hover:text-white"
+      className="text-[var(--color-text-muted)] underline underline-offset-2 hover:text-[var(--color-text-strong)]"
     >
       {t('footer.agpl')}
     </a>
@@ -124,7 +124,7 @@ function Shell() {
       href="https://fluxer.com"
       target="_blank"
       rel="noreferrer noopener"
-      className="text-white/85 underline underline-offset-2 hover:text-white"
+      className="text-[var(--color-text-muted)] underline underline-offset-2 hover:text-[var(--color-text-strong)]"
     >
       Fluxer
     </a>
@@ -151,7 +151,7 @@ function Shell() {
   })()
 
   return (
-    <div className="relative mx-auto max-w-6xl px-5 pb-16">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
         <Waves
           lineColor="oklch(78% .16 58 / .07)"
@@ -165,13 +165,21 @@ function Shell() {
           style={{ width: '100%', height: '100%' }}
         />
       </div>
-      <header className="flex items-center justify-between py-5">
-        <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <span className="text-lg font-bold tracking-tight text-white">
-            fluhook
-          </span>
-        </div>
+      <aside className="shrink-0 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:border-b-0 lg:border-r">
+        <WorkspaceBar
+          workspaces={workspaces}
+          activeId={activeId}
+          feedback={(text, kind) => setWsFeedback({ text, kind })}
+          onSelect={(id) => setState((state) => ({ ...state, activeId: id }))}
+          onCreate={createWorkspace}
+          onRename={renameWorkspace}
+          onDelete={deleteWorkspace}
+          onImport={importWorkspaces}
+        />
+      </aside>
+
+      <div className="min-w-0 flex-1 px-5 pb-16 sm:px-8 lg:px-12">
+      <header className="flex items-center justify-end gap-4 py-5">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -193,8 +201,13 @@ function Shell() {
         </div>
       </header>
 
-      <section className="pb-10 pt-6 text-center">
-        <h1 className="text-[clamp(2.25rem,1.5rem+3.2vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white">
+      <section className="relative pb-8 pt-4">
+        <div
+          className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full opacity-25 blur-[110px]"
+          style={{ background: 'var(--color-accent-face)' }}
+          aria-hidden="true"
+        />
+        <h1 className="relative max-w-2xl text-[clamp(1.9rem,1.3rem+2.4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
           <BlurText
             key={t('hero.title')}
             text={t('hero.title')}
@@ -204,15 +217,15 @@ function Shell() {
             stepDuration={0.35}
           />
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-[var(--text-lead)] leading-relaxed text-white/85">
+        <p className="relative mt-4 max-w-xl text-[var(--text-lead)] leading-relaxed text-[var(--color-text-muted)]">
           {t('hero.tagline')}
         </p>
-        <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-2">
+        <div className="relative mt-4 flex flex-wrap items-center gap-2">
           {[t('hero.live'), t('hero.multi'), t('hero.tracking'), t('hero.agpl')].map(
             (label) => (
               <span
                 key={label}
-                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[var(--text-micro)] font-medium text-white/90 backdrop-blur-sm"
+                className="rounded-full border border-[var(--color-border-subtle)] px-3 py-1 text-[var(--text-micro)] font-medium text-[var(--color-text-faint)]"
               >
                 {label}
               </span>
@@ -277,16 +290,6 @@ function Shell() {
         </section>
       </div>
 
-      <WorkspaceBar
-        workspaces={workspaces}
-        activeId={activeId}
-        feedback={(text, kind) => setWsFeedback({ text, kind })}
-        onSelect={(id) => setState((s) => ({ ...s, activeId: id }))}
-        onCreate={createWorkspace}
-        onRename={renameWorkspace}
-        onDelete={deleteWorkspace}
-        onImport={importWorkspaces}
-      />
       {wsFeedback ? (
         <p
           role="status"
@@ -300,11 +303,12 @@ function Shell() {
         </p>
       ) : null}
 
-      <footer className="mt-16 border-t border-white/20 pt-6 pb-4 text-center text-[var(--text-micro)] text-white/60">
+      <footer className="mt-16 border-t border-[var(--color-border-subtle)] pt-6 pb-4 text-[var(--text-micro)] text-[var(--color-text-faint)]">
         <p>
           {footerNodes} {t('footer.disclaimer')}
         </p>
       </footer>
+      </div>
     </div>
   )
 }
