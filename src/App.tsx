@@ -191,8 +191,8 @@ function Shell() {
         >
         <MicroSlats
           preset="swell"
-          color="#431407"
-          glintColor="#fb923c"
+          color="#2a170a"
+          glintColor="#fdba74"
           backgroundColor="transparent"
           slatWidth={9}
           slatHeight={22}
@@ -326,7 +326,7 @@ function Shell() {
         style={{
           marginLeft: 'calc(50% - 50vw)',
           marginRight: 'calc(50% - 50vw)',
-          backgroundColor: 'oklch(9.5% .005 70)',
+          backgroundColor: '#0a0806',
           borderTop: '1px solid var(--color-border-subtle)',
         }}
       >

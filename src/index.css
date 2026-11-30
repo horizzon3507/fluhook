@@ -1,53 +1,49 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-/* ── fluhook brand — deep water ──────────────────────────────────────────
-   Near-black sea floor, one lantern-orange accent, thin borders
-   instead of shadows, motion that answers to the hand. */
+/* ── fluhook — built on the React Bits Dune palette ──────────────────────
+   Deep desert night: spice-orange light over warm dark sand.
+   wave #fb923c · horizon #7c2d12 · crest #fef3c7 */
 
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     'Liberation Mono', 'Courier New', monospace;
 
-  /* surfaces — deep sea, blue-black */
-  --color-surface-0: oklch(13% 0.006 70);
-  --color-surface-0-ledge: oklch(11% 0.006 70);
-  --color-surface-0-hover: oklch(15.5% 0.006 70);
-  --color-surface-1: oklch(15.5% 0.006 70);
-  --color-surface-1-ledge: oklch(11% 0.006 70);
-  --color-surface-2: oklch(19% 0.006 70);
-  --color-surface-2-ledge: oklch(14% 0.006 70);
-  --color-surface-2-hover: oklch(22% 0.006 70);
-  --color-surface-4: oklch(23% 0.006 70);
-  --color-surface-4-ledge: oklch(17% 0.006 70);
-  --color-surface-4-hover: oklch(26% 0.006 70);
+  /* surfaces — desert at night, warm and deep */
+  --color-surface-0: #12100e;
+  --color-surface-0-hover: #1a1713;
+  --color-surface-1: #1a1713;
+  --color-surface-2: #231e19;
+  --color-surface-2-hover: #2a241e;
+  --color-surface-4: #2e2720;
+  --color-surface-4-hover: #36302a;
 
-  /* text */
-  --color-text-strong: oklch(98% 0.005 70);
-  --color-text-copy: oklch(92% 0.006 70);
-  --color-text-muted: oklch(78% 0.006 70);
-  --color-text-faint: oklch(60% 0.006 70);
-  --color-text-accent: #fef3c7;
+  /* text — sand tones */
+  --color-text-strong: #fef3c7;
+  --color-text-copy: #e7decb;
+  --color-text-muted: #a89f8c;
+  --color-text-faint: #6f6555;
+  --color-text-accent: #fdba74;
 
-  /* borders */
-  --color-border-subtle: oklch(100% 0 0 / .08);
-  --color-border-strong: oklch(100% 0 0 / .16);
+  /* borders — sand at low light */
+  --color-border-subtle: rgb(254 243 199 / .09);
+  --color-border-strong: rgb(254 243 199 / .18);
 
-  /* accent — bioluminescent teal */
+  /* accent — spice */
   --color-accent-face: #fb923c;
   --color-accent-hover: #fdba74;
   --color-accent-press: #f97316;
   --color-accent-ledge: #7c2d12;
   --color-accent-on: #431407;
 
-  /* status */
-  --color-success-text: oklch(85% .13 160);
-  --color-success-surface: oklch(25% .05 160);
-  --color-success-border: oklch(70% .15 160);
-  --color-danger-text: oklch(80% .13 25);
-  --color-danger-surface: oklch(25% .05 25);
-  --color-danger-border: oklch(65% .18 25);
+  /* status — toned into the desert */
+  --color-success-text: #bef264;
+  --color-success-surface: #1a2410;
+  --color-success-border: #4d7c0f;
+  --color-danger-text: #fca5a5;
+  --color-danger-surface: #2a1210;
+  --color-danger-border: #b45309;
 
   /* type scale */
   --text-display: clamp(2.375rem, 1.68rem + 2.9vw, 4rem);
@@ -59,7 +55,7 @@
   --text-meta: .9375rem;
   --text-micro: .8125rem;
 
-  /* radii — tighter, engineered */
+  /* radii — wind-cut, small and exact */
   --radius-xs: .375rem;
   --radius-s: .5rem;
   --radius-m: .625rem;
@@ -69,14 +65,14 @@
 
 /* experimental lighter theme — opt-in from the header toggle */
 [data-theme='experimental'] {
-  --color-surface-0: oklch(19% 0.006 70);
-  --color-surface-0-hover: oklch(22% 0.006 70);
-  --color-surface-1: oklch(22% 0.006 70);
-  --color-surface-2: oklch(26% 0.006 70);
-  --color-surface-2-hover: oklch(29% 0.006 70);
-  --color-surface-4: oklch(30% 0.006 70);
-  --color-surface-4-hover: oklch(33% 0.006 70);
-  --color-border-subtle: oklch(100% 0 0 / .12);
+  --color-surface-0: #1c1915;
+  --color-surface-0-hover: #242019;
+  --color-surface-1: #242019;
+  --color-surface-2: #2c2620;
+  --color-surface-2-hover: #332c24;
+  --color-surface-4: #383028;
+  --color-surface-4-hover: #403830;
+  --color-border-subtle: rgb(254 243 199 / .13);
 }
 
 :root {
@@ -93,11 +89,8 @@ html {
 
 body {
   overflow-x: clip;
-}
-
-body {
   min-height: 100vh;
-  background-color: oklch(11.5% 0.006 70);
+  background-color: #0d0b09;
   color: var(--color-text-copy);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -110,8 +103,7 @@ body {
   color: var(--color-text-strong);
 }
 
-/* ── controls ────────────────────────────────────────────────────────────
-   No bevels, no lift. Instant press feedback: the surface hears you. */
+/* ── controls — press answers the hand, nothing else moves ─────────────── */
 
 .r3d {
   transition-property: transform, background-color, border-color, color, box-shadow;
@@ -159,11 +151,11 @@ body {
 }
 
 .r3d-quiet:hover:not(:disabled) {
-  background-color: oklch(100% 0 0 / .05);
+  background-color: rgb(254 243 199 / .05);
   border-color: var(--color-border-strong);
 }
 
-/* cards — thin border, faint top highlight, no shadows */
+/* cards — packed sand: warm surface, hairline, no shadows */
 .ledge-card {
   background-color: var(--color-surface-1);
   border: 1px solid var(--color-border-subtle);
@@ -171,14 +163,14 @@ body {
 }
 
 .ledge-card-2 {
-  background-color: oklch(100% 0 0 / .025);
+  background-color: rgb(254 243 199 / .025);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-m);
 }
 
-/* fields */
+/* fields — dug into the sand */
 .flux-field {
-  background-color: oklch(100% 0 0 / .03);
+  background-color: rgb(0 0 0 / .25);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-xs);
   color: var(--color-text-strong);
@@ -218,14 +210,14 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: oklch(100% 0 0 / .12);
+  background: rgb(254 243 199 / .12);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(100% 0 0 / .2);
+  background: rgb(254 243 199 / .2);
   background-clip: padding-box;
   border: 3px solid transparent;
 }
