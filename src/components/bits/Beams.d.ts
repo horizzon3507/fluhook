@@ -8,6 +8,7 @@ declare interface BeamsProps {
   waveLength?: number
   depth?: number
   glow?: number
+  opacity?: number
   mouseInteraction?: boolean
   intro?: boolean
   paused?: boolean

@@ -115,8 +115,13 @@ function Shell() {
       {/* hero */}
       <section id="top" className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0" aria-hidden="true">
-          <Beams color="#fb923c" beamWidth={140} rotation={30} speed={1} glow={0.6} style={{ width: '100%', height: '100%' }} />
+          <Beams color="#fb923c" beamWidth={140} rotation={30} speed={1} glow={0.6} opacity={0.85} style={{ width: '100%', height: '100%' }} />
         </div>
+        <div
+          className="absolute inset-0"
+          aria-hidden="true"
+          style={{ background: 'radial-gradient(ellipse 62% 52% at 50% 52%, rgb(13 11 9 / .72) 0%, rgb(13 11 9 / .38) 55%, transparent 100%)' }}
+        />
         <div className="relative flex flex-col items-center gap-5 px-6 text-center">
           <img src="/favicon.svg" alt="" className="h-10 w-10" />
           <h1 className="max-w-3xl text-[clamp(2.2rem,1.4rem+3.4vw,4rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-white">
