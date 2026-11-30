@@ -55,7 +55,7 @@ export function WorkspaceBar({
   }
 
   return (
-    <div className="ledge-card mb-8 flex flex-wrap items-center gap-2 px-4 py-3">
+    <div className="ledge-card mt-8 flex flex-wrap items-center gap-2 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {workspaces.map((w) => {
           const active = w.id === activeId

@@ -3,8 +3,9 @@ import { Composer } from './components/Composer'
 import { Preview } from './components/Preview'
 import { SendPanel } from './components/SendPanel'
 import { Button, Field, Input, SectionTitle } from './components/ui'
+import { LanguagePicker } from './components/LanguagePicker'
 import { WorkspaceBar } from './components/WorkspaceBar'
-import { I18nProvider, LANGUAGES, useI18n, useT } from './lib/i18n'
+import { I18nProvider, useT } from './lib/i18n'
 import { loadWorkspaces, saveWorkspaces } from './lib/storage'
 import type { Workspace } from './lib/types'
 import { emptyDraft, newId } from './lib/types'
@@ -33,7 +34,6 @@ function GitHubLink({ className = '', iconOnly = false }: { className?: string; 
 
 function Shell() {
   const t = useT()
-  const { lang, setLang } = useI18n()
   const [state, setState] = useState(loadWorkspaces)
   const [wsFeedback, setWsFeedback] = useState<{ text: string; kind: 'success' | 'error' } | null>(null)
 
@@ -135,59 +135,31 @@ function Shell() {
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value as typeof lang)}
-            aria-label="Language"
-            className="cursor-pointer rounded-[var(--radius-xs)] border border-white/25 bg-transparent px-2 py-1 text-[var(--text-micro)] font-medium text-white/80 hover:border-white/50 [&>option]:bg-[oklch(22%_.09_277)]"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+          <LanguagePicker />
           <GitHubLink className="flex items-center gap-2 text-[var(--text-meta)] font-medium text-white/80 hover:text-white" />
         </div>
       </header>
 
-      <section className="pb-12 pt-10 text-center">
-        <h1 className="text-[clamp(3.25rem,1.5rem+7vw,6.5rem)] font-bold leading-[1.02] tracking-[-0.025em] text-white">
+      <section className="pb-10 pt-6 text-center">
+        <h1 className="text-[clamp(2.25rem,1.5rem+3.2vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white">
           {t('hero.title')}
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-[var(--text-lead)] leading-relaxed text-white/85">
           {t('hero.tagline')}
         </p>
-        <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[var(--text-meta)] text-white/75">
-          <span>◆ {t('hero.live')}</span>
-          <span>◆ {t('hero.multi')}</span>
-          <span>◆ {t('hero.tracking')}</span>
-          <span>◆ {t('hero.agpl')}</span>
+        <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-2">
+          {[t('hero.live'), t('hero.multi'), t('hero.tracking'), t('hero.agpl')].map(
+            (label) => (
+              <span
+                key={label}
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[var(--text-micro)] font-medium text-white/90 backdrop-blur-sm"
+              >
+                {label}
+              </span>
+            ),
+          )}
         </div>
       </section>
-
-      <WorkspaceBar
-        workspaces={workspaces}
-        activeId={activeId}
-        feedback={(text, kind) => setWsFeedback({ text, kind })}
-        onSelect={(id) => setState((s) => ({ ...s, activeId: id }))}
-        onCreate={createWorkspace}
-        onRename={renameWorkspace}
-        onDelete={deleteWorkspace}
-        onImport={importWorkspaces}
-      />
-      {wsFeedback ? (
-        <p
-          role="status"
-          className={`-mt-5 mb-5 text-[var(--text-meta)] font-medium ${
-            wsFeedback.kind === 'success'
-              ? 'text-[var(--color-success-text)]'
-              : 'text-[var(--color-danger-text)]'
-          }`}
-        >
-          {wsFeedback.text}
-        </p>
-      ) : null}
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section>
@@ -245,11 +217,30 @@ function Shell() {
         </section>
       </div>
 
+      <WorkspaceBar
+        workspaces={workspaces}
+        activeId={activeId}
+        feedback={(text, kind) => setWsFeedback({ text, kind })}
+        onSelect={(id) => setState((s) => ({ ...s, activeId: id }))}
+        onCreate={createWorkspace}
+        onRename={renameWorkspace}
+        onDelete={deleteWorkspace}
+        onImport={importWorkspaces}
+      />
+      {wsFeedback ? (
+        <p
+          role="status"
+          className={`mt-3 text-[var(--text-meta)] font-medium ${
+            wsFeedback.kind === 'success'
+              ? 'text-[var(--color-success-text)]'
+              : 'text-[var(--color-danger-text)]'
+          }`}
+        >
+          {wsFeedback.text}
+        </p>
+      ) : null}
+
       <footer className="mt-16 border-t border-white/20 pt-6 pb-4 text-center text-[var(--text-micro)] text-white/60">
-        <GitHubLink
-          iconOnly
-          className="mb-3 inline-block text-white/70 transition-colors hover:text-white"
-        />
         <p>
           {footerNodes} {t('footer.disclaimer')}
         </p>

@@ -22,7 +22,7 @@ const en = {
   'nav.github': 'GitHub',
   'hero.title': 'Hook your community.',
   'hero.tagline':
-    'Compose webhook messages for Fluxer and see exactly how they render. Requests go straight from your browser to your instance. No accounts, no tracking.',
+    'Compose Fluxer webhook messages and see exactly how they render.',
   'hero.live': 'Live preview',
   'hero.multi': 'Multi-embed',
   'hero.tracking': 'No tracking',
@@ -123,7 +123,7 @@ const pt: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'Pesca a tua comunidade.',
   'hero.tagline':
-    'Componha mensagens de webhook para o Fluxer e veja exatamente como elas renderizam. Os envios vão direto do seu navegador para a sua instância. Sem contas, sem rastreamento.',
+    'Componha mensagens de webhook para o Fluxer e veja exatamente como elas ficam.',
   'hero.live': 'Preview ao vivo',
   'hero.multi': 'Multi-embed',
   'hero.tracking': 'Sem rastreamento',
@@ -220,7 +220,7 @@ const es: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'Engancha a tu comunidad.',
   'hero.tagline':
-    'Redacta mensajes de webhook para Fluxer y mira exactamente cómo se ven. Los envíos van directo de tu navegador a tu instancia. Sin cuentas, sin rastreo.',
+    'Redacta mensajes de webhook para Fluxer y mira exactamente cómo se ven.',
   'hero.live': 'Vista previa en vivo',
   'hero.multi': 'Multi-embed',
   'hero.tracking': 'Sin rastreo',
@@ -317,7 +317,7 @@ const de: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'Hake deine Community ein.',
   'hero.tagline':
-    'Verfasse Webhook-Nachrichten für Fluxer und sieh genau, wie sie aussehen. Die Anfragen gehen direkt von deinem Browser an deine Instanz. Keine Konten, kein Tracking.',
+    'Verfasse Webhook-Nachrichten für Fluxer und sieh genau, wie sie aussehen.',
   'hero.live': 'Live-Vorschau',
   'hero.multi': 'Multi-Embed',
   'hero.tracking': 'Kein Tracking',
@@ -415,7 +415,7 @@ const fr: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'Accrochez votre communauté.',
   'hero.tagline':
-    'Rédigez des messages webhook pour Fluxer et voyez exactement leur rendu. Les requêtes vont directement de votre navigateur à votre instance. Sans compte, sans pistage.',
+    'Rédigez des messages webhook pour Fluxer et voyez exactement leur rendu.',
   'hero.live': 'Aperçu en direct',
   'hero.multi': 'Multi-embed',
   'hero.tracking': 'Sans pistage',
@@ -513,7 +513,7 @@ const hi: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'अपनी कम्युनिटी को जोड़ें।',
   'hero.tagline':
-    'Fluxer के लिए webhook संदेश बनाएं और देखें कि वे बिल्कुल कैसे दिखते हैं। अनुरोध सीधे आपके ब्राउज़र से आपके इंस्टेंस पर जाते हैं। कोई खाता नहीं, कोई ट्रैकिंग नहीं।',
+    'Fluxer webhook संदेश बनाएं और देखें कि वे बिल्कुल कैसे दिखते हैं।',
   'hero.live': 'लाइव प्रीव्यू',
   'hero.multi': 'मल्टी-एम्बेड',
   'hero.tracking': 'कोई ट्रैकिंग नहीं',
@@ -610,7 +610,7 @@ const id: Dict = {
   'nav.github': 'GitHub',
   'hero.title': 'Kaitkan komunitasmu.',
   'hero.tagline':
-    'Susun pesan webhook untuk Fluxer dan lihat persis tampilannya. Permintaan langsung dari browsermu ke instansimu. Tanpa akun, tanpa pelacakan.',
+    'Susun pesan webhook Fluxer dan lihat persis tampilannya.',
   'hero.live': 'Pratinjau langsung',
   'hero.multi': 'Multi-embed',
   'hero.tracking': 'Tanpa pelacakan',
