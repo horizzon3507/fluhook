@@ -225,3 +225,16 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+.footer-swell {
+  animation: footerSwell 5s linear infinite;
+}
+
+@keyframes footerSwell {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -300; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-swell { animation: none; }
+}

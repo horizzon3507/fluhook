@@ -125,7 +125,6 @@ function Shell() {
         />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
           <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
-          <img src="/favicon.svg" alt="" className="h-10 w-10" />
           <h1 className="max-w-3xl text-[clamp(2.2rem,1.4rem+3.4vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-white">
             <BlurText
               key={t('hero.title')}
@@ -181,11 +180,6 @@ function Shell() {
           <div className="hidden justify-center lg:flex">
             <HeroDemo />
           </div>
-        </div>
-        <div className="absolute bottom-8 text-white/40" aria-hidden="true">
-          <svg viewBox="0 0 16 16" className="h-4 w-4 animate-bounce" fill="none">
-            <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
         </div>
       </section>
 
@@ -285,12 +279,59 @@ function Shell() {
       </section>
 
       {/* footer */}
-      <footer className="border-t border-[var(--color-border-subtle)] py-10">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-6 text-center">
-          <img src="/favicon.svg" alt="" className="h-6 w-6 opacity-70" />
-          <p className="text-[var(--text-micro)] text-[var(--color-text-faint)]">
-            fluhook is free and open source under the AGPL licence, like Fluxer itself. Not affiliated with Fluxer.
-          </p>
+      <footer className="relative overflow-hidden border-t border-[var(--color-border-subtle)] bg-[#0a0908]">
+        <svg className="pointer-events-none absolute inset-x-0 top-0 h-10 w-full" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0 20 Q 75 4, 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20"
+            fill="none"
+            stroke="#fb923c"
+            strokeOpacity="0.5"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeDasharray="90 210"
+            className="footer-swell"
+          />
+        </svg>
+        <div className="relative mx-auto max-w-6xl px-6 pb-10 pt-20">
+          <div className="flex flex-wrap items-end justify-between gap-10">
+            <div>
+              <p className="select-none text-[clamp(3.5rem,10vw,7rem)] font-semibold leading-none tracking-[-0.04em] text-white">
+                <BlurText
+                  text="fluhook"
+                  effect="blur"
+                  animateBy="letters"
+                  direction="bottom"
+                  trigger="view"
+                  delay={60}
+                  stepDuration={0.3}
+                  blur={8}
+                  distance={16}
+                />
+              </p>
+              <p className="mt-4 max-w-sm text-[var(--text-meta)] leading-relaxed text-white/60">
+                Compose rich webhook messages for Fluxer, exactly as they will land.
+              </p>
+            </div>
+            <div className="flex gap-16 text-[var(--text-meta)]">
+              <div className="flex flex-col gap-2.5">
+                <p className="mb-1 text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Project</p>
+                <a className="text-white/70 transition-colors duration-150 hover:text-white" href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer noopener">GitHub</a>
+                <a className="text-white/70 transition-colors duration-150 hover:text-white" href="https://github.com/horizzon3507/fluhook/issues" target="_blank" rel="noreferrer noopener">Issues</a>
+                <a className="text-white/70 transition-colors duration-150 hover:text-white" href="https://github.com/horizzon3507/fluhook/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer noopener">Changelog</a>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <p className="mb-1 text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Built with</p>
+                <a className="text-white/70 transition-colors duration-150 hover:text-white" href="https://reactbits.dev" target="_blank" rel="noreferrer noopener">React Bits</a>
+                <a className="text-white/70 transition-colors duration-150 hover:text-white" href="https://fluxer.com" target="_blank" rel="noreferrer noopener">Fluxer</a>
+              </div>
+            </div>
+          </div>
+          <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-white/[.07] pt-6">
+            <p className="text-[var(--text-micro)] text-[var(--color-text-faint)]">
+              fluhook is free and open source under the AGPL licence, like Fluxer itself.
+            </p>
+            <p className="text-[var(--text-micro)] text-[var(--color-text-faint)]">Not affiliated with Fluxer.</p>
+          </div>
         </div>
       </footer>
     </div>
