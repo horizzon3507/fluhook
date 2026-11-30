@@ -783,6 +783,14 @@ button:disabled {
   gap: 7px;
 }
 
+.json-note {
+  margin: 0;
+  padding: 8px 12px 0;
+  color: var(--text-muted);
+  font-size: .74rem;
+  line-height: 1.35;
+}
+
 .json-panel pre {
   max-height: 250px;
   margin: 0;

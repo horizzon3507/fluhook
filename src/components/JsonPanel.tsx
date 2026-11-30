@@ -3,9 +3,10 @@ import { useState } from 'react'
 
 interface JsonPanelProps {
   json: string
+  hasAttachments: boolean
 }
 
-export function JsonPanel({ json }: JsonPanelProps) {
+export function JsonPanel({ json, hasAttachments }: JsonPanelProps) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -27,7 +28,7 @@ export function JsonPanel({ json }: JsonPanelProps) {
   return (
     <section className="json-panel">
       <div className="json-header">
-        <span>payload JSON</span>
+        <span>{hasAttachments ? 'payload_json multipart' : 'payload JSON'}</span>
         <div className="json-actions">
           <button type="button" className="small-button" onClick={copy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -38,6 +39,7 @@ export function JsonPanel({ json }: JsonPanelProps) {
           </button>
         </div>
       </div>
+      {hasAttachments ? <p className="json-note">Os arquivos binários entram como `files[n]` no envio; este JSON carrega só os metadados.</p> : null}
       <pre>{json}</pre>
     </section>
   )

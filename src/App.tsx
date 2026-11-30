@@ -208,6 +208,7 @@ export default function App() {
               <button type="button" className="small-button" onClick={() => fileInput.current?.click()}>
                 <Paperclip size={14} /> anexar arquivos
               </button>
+              <p className="empty-note">Anexos são temporários e não ficam salvos no rascunho.</p>
               {attachments.map((attachment) => (
                 <div className="file-row" key={attachment.id}>
                   <span>{attachment.file.name}</span>
@@ -252,7 +253,7 @@ export default function App() {
         <aside className="preview-column">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} />
-            <JsonPanel json={built.json} />
+            <JsonPanel json={built.json} hasAttachments={attachments.length > 0} />
 
             <section className="send-panel">
               {issues.length ? (
