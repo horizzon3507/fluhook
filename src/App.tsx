@@ -143,6 +143,7 @@ function Shell() {
               textColor="#ffffff"
               lineColor="#fdba74"
               baseColor="#7c2d12"
+              intensity={0}
               idleIntensity={0.35}
               glow={1}
               followMouse
@@ -159,6 +160,7 @@ function Shell() {
               textColor="#f5f5f5"
               lineColor="#ffffff"
               baseColor="#525252"
+              intensity={0}
               idleIntensity={0.3}
               followMouse
               proximity={250}
@@ -176,7 +178,7 @@ function Shell() {
       </section>
 
       {/* features */}
-      <section id="features" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
+      <section id="features" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-32">
         <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Features</p>
         <h2 className="mt-2 max-w-xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
           Everything a webhook message can carry
@@ -185,11 +187,13 @@ function Shell() {
           {FEATURES.map(({ icon, title, desc }) => (
             <SpotlightCard
               key={title}
-              spotlightColor="rgb(251 146 60 / .12)"
-              className="rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-6"
+              spotlightColor="rgb(251 146 60 / .14)"
+              className="group rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-7 transition-colors duration-200 hover:border-[var(--color-border-strong)]"
             >
-              <div className="text-[#fb923c]">{icon}</div>
-              <h3 className="mt-4 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
+              <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-s)] border border-[var(--color-border-subtle)] bg-[rgb(251_146_60/.08)] text-[#fb923c]">
+                {icon}
+              </div>
+              <h3 className="mt-5 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
               <p className="mt-2 text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">{desc}</p>
             </SpotlightCard>
           ))}
@@ -197,7 +201,7 @@ function Shell() {
       </section>
 
       {/* showcase */}
-      <section className="relative border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] py-24">
+      <section className="relative border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] py-32">
         <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">Exact render</p>
@@ -218,16 +222,18 @@ function Shell() {
       </section>
 
       {/* how it works */}
-      <section id="how" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
+      <section id="how" className="relative mx-auto max-w-5xl scroll-mt-24 px-6 py-32">
         <p className="text-[var(--text-micro)] font-medium uppercase tracking-[0.14em] text-[#fb923c]">How it works</p>
         <h2 className="mt-2 max-w-xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
           Three steps, no account
         </h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {STEPS.map(({ n, title, desc }) => (
-            <div key={n} className="rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-6">
-              <span className="font-mono text-[var(--text-micro)] text-[#fb923c]">{n}</span>
-              <h3 className="mt-3 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
+            <div key={n} className="rounded-[var(--radius-l)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] p-7">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgb(251_146_60/.35)] font-mono text-[var(--text-micro)] text-[#fb923c]">
+                {n}
+              </span>
+              <h3 className="mt-5 text-[var(--text-subheading)] font-medium text-white">{title}</h3>
               <p className="mt-2 text-[var(--text-meta)] leading-relaxed text-[var(--color-text-muted)]">{desc}</p>
             </div>
           ))}
@@ -235,7 +241,7 @@ function Shell() {
       </section>
 
       {/* open source */}
-      <section id="oss" className="relative scroll-mt-24 overflow-hidden border-t border-[var(--color-border-subtle)] py-24">
+      <section id="oss" className="relative scroll-mt-24 overflow-hidden border-t border-[var(--color-border-subtle)] py-32">
         <div className="mx-auto flex max-w-5xl flex-col items-center px-6 text-center">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
           <h2 className="mt-5 max-w-2xl text-[var(--text-title)] font-semibold leading-tight tracking-[-0.01em] text-white">
@@ -253,6 +259,7 @@ function Shell() {
               textColor="#ffffff"
               lineColor="#fdba74"
               baseColor="#7c2d12"
+              intensity={0}
               idleIntensity={0.35}
               followMouse
               proximity={250}
