@@ -30,7 +30,7 @@ function Popover({
     try {
       return parseColor(color).toFormat('hsb')
     } catch {
-      return parseColor('#4641d9').toFormat('hsb')
+      return parseColor('#e8853d').toFormat('hsb')
     }
   })()
   const [pickerColor, setPickerColor] = useState<Color>(parsed)
@@ -142,7 +142,7 @@ export function ColorField({
       </button>
       {open ? (
         <Popover
-          color={hex ?? '#4641d9'}
+          color={hex ?? '#e8853d'}
           onChange={(h) => onChange(parseInt(h.slice(1), 16))}
           onReset={() => {
             onChange(undefined)

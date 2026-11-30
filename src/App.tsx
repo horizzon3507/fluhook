@@ -6,6 +6,8 @@ import { Preview } from './components/Preview'
 import { SendPanel } from './components/SendPanel'
 import { Button, Field, Input, SectionTitle } from './components/ui'
 import { LanguagePicker } from './components/LanguagePicker'
+import BlurText from './components/bits/BlurText'
+import Waves from './components/bits/Waves'
 import { WorkspaceBar } from './components/WorkspaceBar'
 import { I18nProvider, useT } from './lib/i18n'
 import { loadWorkspaces, saveWorkspaces } from './lib/storage'
@@ -149,7 +151,20 @@ function Shell() {
   })()
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-16">
+    <div className="relative mx-auto max-w-6xl px-5 pb-16">
+      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <Waves
+          lineColor="oklch(78% .16 58 / .07)"
+          backgroundColor="transparent"
+          amplitude={28}
+          speed={0.4}
+          mouseInteraction
+          mouseRadius={180}
+          mouseStrength={0.6}
+          opacity={0.9}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </div>
       <header className="flex items-center justify-between py-5">
         <div className="flex items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
@@ -180,7 +195,14 @@ function Shell() {
 
       <section className="pb-10 pt-6 text-center">
         <h1 className="text-[clamp(2.25rem,1.5rem+3.2vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white">
-          {t('hero.title')}
+          <BlurText
+            key={t('hero.title')}
+            text={t('hero.title')}
+            animateBy="words"
+            direction="bottom"
+            delay={60}
+            stepDuration={0.35}
+          />
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-[var(--text-lead)] leading-relaxed text-white/85">
           {t('hero.tagline')}
