@@ -3,6 +3,7 @@ import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-r
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
+import LogoMark from './components/LogoMark'
 import { Preview } from './components/Preview'
 import {
   buildPayload,
@@ -113,7 +114,7 @@ export default function Composer() {
       <header className="hero">
         <div>
           <div className="brand-row">
-            <span className="brand-mark">fh</span>
+            <span className="brand-mark"><LogoMark /></span>
             <span className="eyebrow">webhook builder para Fluxer</span>
           </div>
           <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>

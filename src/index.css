@@ -146,6 +146,12 @@ a:focus-visible {
   letter-spacing: -.04em;
 }
 
+.brand-mark svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 .eyebrow,
 .section-kicker {
   color: var(--text-accent);

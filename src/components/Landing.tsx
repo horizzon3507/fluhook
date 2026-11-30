@@ -1,4 +1,5 @@
 import { ArrowRight, Braces, Eye, FileUp, ShieldCheck } from 'lucide-react'
+import LogoMark from './LogoMark'
 
 const features = [
   {
@@ -44,7 +45,7 @@ export default function Landing() {
     <main className="landing-shell">
       <nav className="landing-nav" aria-label="Navegação principal">
         <a className="landing-brand" href="#" aria-label="fluhook">
-          <span className="brand-mark">fh</span>
+          <span className="brand-mark"><LogoMark /></span>
           <span>fluhook</span>
         </a>
         <div className="landing-nav-links">
@@ -151,7 +152,7 @@ export default function Landing() {
 
       <footer className="landing-footer">
         <a className="landing-brand" href="#" aria-label="fluhook">
-          <span className="brand-mark">fh</span>
+          <span className="brand-mark"><LogoMark /></span>
           <span>fluhook</span>
         </a>
         <code>POST /v1/webhooks/:id/:token</code>
