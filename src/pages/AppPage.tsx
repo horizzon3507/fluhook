@@ -5,6 +5,7 @@ import { SendPanel } from '../components/SendPanel'
 import { Button, Field, Input, SectionTitle } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { WorkspaceBar } from '../components/WorkspaceBar'
+import PillNav from '../components/bits/PillNav'
 import { I18nProvider, useT } from '../lib/i18n'
 import { loadWorkspaces, saveWorkspaces } from '../lib/storage'
 import type { Workspace } from '../lib/types'
@@ -56,13 +57,33 @@ function Creator() {
 
   return (
     <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <header className="flex items-center justify-between py-5">
-        <a href="/" className="flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-80">
-          <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <span className="text-lg font-semibold tracking-tight text-white">fluhook</span>
-        </a>
+      <div className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+        <PillNav
+          logo="/favicon.svg"
+          logoAlt="fluhook"
+          logoHref="/"
+          items={[
+            { label: t('nav.features'), href: '/#features' },
+            { label: t('nav.how'), href: '/#how' },
+            { label: t('nav.oss'), href: '/#oss' },
+            { label: t('nav.app'), href: '/app' },
+          ]}
+          activeHref="/app"
+          layout="split"
+          itemStyle="plain"
+          hoverEffect="glide"
+          indicator="pill"
+          bounce={0.25}
+          surface="glass"
+          highlightColor="#fb923c"
+          barColor="#1a1713"
+          textColor="#ffffff"
+        />
+      </div>
+      <div className="fixed right-4 top-4 z-50">
         <LanguagePicker />
-      </header>
+      </div>
+      <div className="h-16" />
 
       <div className="mb-6">
         <WorkspaceBar
