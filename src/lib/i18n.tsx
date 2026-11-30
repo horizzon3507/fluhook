@@ -20,6 +20,7 @@ export type Language = (typeof LANGUAGES)[number]['code']
 
 const en = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Experimental',
   'hero.title': 'Hook your community.',
   'hero.tagline':
     'Compose Fluxer webhook messages and see exactly how they render.',
@@ -121,6 +122,7 @@ type Dict = Record<MessageKey, string>
 
 const pt: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Experimental',
   'hero.title': 'Pesca a tua comunidade.',
   'hero.tagline':
     'Componha mensagens de webhook para o Fluxer e veja exatamente como elas ficam.',
@@ -218,6 +220,7 @@ const pt: Dict = {
 
 const es: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Experimental',
   'hero.title': 'Engancha a tu comunidad.',
   'hero.tagline':
     'Redacta mensajes de webhook para Fluxer y mira exactamente cómo se ven.',
@@ -315,6 +318,7 @@ const es: Dict = {
 
 const de: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Experimentell',
   'hero.title': 'Hake deine Community ein.',
   'hero.tagline':
     'Verfasse Webhook-Nachrichten für Fluxer und sieh genau, wie sie aussehen.',
@@ -413,6 +417,7 @@ const de: Dict = {
 
 const fr: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Expérimental',
   'hero.title': 'Accrochez votre communauté.',
   'hero.tagline':
     'Rédigez des messages webhook pour Fluxer et voyez exactement leur rendu.',
@@ -511,6 +516,7 @@ const fr: Dict = {
 
 const hi: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'प्रयोगात्मक',
   'hero.title': 'अपनी कम्युनिटी को जोड़ें।',
   'hero.tagline':
     'Fluxer webhook संदेश बनाएं और देखें कि वे बिल्कुल कैसे दिखते हैं।',
@@ -608,6 +614,7 @@ const hi: Dict = {
 
 const id: Dict = {
   'nav.github': 'GitHub',
+  'theme.experimental': 'Eksperimental',
   'hero.title': 'Kaitkan komunitasmu.',
   'hero.tagline':
     'Susun pesan webhook Fluxer dan lihat persis tampilannya.',

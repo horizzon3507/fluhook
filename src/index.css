@@ -83,17 +83,17 @@
   --color-neutral-21: #0d0e11;
 
   /* surfaces (dark, indigo-tinted) */
-  --color-surface-0: oklch(30% .07 279);
-  --color-surface-0-ledge: oklch(23.5% .052 280);
-  --color-surface-0-hover: oklch(33% .078 279);
-  --color-surface-1: oklch(33% .078 279);
-  --color-surface-1-ledge: oklch(26% .058 280);
-  --color-surface-2: oklch(37% .088 278.5);
-  --color-surface-2-ledge: oklch(29% .065 280);
-  --color-surface-2-hover: oklch(40% .095 278.5);
-  --color-surface-4: oklch(42% .115 278);
-  --color-surface-4-ledge: oklch(33% .09 279);
-  --color-surface-4-hover: oklch(44.5% .125 278);
+  --color-surface-0: oklch(18.5% .058 280);
+  --color-surface-0-ledge: oklch(13.5% .044 281);
+  --color-surface-0-hover: oklch(21% .065 280);
+  --color-surface-1: oklch(20.5% .065 280);
+  --color-surface-1-ledge: oklch(15.5% .049 281);
+  --color-surface-2: oklch(23.5% .078 279.5);
+  --color-surface-2-ledge: oklch(17.5% .058 281);
+  --color-surface-2-hover: oklch(25.5% .086 279.5);
+  --color-surface-4: oklch(30% .115 278.5);
+  --color-surface-4-ledge: oklch(22.5% .086 280);
+  --color-surface-4-hover: oklch(32.5% .126 278.5);
 
   /* text */
   --color-text-strong: oklch(98.5% .004 275);
@@ -103,7 +103,7 @@
   --color-text-accent: oklch(80% .12 277);
 
   /* borders */
-  --color-border-subtle: oklch(47% .085 278);
+  --color-border-subtle: oklch(34% .08 279);
   --color-border-strong: oklch(66% .11 277);
 
   /* accent */
@@ -137,6 +137,22 @@
   --radius-m: 1rem;
   --radius-l: 1.25rem;
   --radius-xl: 1.5rem;
+}
+
+/* experimental lighter theme — opt-in from the header toggle */
+[data-theme='experimental'] {
+  --color-surface-0: oklch(30% .07 279);
+  --color-surface-0-ledge: oklch(23.5% .052 280);
+  --color-surface-0-hover: oklch(33% .078 279);
+  --color-surface-1: oklch(33% .078 279);
+  --color-surface-1-ledge: oklch(26% .058 280);
+  --color-surface-2: oklch(37% .088 278.5);
+  --color-surface-2-ledge: oklch(29% .065 280);
+  --color-surface-2-hover: oklch(40% .095 278.5);
+  --color-surface-4: oklch(42% .115 278);
+  --color-surface-4-ledge: oklch(33% .09 279);
+  --color-surface-4-hover: oklch(44.5% .125 278);
+  --color-border-subtle: oklch(47% .085 278);
 }
 
 :root {

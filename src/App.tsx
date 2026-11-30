@@ -1,4 +1,6 @@
 import { cloneElement, useEffect, useState, type ReactElement, type ReactNode } from 'react'
+
+const THEME_KEY = 'fluhook:theme'
 import { Composer } from './components/Composer'
 import { Preview } from './components/Preview'
 import { SendPanel } from './components/SendPanel'
@@ -32,8 +34,29 @@ function GitHubLink({ className = '', iconOnly = false }: { className?: string; 
   )
 }
 
+function useExperimentalTheme(): [boolean, (v: boolean) => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'experimental'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    if (on) document.documentElement.dataset.theme = 'experimental'
+    else delete document.documentElement.dataset.theme
+    try {
+      localStorage.setItem(THEME_KEY, on ? 'experimental' : 'dark')
+    } catch {
+      // best-effort
+    }
+  }, [on])
+  return [on, setOn]
+}
+
 function Shell() {
   const t = useT()
+  const [experimental, setExperimental] = useExperimentalTheme()
   const [state, setState] = useState(loadWorkspaces)
   const [wsFeedback, setWsFeedback] = useState<{ text: string; kind: 'success' | 'error' } | null>(null)
 
@@ -135,6 +158,21 @@ function Shell() {
           </span>
         </div>
         <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setExperimental(!experimental)}
+            aria-pressed={experimental}
+            title={t('theme.experimental')}
+            className={`r3d flex items-center gap-1.5 rounded-[var(--radius-xs)] px-2.5 py-1.5 text-[var(--text-micro)] font-medium select-none ${
+              experimental ? 'r3d-accent' : 'r3d-quiet text-white/85'
+            }`}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+              <path d="M6 1.5h4M7 1.5v4.2l-4 7A1.8 1.8 0 0 0 4.6 15h6.8a1.8 1.8 0 0 0 1.6-2.6l-4-7V1.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M4.5 10.5h7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+            {t('theme.experimental')}
+          </button>
           <LanguagePicker />
           <GitHubLink className="flex items-center gap-2 text-[var(--text-meta)] font-medium text-white/80 hover:text-white" />
         </div>
