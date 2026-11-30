@@ -19,9 +19,10 @@ function Shell() {
           ]}
           theme="dark"
           layout="split"
-          itemStyle="pill"
-          hoverEffect="fill"
-          indicator="dot"
+          itemStyle="plain"
+          hoverEffect="glide"
+          indicator="pill"
+          bounce={0.25}
           surface="glass"
           size="md"
           highlightColor="#fb923c"
