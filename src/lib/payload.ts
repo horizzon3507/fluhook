@@ -99,6 +99,20 @@ const pushUrlIssue = (issues: ValidationIssue[], path: string, label: string, va
   else if (trim(value).length > 2048) issues.push({ path, message: `${label} passa de 2.048 caracteres.` })
 }
 
+const isEmbedMediaUrl = (value: string) => {
+  const normalized = trim(value)
+  return isHttpUrl(normalized) || /^attachment:\/\/.+\.(png|jpe?g|webp|gif)$/i.test(normalized)
+}
+
+const pushEmbedMediaUrlIssue = (issues: ValidationIssue[], path: string, label: string, value: string) => {
+  if (!present(value)) return
+  if (!isEmbedMediaUrl(value)) {
+    issues.push({ path, message: `${label} precisa ser uma URL http(s) ou attachment:// com png, jpg, jpeg, webp ou gif.` })
+  } else if (trim(value).length > 2048) {
+    issues.push({ path, message: `${label} passa de 2.048 caracteres.` })
+  }
+}
+
 export function buildEmbed(embed: EmbedState, index: number, issues: ValidationIssue[]) {
   const path = `embeds.${index}`
   const output: Record<string, unknown> = {}
@@ -139,8 +153,8 @@ export function buildEmbed(embed: EmbedState, index: number, issues: ValidationI
   }
 
   if (present(embed.imageUrl)) {
-    pushUrlIssue(issues, `${path}.image.url`, 'Imagem', embed.imageUrl)
-    if (isHttpUrl(trim(embed.imageUrl)) || trim(embed.imageUrl).startsWith('attachment://')) {
+    pushEmbedMediaUrlIssue(issues, `${path}.image.url`, 'Imagem', embed.imageUrl)
+    if (isEmbedMediaUrl(embed.imageUrl)) {
       output.image = {
         url: trim(embed.imageUrl),
         ...(present(embed.imageAlt) ? { description: trim(embed.imageAlt) } : {}),
@@ -149,8 +163,8 @@ export function buildEmbed(embed: EmbedState, index: number, issues: ValidationI
   }
 
   if (present(embed.thumbnailUrl)) {
-    pushUrlIssue(issues, `${path}.thumbnail.url`, 'Miniatura', embed.thumbnailUrl)
-    if (isHttpUrl(trim(embed.thumbnailUrl)) || trim(embed.thumbnailUrl).startsWith('attachment://')) {
+    pushEmbedMediaUrlIssue(issues, `${path}.thumbnail.url`, 'Miniatura', embed.thumbnailUrl)
+    if (isEmbedMediaUrl(embed.thumbnailUrl)) {
       output.thumbnail = {
         url: trim(embed.thumbnailUrl),
         ...(present(embed.thumbnailAlt) ? { description: trim(embed.thumbnailAlt) } : {}),
