@@ -45,6 +45,7 @@ export const initialMessage = (): MessageState => ({
   avatarUrl: '',
   threadId: '',
   threadName: '',
+  appliedTags: '',
   wait: true,
   mentions: [],
   embeds: [
@@ -228,10 +229,25 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
     issues.push({ path: 'thread_id', message: 'ID da thread precisa ser numérico.' })
   }
 
+  const appliedTags = message.appliedTags
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+  if (appliedTags.length > 5) {
+    issues.push({ path: 'applied_tags', message: 'Um post de fórum aceita no máximo 5 tags.' })
+  }
+  if (appliedTags.some((tag) => !/^\d+$/.test(tag))) {
+    issues.push({ path: 'applied_tags', message: 'IDs de tags precisam ser numéricos.' })
+  }
+  if (appliedTags.length && !threadName) {
+    issues.push({ path: 'applied_tags', message: 'Tags de fórum exigem um nome de post.' })
+  }
+
   if (content) payload.content = content
   if (username) payload.username = username
   if (avatarUrl) payload.avatar_url = avatarUrl
   if (threadName) payload.thread_name = threadName
+  if (appliedTags.length) payload.applied_tags = appliedTags
   if (message.mentions.length) payload.allowed_mentions = { parse: message.mentions }
 
   if (message.embeds.length > 10) {

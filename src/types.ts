@@ -39,6 +39,7 @@ export interface MessageState {
   avatarUrl: string
   threadId: string
   threadName: string
+  appliedTags: string
   wait: boolean
   mentions: MentionParse[]
   embeds: EmbedState[]

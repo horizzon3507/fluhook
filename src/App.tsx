@@ -193,6 +193,9 @@ export default function App() {
                 <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
                   <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
                 </FieldShell>
+                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
+                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
+                </FieldShell>
               </div>
               <label className="check-line">
                 <input type="checkbox" checked={message.wait} onChange={(event) => update({ wait: event.target.checked })} />
