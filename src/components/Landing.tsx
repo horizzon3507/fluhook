@@ -144,7 +144,6 @@ export default function Landing() {
       </section>
 
       <section className="landing-final">
-        <span className="final-meta">open source · AGPL-3.0</span>
         <h2>Pronto para montar o próximo webhook?</h2>
         <a className="landing-primary" href={composerHref()}>
           Abrir composer <ArrowRight size={17} />
