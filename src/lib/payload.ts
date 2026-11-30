@@ -286,6 +286,8 @@ export function webhookTargetIssue(input: string) {
 
 export function withQuery(url: string, message: MessageState) {
   const target = new URL(url)
+  target.searchParams.delete('wait')
+  target.searchParams.delete('thread_id')
   if (message.wait) target.searchParams.set('wait', 'true')
   if (message.threadId.trim()) target.searchParams.set('thread_id', message.threadId.trim())
   return target.toString()
