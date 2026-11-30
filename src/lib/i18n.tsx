@@ -30,6 +30,7 @@ const en = {
   'hero.agpl': 'AGPL open source',
 
   'workspace.untitled': 'Untitled',
+  'workspace.title': 'Workspaces',
   'workspace.new': 'New workspace',
   'workspace.rename': 'Rename workspace',
   'workspace.delete': 'Delete workspace',
@@ -170,6 +171,7 @@ const pt: Dict = {
   'hero.agpl': 'Código aberto AGPL',
 
   'workspace.untitled': 'Sem título',
+  'workspace.title': 'Workspaces',
   'workspace.new': 'Novo workspace',
   'workspace.rename': 'Renomear workspace',
   'workspace.delete': 'Excluir workspace',
@@ -306,6 +308,7 @@ const es: Dict = {
   'hero.agpl': 'Código abierto AGPL',
 
   'workspace.untitled': 'Sin título',
+  'workspace.title': 'Espacios',
   'workspace.new': 'Nuevo espacio de trabajo',
   'workspace.rename': 'Renombrar espacio de trabajo',
   'workspace.delete': 'Eliminar espacio de trabajo',
@@ -442,6 +445,7 @@ const de: Dict = {
   'hero.agpl': 'AGPL Open Source',
 
   'workspace.untitled': 'Unbenannt',
+  'workspace.title': 'Workspaces',
   'workspace.new': 'Neuer Workspace',
   'workspace.rename': 'Workspace umbenennen',
   'workspace.delete': 'Workspace löschen',
@@ -579,6 +583,7 @@ const fr: Dict = {
   'hero.agpl': 'Open source AGPL',
 
   'workspace.untitled': 'Sans titre',
+  'workspace.title': 'Espaces',
   'workspace.new': 'Nouvel espace de travail',
   'workspace.rename': 'Renommer l’espace de travail',
   'workspace.delete': 'Supprimer l’espace de travail',
@@ -716,6 +721,7 @@ const hi: Dict = {
   'hero.agpl': 'AGPL ओपन सोर्स',
 
   'workspace.untitled': 'बिना शीर्षक',
+  'workspace.title': 'वर्कस्पेस',
   'workspace.new': 'नया वर्कस्पेस',
   'workspace.rename': 'वर्कस्पेस का नाम बदलें',
   'workspace.delete': 'वर्कस्पेस हटाएं',
@@ -852,6 +858,7 @@ const id: Dict = {
   'hero.agpl': 'Sumber terbuka AGPL',
 
   'workspace.untitled': 'Tanpa judul',
+  'workspace.title': 'Workspace',
   'workspace.new': 'Workspace baru',
   'workspace.rename': 'Ganti nama workspace',
   'workspace.delete': 'Hapus workspace',

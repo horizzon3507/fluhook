@@ -4,7 +4,7 @@ import { Preview } from '../components/Preview'
 import { SendPanel } from '../components/SendPanel'
 import { Button, Field, Input, SectionTitle } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { WorkspaceBar } from '../components/WorkspaceBar'
+import { WorkspaceSidebar } from '../components/WorkspaceSidebar'
 import PillNav from '../components/bits/PillNav'
 import { I18nProvider, useT } from '../lib/i18n'
 import { loadWorkspaces, saveWorkspaces } from '../lib/storage'
@@ -85,8 +85,8 @@ function Creator() {
       </div>
       <div className="h-16" />
 
-      <div className="mb-6">
-        <WorkspaceBar
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <WorkspaceSidebar
           workspaces={workspaces}
           activeId={activeId}
           feedback={(text, kind) => setWsFeedback({ text, kind })}
@@ -96,9 +96,8 @@ function Creator() {
           onDelete={deleteWorkspace}
           onImport={importWorkspaces}
         />
-      </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="grid flex-1 items-start gap-8 lg:grid-cols-2">
         <section>
           <div className="ledge-card p-5">
             <SectionTitle>{t('compose.title')}</SectionTitle>
@@ -152,6 +151,8 @@ function Creator() {
             <SendPanel draft={draft} workspaceId={activeId} onLoadDraft={setDraft} />
           </div>
         </section>
+      </div>
+
       </div>
 
       {wsFeedback ? (
