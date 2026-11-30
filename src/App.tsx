@@ -7,7 +7,7 @@ import { SendPanel } from './components/SendPanel'
 import { Button, Field, Input, SectionTitle } from './components/ui'
 import { LanguagePicker } from './components/LanguagePicker'
 import BlurText from './components/bits/BlurText'
-import Waves from './components/bits/Waves'
+import MicroSlats from './components/bits/MicroSlats'
 import { WorkspaceBar } from './components/WorkspaceBar'
 import { I18nProvider, useT } from './lib/i18n'
 import { loadWorkspaces, saveWorkspaces } from './lib/storage'
@@ -153,15 +153,25 @@ function Shell() {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        <Waves
-          lineColor="oklch(78% .16 58 / .07)"
+        <MicroSlats
+          preset="swell"
+          color="#472612"
+          glintColor="#e8853d"
           backgroundColor="transparent"
-          amplitude={28}
-          speed={0.4}
-          mouseInteraction
-          mouseRadius={180}
-          mouseStrength={0.6}
-          opacity={0.9}
+          slatWidth={9}
+          slatHeight={22}
+          gap={4}
+          roundness={0.75}
+          contrast={0.75}
+          scale={2.2}
+          fog={0.85}
+          stretch={0.3}
+          interactive
+          cursorStrength={1}
+          cursorSize={56}
+          swirl={0.5}
+          trail={1.8}
+          intro
           style={{ width: '100%', height: '100%' }}
         />
       </div>
