@@ -1,16 +1,31 @@
 import { Check, Copy, Download } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { codeFormats, generateCode, type CodeFormat } from '../lib/codegen'
 
 interface JsonPanelProps {
   json: string
+  webhookUrl: string
+  wait: boolean
   hasAttachments: boolean
 }
 
-export function JsonPanel({ json, hasAttachments }: JsonPanelProps) {
+const formatLabels: Record<CodeFormat, string> = {
+  json: 'payload',
+  yuzuha: 'yuzuha',
+  fluxerjs: 'fluxer.js',
+  fluxerpy: 'fluxer.py',
+}
+
+export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelProps) {
   const [copied, setCopied] = useState(false)
+  const [format, setFormat] = useState<CodeFormat>('json')
+  const output = useMemo(
+    () => generateCode({ format, json, webhookUrl, wait, hasAttachments }),
+    [format, hasAttachments, json, wait, webhookUrl],
+  )
 
   const copy = async () => {
-    await navigator.clipboard.writeText(json)
+    await navigator.clipboard.writeText(output)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1400)
   }
@@ -28,7 +43,7 @@ export function JsonPanel({ json, hasAttachments }: JsonPanelProps) {
   return (
     <section className="json-panel">
       <div className="json-header">
-        <span>{hasAttachments ? 'payload_json multipart' : 'payload JSON'}</span>
+        <span>{format === 'json' ? (hasAttachments ? 'payload_json multipart' : 'payload JSON') : `código ${formatLabels[format]}`}</span>
         <div className="json-actions">
           <button type="button" className="small-button" onClick={copy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -39,8 +54,26 @@ export function JsonPanel({ json, hasAttachments }: JsonPanelProps) {
           </button>
         </div>
       </div>
-      {hasAttachments ? <p className="json-note">Os arquivos binários entram como `files[n]` no envio; este JSON carrega só os metadados.</p> : null}
-      <pre>{json}</pre>
+      <div className="code-format-tabs" role="tablist" aria-label="Formato de exportação">
+        {(['json', ...codeFormats.map((item) => item.id)] as CodeFormat[]).map((item) => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={format === item}
+            className={format === item ? 'active' : ''}
+            onClick={() => {
+              setFormat(item)
+              setCopied(false)
+            }}
+          >
+            {formatLabels[item]}
+          </button>
+        ))}
+      </div>
+      {hasAttachments && format === 'json' ? <p className="json-note">Os arquivos binários entram como `files[n]` no envio; este JSON carrega só os metadados.</p> : null}
+      {format !== 'json' ? <p className="json-note">Cole a URL do webhook no composer para o código sair com ID e token reais.</p> : null}
+      <pre>{output}</pre>
     </section>
   )
 }

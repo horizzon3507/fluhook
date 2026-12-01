@@ -270,7 +270,12 @@ export default function Composer() {
               </div>
             </section>
 
-            <JsonPanel json={built.json} hasAttachments={attachments.length > 0} />
+            <JsonPanel
+              json={built.json}
+              webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+              wait={message.wait}
+              hasAttachments={attachments.length > 0}
+            />
 
             <section className="send-panel">
               {issues.length ? (
