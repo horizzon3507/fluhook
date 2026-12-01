@@ -128,9 +128,6 @@ export default function Composer() {
       <header className="hero composer-hero">
         <div>
           <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
-          <p>
-            Composer local com payload fiel à API do Fluxer, embeds, anexos e prévia com a cara do app.
-          </p>
         </div>
       </header>
 
