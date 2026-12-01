@@ -52,20 +52,31 @@ const readStoredKey = (database: IDBDatabase) => new Promise<CryptoKey | undefin
   request.onerror = () => reject(request.error)
 })
 
-const writeStoredKey = (database: IDBDatabase, key: CryptoKey) => new Promise<void>((resolve, reject) => {
+const writeStoredKeyIfAbsent = (database: IDBDatabase, candidate: CryptoKey) => new Promise<CryptoKey>((resolve, reject) => {
   const transaction = database.transaction(STORE_NAME, 'readwrite')
-  transaction.objectStore(STORE_NAME).put(key, KEY_ID)
-  transaction.oncomplete = () => resolve()
+  const store = transaction.objectStore(STORE_NAME)
+  const request = store.get(KEY_ID)
+  let selected = candidate
+
+  request.onsuccess = () => {
+    const existing = request.result as CryptoKey | undefined
+    if (existing) {
+      selected = existing
+      return
+    }
+    store.put(candidate, KEY_ID)
+  }
+  transaction.oncomplete = () => resolve(selected)
   transaction.onerror = () => reject(transaction.error)
+  transaction.onabort = () => reject(transaction.error)
 })
 
 async function draftKey() {
   const database = await openDatabase()
   const existing = await readStoredKey(database)
   if (existing) return existing
-  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
-  await writeStoredKey(database, key)
-  return key
+  const candidate = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  return writeStoredKeyIfAbsent(database, candidate)
 }
 
 const encryptJson = async (value: unknown) => {
