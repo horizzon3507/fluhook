@@ -137,7 +137,8 @@ from fluxer.http import HTTPClient
 
 
 class WebhookHTTPClient(HTTPClient):
-    # fluxer.py ainda não tem cliente público sem Authorization; webhooks por URL não usam esse header.
+    # fluxer.py não tem cliente público sem Authorization.
+    # Webhooks por URL não usam esse header.
     async def _ensure_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
             self._session = aiohttp.ClientSession()
