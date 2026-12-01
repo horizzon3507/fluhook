@@ -1,0 +1,42 @@
+# Changelog
+
+We follow [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/). fluhook is a single Web surface.
+
+<details>
+<summary>To see more about versioning, expand this.</summary>
+
+Every version string starts with `v` (required), e.g. `v0.2.0-stable`, `v0.1.0-stable`.
+
+Here the installable surface is **Web** (`fluhook`). Other apps swap in their own names the same way — e.g. **GNOME**, **Desktop**, **CLI** — whatever they actually ship.
+
+| Part | What you install | Example |
+| --- | --- | --- |
+| **Web** | the `fluhook` web app | `v0.1.0-stable` |
+
+With one surface there is no `m` in the tag and no per-surface sections — just the version notes.
+
+Each release heading is the version and date (`## v0.1.0-stable · 01/12/2026`); under it, a short summary ends with a plain sentence like: “This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).”
+
+### What the channel suffix means
+
+| Suffix | In plain words |
+| --- | --- |
+| **-alpha** | Very early. Expect missing pieces and lots of bugs. |
+| **-beta** | Mostly there, but still rough. Fine to try; not the “official” install. |
+| **-stable** | Ready for daily use. This is what we put on GitHub Releases. |
+
+We only call something **stable** when we mean it.
+
+</details>
+
+## v0.1.0-stable · 01/12/2026
+
+First definitive cut of the Fluxer webhook builder. This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).
+
+- Landing page em português com logo, seções divididas por categoria, footer e entrada direta para o composer.
+- Composer em modo app com navegação própria, payload validado localmente, rascunho persistente e prévia aproximada do chat do Fluxer.
+- Editor de mensagem com markdown simples, menções permitidas, threads, posts de fórum, tags e até dez anexos com envio multipart.
+- Editor de embeds com campos, autor, cor, data, imagens e rodapé, incluindo color picker, checkbox e calendário customizados no visual do Fluxer.
+- Painel de payload com cópia/exportação JSON e geração de código copiável para yuzuha, fluxer.js e fluxer.py.
+- Envio direto para `/v1/webhooks/{id}/{token}` com `wait`, `thread_id` e anexos, sem backend intermediário.
+- Licenciamento público sob GNU AGPLv3.
