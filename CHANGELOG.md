@@ -15,7 +15,16 @@ Here the installable surface is **Web** (`fluhook`). Other apps swap in their ow
 
 With one surface there is no `m` in the tag and no per-surface sections — just the version notes.
 
-Each release heading is the version and date (`## v0.1.0-stable · 01/12/2026`); under it, a short summary ends with a plain sentence like: “This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).”
+Each release heading is the version and date (`## v0.2.0-stable · 01/12/2026
+
+Encrypted local drafts and a deployment path for the production domain. This version was made for Web with a stable release channel on 01/12/2026 (v0.2.0-stable).
+
+- Rascunho completo persistido no navegador, incluindo URL do webhook, conteúdo, embeds, opções de envio e anexos binários.
+- Criptografia AES-GCM antes de gravar o rascunho em `localStorage`, com chave não exportável guardada pelo navegador em IndexedDB.
+- Migração automática do rascunho antigo e limpeza do formato plaintext anterior.
+- Guia de deploy para `fluhook.hory.one` e `app.fluhook.hory.one` em Cloudflare Pages.
+
+## v0.1.0-stable · 01/12/2026`); under it, a short summary ends with a plain sentence like: “This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).”
 
 ### What the channel suffix means
 
