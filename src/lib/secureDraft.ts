@@ -3,8 +3,10 @@ import type { AttachmentState, MessageState } from '../types'
 const DB_NAME = 'fluhook-secure-store'
 const STORE_NAME = 'keys'
 const KEY_ID = 'draft-key'
+const EXTERNAL_DRAFT_ID = 'draft-ciphertext'
 const STORAGE_KEY = 'fluhook-draft-v2'
 const LEGACY_STORAGE_KEY = 'fluhook-draft-v1'
+const EXTERNAL_DRAFT_MARKER = JSON.stringify({ v: 2, external: true })
 
 interface StoredAttachment {
   id: string
@@ -23,6 +25,7 @@ export interface SecureDraft {
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 let saveEpoch = 0
+let storageQueue: Promise<void> = Promise.resolve()
 
 const bytesToBase64 = (bytes: Uint8Array) => {
   let binary = ''
@@ -71,6 +74,63 @@ const writeStoredKeyIfAbsent = (database: IDBDatabase, candidate: CryptoKey) => 
   transaction.onerror = () => reject(transaction.error)
   transaction.onabort = () => reject(transaction.error)
 })
+
+
+const enqueueStorage = (operation: () => Promise<void>) => {
+  const queued = storageQueue.then(operation)
+  storageQueue = queued.catch(() => {})
+  return queued
+}
+
+const writeExternalDraft = async (encrypted: string) => {
+  const database = await openDatabase()
+  return new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite')
+    transaction.objectStore(STORE_NAME).put(encrypted, EXTERNAL_DRAFT_ID)
+    transaction.oncomplete = () => {
+      database.close()
+      resolve()
+    }
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error)
+  })
+}
+
+const readExternalDraft = async () => {
+  const database = await openDatabase()
+  return new Promise<string | undefined>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readonly')
+    const request = transaction.objectStore(STORE_NAME).get(EXTERNAL_DRAFT_ID)
+    request.onsuccess = () => {
+      database.close()
+      resolve(typeof request.result === 'string' ? request.result : undefined)
+    }
+    request.onerror = () => reject(request.error)
+  })
+}
+
+const deleteExternalDraft = async () => {
+  const database = await openDatabase()
+  return new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite')
+    transaction.objectStore(STORE_NAME).delete(EXTERNAL_DRAFT_ID)
+    transaction.oncomplete = () => {
+      database.close()
+      resolve()
+    }
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error)
+  })
+}
+
+const isExternalDraftMarker = (raw: string) => {
+  try {
+    const packed = JSON.parse(raw) as { v?: number; external?: boolean }
+    return packed.v === 2 && packed.external === true
+  } catch {
+    return false
+  }
+}
 
 async function draftKey() {
   const database = await openDatabase()
@@ -126,7 +186,8 @@ export function storedAttachmentToFile(attachment: StoredAttachment): Attachment
 }
 
 export async function loadSecureDraft() {
-  const encrypted = localStorage.getItem(STORAGE_KEY)
+  let encrypted = localStorage.getItem(STORAGE_KEY)
+  if (encrypted && isExternalDraftMarker(encrypted)) encrypted = await readExternalDraft() ?? null
   if (encrypted) {
     const draft = await decryptJson<SecureDraft>(encrypted)
     if (draft) return draft
@@ -148,13 +209,22 @@ export async function saveSecureDraft(message: MessageState, attachments: Attach
     attachments: await Promise.all(attachments.map(serializeAttachment)),
   }
   const encrypted = await encryptJson(draft)
-  if (epoch !== saveEpoch) return
-  localStorage.setItem(STORAGE_KEY, encrypted)
-  localStorage.removeItem(LEGACY_STORAGE_KEY)
+  await enqueueStorage(async () => {
+    if (epoch !== saveEpoch) return
+    try {
+      localStorage.setItem(STORAGE_KEY, encrypted)
+    } catch {
+      await writeExternalDraft(encrypted)
+      localStorage.removeItem(STORAGE_KEY)
+      localStorage.setItem(STORAGE_KEY, EXTERNAL_DRAFT_MARKER)
+    }
+    localStorage.removeItem(LEGACY_STORAGE_KEY)
+  })
 }
 
 export function clearSecureDraft() {
   saveEpoch += 1
   localStorage.removeItem(STORAGE_KEY)
   localStorage.removeItem(LEGACY_STORAGE_KEY)
+  void enqueueStorage(deleteExternalDraft).catch(() => {})
 }
