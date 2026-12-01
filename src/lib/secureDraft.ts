@@ -1,0 +1,144 @@
+import type { AttachmentState, MessageState } from '../types'
+
+const DB_NAME = 'fluhook-secure-store'
+const STORE_NAME = 'keys'
+const KEY_ID = 'draft-key'
+const STORAGE_KEY = 'fluhook-draft-v2'
+const LEGACY_STORAGE_KEY = 'fluhook-draft-v1'
+
+interface StoredAttachment {
+  id: string
+  name: string
+  type: string
+  lastModified: number
+  description: string
+  data: string
+}
+
+export interface SecureDraft {
+  message: MessageState
+  attachments: StoredAttachment[]
+}
+
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+
+const bytesToBase64 = (bytes: Uint8Array) => {
+  let binary = ''
+  for (let index = 0; index < bytes.length; index += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000))
+  }
+  return btoa(binary)
+}
+
+const base64ToBytes = (value: string) => {
+  const binary = atob(value)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return bytes
+}
+
+const openDatabase = () => new Promise<IDBDatabase>((resolve, reject) => {
+  const request = indexedDB.open(DB_NAME, 1)
+  request.onupgradeneeded = () => request.result.createObjectStore(STORE_NAME)
+  request.onsuccess = () => resolve(request.result)
+  request.onerror = () => reject(request.error)
+})
+
+const readStoredKey = (database: IDBDatabase) => new Promise<CryptoKey | undefined>((resolve, reject) => {
+  const transaction = database.transaction(STORE_NAME, 'readonly')
+  const request = transaction.objectStore(STORE_NAME).get(KEY_ID)
+  request.onsuccess = () => resolve(request.result)
+  request.onerror = () => reject(request.error)
+})
+
+const writeStoredKey = (database: IDBDatabase, key: CryptoKey) => new Promise<void>((resolve, reject) => {
+  const transaction = database.transaction(STORE_NAME, 'readwrite')
+  transaction.objectStore(STORE_NAME).put(key, KEY_ID)
+  transaction.oncomplete = () => resolve()
+  transaction.onerror = () => reject(transaction.error)
+})
+
+async function draftKey() {
+  const database = await openDatabase()
+  const existing = await readStoredKey(database)
+  if (existing) return existing
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  await writeStoredKey(database, key)
+  return key
+}
+
+const encryptJson = async (value: unknown) => {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    await draftKey(),
+    encoder.encode(JSON.stringify(value)),
+  )
+  return JSON.stringify({ v: 1, iv: bytesToBase64(iv), data: bytesToBase64(new Uint8Array(encrypted)) })
+}
+
+const decryptJson = async <T>(raw: string): Promise<T | null> => {
+  try {
+    const packed = JSON.parse(raw) as { v?: number; iv?: string; data?: string }
+    if (packed.v !== 1 || !packed.iv || !packed.data) return null
+    const decrypted = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(packed.iv) },
+      await draftKey(),
+      base64ToBytes(packed.data),
+    )
+    return JSON.parse(decoder.decode(decrypted)) as T
+  } catch {
+    return null
+  }
+}
+
+const serializeAttachment = async (attachment: AttachmentState): Promise<StoredAttachment> => ({
+  id: attachment.id,
+  name: attachment.file.name,
+  type: attachment.file.type,
+  lastModified: attachment.file.lastModified,
+  description: attachment.description,
+  data: bytesToBase64(new Uint8Array(await attachment.file.arrayBuffer())),
+})
+
+export function storedAttachmentToFile(attachment: StoredAttachment): AttachmentState {
+  return {
+    id: attachment.id,
+    description: attachment.description,
+    file: new File([base64ToBytes(attachment.data)], attachment.name, {
+      type: attachment.type,
+      lastModified: attachment.lastModified,
+    }),
+  }
+}
+
+export async function loadSecureDraft() {
+  const encrypted = localStorage.getItem(STORAGE_KEY)
+  if (encrypted) {
+    const draft = await decryptJson<SecureDraft>(encrypted)
+    if (draft) return draft
+  }
+
+  const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
+  if (!legacy) return null
+  try {
+    return { message: JSON.parse(legacy) as MessageState, attachments: [] } satisfies SecureDraft
+  } catch {
+    return null
+  }
+}
+
+export async function saveSecureDraft(message: MessageState, attachments: AttachmentState[]) {
+  const draft: SecureDraft = {
+    message,
+    attachments: await Promise.all(attachments.map(serializeAttachment)),
+  }
+  localStorage.setItem(STORAGE_KEY, await encryptJson(draft))
+  localStorage.removeItem(LEGACY_STORAGE_KEY)
+}
+
+export function clearSecureDraft() {
+  localStorage.removeItem(STORAGE_KEY)
+  localStorage.removeItem(LEGACY_STORAGE_KEY)
+}

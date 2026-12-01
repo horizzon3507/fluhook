@@ -73,7 +73,7 @@ export default function Landing() {
           </div>
           <div className="landing-trust">
             <ShieldCheck size={15} />
-            <span>O token do webhook não fica salvo no rascunho.</span>
+            <span>O rascunho fica criptografado neste navegador.</span>
           </div>
         </div>
 
