@@ -12,7 +12,7 @@ export function isComposerRoute() {
 export function composerHref() {
   const { hostname } = window.location
   if (hostname === 'localhost' || hostname === '127.0.0.1') return withPort('app.localhost')
-  if (hostname.endsWith('preview.devinapps.com')) return '/app'
+  if (hostname.endsWith('preview.devinapps.com') || hostname.endsWith('workers.dev')) return '/app'
   if (hostname.startsWith('app.')) return window.location.origin
   return withPort(`app.${hostname}`)
 }
