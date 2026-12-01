@@ -22,6 +22,7 @@ export interface SecureDraft {
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
+let saveEpoch = 0
 
 const bytesToBase64 = (bytes: Uint8Array) => {
   let binary = ''
@@ -141,15 +142,19 @@ export async function loadSecureDraft() {
 }
 
 export async function saveSecureDraft(message: MessageState, attachments: AttachmentState[]) {
+  const epoch = ++saveEpoch
   const draft: SecureDraft = {
     message,
     attachments: await Promise.all(attachments.map(serializeAttachment)),
   }
-  localStorage.setItem(STORAGE_KEY, await encryptJson(draft))
+  const encrypted = await encryptJson(draft)
+  if (epoch !== saveEpoch) return
+  localStorage.setItem(STORAGE_KEY, encrypted)
   localStorage.removeItem(LEGACY_STORAGE_KEY)
 }
 
 export function clearSecureDraft() {
+  saveEpoch += 1
   localStorage.removeItem(STORAGE_KEY)
   localStorage.removeItem(LEGACY_STORAGE_KEY)
 }
