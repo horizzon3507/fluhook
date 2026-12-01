@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Plus, Trash2 } from 'lucide-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
 import { Checkbox } from './Checkbox'
@@ -27,6 +27,7 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
       <summary>
         <span className="embed-color-dot" style={{ backgroundColor: embed.color || '#6777f2' }} />
         <span className="embed-summary-title">{embed.title.trim() || `Embed ${index + 1}`}</span>
+        <span className="embed-chevron" aria-hidden="true"><ChevronDown size={15} /></span>
         <button type="button" className="icon-button danger" onClick={(event) => {
           event.preventDefault()
           onRemove()

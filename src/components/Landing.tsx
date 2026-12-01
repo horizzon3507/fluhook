@@ -1,4 +1,5 @@
 import { ArrowRight, Braces, Eye, FileUp, ShieldCheck } from 'lucide-react'
+import { Footer } from './Footer'
 import LogoMark from './LogoMark'
 import { composerHref } from '../lib/routes'
 
@@ -150,18 +151,7 @@ export default function Landing() {
         </a>
       </section>
 
-      <footer className="landing-footer">
-        <a className="landing-brand" href="#" aria-label="fluhook">
-          <span className="brand-mark"><LogoMark /></span>
-          <span>fluhook</span>
-        </a>
-        <code>POST /v1/webhooks/:id/:token</code>
-        <div className="landing-footer-links">
-          <a href={composerHref()}>composer</a>
-          <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs</a>
-          <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">GitHub</a>
-        </div>
-      </footer>
+      <Footer homeHref="#" />
     </main>
   )
 }

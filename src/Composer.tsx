@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
+import { Footer } from './components/Footer'
 import { JsonPanel } from './components/JsonPanel'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
@@ -246,7 +247,7 @@ export default function Composer() {
 
               <FieldShell
                 label="URL do webhook"
-                hint="Formato: https://fluxer.com/api/v1/webhooks/{id}/{token}. Por segurança, a URL não fica salva no rascunho."
+                hint={message.webhookUrl.trim() ? 'Por segurança, a URL não fica salva no rascunho.' : 'Sem URL, o código exportado usa placeholders; a URL não fica salva no rascunho.'}
               >
                 <TextInput
                   value={message.webhookUrl}
@@ -297,6 +298,8 @@ export default function Composer() {
           </div>
         </aside>
       </section>
+
+      <Footer homeHref={landingHref()} />
     </main>
   )
 }
