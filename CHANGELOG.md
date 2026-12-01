@@ -22,7 +22,7 @@ Encrypted local drafts and a deployment path for the production domain. This ver
 - Rascunho completo persistido no navegador, incluindo URL do webhook, conteúdo, embeds, opções de envio e anexos binários.
 - Criptografia AES-GCM antes de gravar o rascunho em `localStorage`, com chave não exportável guardada pelo navegador em IndexedDB.
 - Migração automática do rascunho antigo e limpeza do formato plaintext anterior.
-- Guia de deploy para `fluhook.hory.one` e `app.fluhook.hory.one` em Cloudflare Pages.
+- Configuração de Cloudflare Workers Static Assets e guia de deploy para `fluhook.hory.one` e `app.fluhook.hory.one`.
 
 ## v0.1.0-stable · 01/12/2026`); under it, a short summary ends with a plain sentence like: “This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).”
 
