@@ -72,7 +72,7 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelP
         ))}
       </div>
       {hasAttachments && format === 'json' ? <p className="json-note">Os arquivos binários entram como `files[n]` no envio; este JSON carrega só os metadados.</p> : null}
-      {format !== 'json' ? <p className="json-note">Cole a URL do webhook no composer para o código sair com ID e token reais.</p> : null}
+      {format !== 'json' ? <p className="json-note">Sem URL, o código usa placeholders.</p> : null}
       <pre>{output}</pre>
     </section>
   )

@@ -1035,9 +1035,12 @@ button:disabled {
 .json-panel pre {
   max-height: 250px;
   margin: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   padding: 12px;
+  white-space: pre-wrap;
   color: oklch(88% .04 277);
   background: color-mix(in oklch, var(--surface-0), black 12%);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
