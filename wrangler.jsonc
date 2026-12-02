@@ -2,10 +2,12 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "fluhook",
 	"compatibility_date": "2025-04-01",
+	"main": "./worker/index.js",
 	"preview_urls": true,
 	"previews": {},
 	"assets": {
 		"directory": "./dist/",
+		"binding": "ASSETS",
 		"not_found_handling": "single-page-application"
 	}
 }
