@@ -29,6 +29,16 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v0.2.0-stable · 01/12/2026
+
+Encrypted local drafts and a deployment path for the production domain. This version was made for Web with a stable release channel on 01/12/2026 (v0.2.0-stable).
+
+- Rascunho completo persistido no navegador, incluindo URL do webhook, conteúdo, embeds, opções de envio e anexos binários.
+- Criptografia AES-GCM antes de gravar o rascunho em `localStorage`, com chave não exportável guardada pelo navegador em IndexedDB.
+- Overflow criptografado em IndexedDB quando um rascunho grande não cabe na quota de `localStorage`.
+- Migração automática do rascunho antigo e limpeza do formato plaintext anterior.
+- Configuração de Cloudflare Workers Static Assets e guia de deploy para `fluhook.hory.one` e `app.fluhook.hory.one`.
+
 ## v0.1.0-stable · 01/12/2026
 
 First definitive cut of the Fluxer webhook builder. This version was made for Web with a stable release channel on 01/12/2026 (v0.1.0-stable).

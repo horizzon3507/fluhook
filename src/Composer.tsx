@@ -17,7 +17,7 @@ import {
   withQuery,
 } from './lib/payload'
 import { composerHref, landingHref } from './lib/routes'
-import { usePersistentState } from './lib/usePersistentState'
+import { clearSecureDraft, loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
 import type { AttachmentState, MentionParse, MessageState } from './types'
 
 type SendState =
@@ -26,8 +26,6 @@ type SendState =
   | { kind: 'success'; status: number; detail: string }
   | { kind: 'error'; detail: string }
 
-const volatileMessageKeys: Array<keyof MessageState> = ['webhookUrl']
-
 const mentionOptions: Array<{ value: MentionParse; label: string }> = [
   { value: 'users', label: 'usuários' },
   { value: 'roles', label: 'cargos' },
@@ -35,8 +33,9 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
 ]
 
 export default function Composer() {
-  const [message, setMessage] = usePersistentState<MessageState>('fluhook-draft-v1', initialMessage, volatileMessageKeys)
+  const [message, setMessage] = useState<MessageState>(initialMessage)
   const [attachments, setAttachments] = useState<AttachmentState[]>([])
+  const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -47,6 +46,35 @@ export default function Composer() {
     ...built.issues,
   ]
   const canSend = issues.length === 0 && sendState.kind !== 'sending'
+
+  useEffect(() => {
+    let active = true
+    void loadSecureDraft()
+      .then((draft) => {
+        if (!active || !draft) return
+        setMessage({ ...initialMessage(), ...draft.message })
+        setAttachments(draft.attachments.map(storedAttachmentToFile))
+      })
+      .catch(() => {
+        // Sem IndexedDB/WebCrypto o composer ainda abre; apenas não restaura o rascunho.
+      })
+      .finally(() => {
+        if (active) setDraftReady(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!draftReady) return
+    const timeout = window.setTimeout(() => {
+      void saveSecureDraft(message, attachments).catch(() => {
+        // O composer continua funcionando quando o armazenamento local estiver cheio ou indisponível.
+      })
+    }, 250)
+    return () => window.clearTimeout(timeout)
+  }, [attachments, draftReady, message])
 
   useEffect(() => {
     setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
@@ -109,7 +137,7 @@ export default function Composer() {
     setMessage(initialMessage())
     setAttachments([])
     setSendState({ kind: 'idle' })
-    localStorage.removeItem('fluhook-draft-v1')
+    clearSecureDraft()
   }
 
   return (
@@ -188,7 +216,7 @@ export default function Composer() {
               <button type="button" className="small-button" onClick={openFilePicker}>
                 <Paperclip size={14} /> anexar arquivos
               </button>
-              <p className="empty-note">Anexos são temporários e não ficam salvos no rascunho.</p>
+              <p className="empty-note">Anexos ficam no rascunho criptografado deste navegador.</p>
               {attachments.map((attachment) => (
                 <div className="file-row" key={attachment.id}>
                   <span>{attachment.file.name}</span>
@@ -247,7 +275,7 @@ export default function Composer() {
 
               <FieldShell
                 label="URL do webhook"
-                hint={message.webhookUrl.trim() ? 'Por segurança, a URL não fica salva no rascunho.' : 'Sem URL, o código exportado usa placeholders; a URL não fica salva no rascunho.'}
+                hint="A URL e o rascunho ficam criptografados neste navegador."
               >
                 <TextInput
                   value={message.webhookUrl}
