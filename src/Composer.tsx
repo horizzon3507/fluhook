@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconCircleCheck, IconEraser, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash, IconX } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -48,6 +48,7 @@ export default function Composer() {
   const [workspaces, setWorkspaces] = useState<WorkspaceState[]>(() => [createWorkspace('Webhook 1')])
   const [activeWorkspaceId, setActiveWorkspaceId] = useState('')
   const [editingWorkspaceId, setEditingWorkspaceId] = useState<string | null>(null)
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const [workspaceNameDraft, setWorkspaceNameDraft] = useState('')
   const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
@@ -131,6 +132,7 @@ export default function Composer() {
   const activateWorkspace = (workspaceId: string) => {
     setActiveWorkspaceId(workspaceId)
     setEditingWorkspaceId(null)
+    setConfirmingDeleteId(null)
     setOpenEmbedId(null)
     setSendState({ kind: 'idle' })
   }
@@ -142,6 +144,7 @@ export default function Composer() {
   }
 
   const startRenameWorkspace = (workspace: WorkspaceState) => {
+    setConfirmingDeleteId(null)
     setEditingWorkspaceId(workspace.id)
     setWorkspaceNameDraft(workspace.name)
   }
@@ -154,11 +157,17 @@ export default function Composer() {
     setEditingWorkspaceId(null)
   }
 
+  const requestDeleteWorkspace = (workspace: WorkspaceState) => {
+    if (workspaces.length <= 1) return
+    setEditingWorkspaceId(null)
+    setConfirmingDeleteId(workspace.id)
+  }
+
   const deleteWorkspace = (workspaceToDelete: WorkspaceState) => {
     if (workspaces.length <= 1) return
-    if (!window.confirm(`Apagar "${workspaceToDelete.name}"? Essa mensagem e os anexos dela serão removidos.`)) return
     const index = workspaces.findIndex((workspace) => workspace.id === workspaceToDelete.id)
     const remaining = workspaces.filter((workspace) => workspace.id !== workspaceToDelete.id)
+    setConfirmingDeleteId(null)
     setWorkspaces(remaining)
     if (workspaceToDelete.id === activeWorkspace.id) {
       activateWorkspace(remaining[Math.max(0, index - 1)].id)
@@ -329,12 +338,26 @@ export default function Composer() {
                     </button>
                   )}
                   <div className="workspace-actions">
-                    <button type="button" className="icon-button" onClick={() => startRenameWorkspace(workspace)} aria-label={`Renomear ${workspace.name}`}>
-                      <IconPencil size={13} />
-                    </button>
-                    <button type="button" className="icon-button danger" onClick={() => deleteWorkspace(workspace)} disabled={workspaces.length <= 1} aria-label={`Apagar ${workspace.name}`}>
-                      <IconTrash size={13} />
-                    </button>
+                    {confirmingDeleteId === workspace.id ? (
+                      <>
+                        <span className="workspace-delete-copy">apagar?</span>
+                        <button type="button" className="icon-button danger" onClick={() => deleteWorkspace(workspace)} aria-label={`Confirmar exclusão de ${workspace.name}`}>
+                          <IconCheck size={13} />
+                        </button>
+                        <button type="button" className="icon-button" onClick={() => setConfirmingDeleteId(null)} aria-label={`Cancelar exclusão de ${workspace.name}`}>
+                          <IconX size={13} />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" className="icon-button" onClick={() => startRenameWorkspace(workspace)} aria-label={`Renomear ${workspace.name}`}>
+                          <IconPencil size={13} />
+                        </button>
+                        <button type="button" className="icon-button danger" onClick={() => requestDeleteWorkspace(workspace)} disabled={workspaces.length <= 1} aria-label={`Apagar ${workspace.name}`}>
+                          <IconTrash size={13} />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               )
