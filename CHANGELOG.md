@@ -29,6 +29,15 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v0.3.1-stable · 02/12/2026
+
+Resizable composer sidebar with encrypted layout persistence. This version was made for Web with a stable release channel on 02/12/2026 (v0.3.1-stable).
+
+- Sidebar do composer redimensionável por arraste na borda, com limites mínimo/máximo e indicação visual durante o ajuste.
+- Controle acessível por teclado com setas esquerda/direita para ajustar a largura.
+- Largura escolhida persistida junto do rascunho criptografado, sem gravar a preferência em plaintext no navegador.
+- Alça de redimensionamento oculta no layout mobile, onde a sidebar deixa de ficar fixa lateralmente.
+
 ## v0.3.0-stable · 02/12/2026
 
 A cleaner block-style composer with a slimmer sidebar and polished controls. This version was made for Web with a stable release channel on 02/12/2026 (v0.3.0-stable).
