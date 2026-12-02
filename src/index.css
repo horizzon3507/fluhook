@@ -227,6 +227,8 @@ button:disabled {
 }
 
 .composer-sidebar {
+  display: flex;
+  flex-direction: column;
   position: sticky;
   top: 0;
   align-self: start;
@@ -282,6 +284,20 @@ button:disabled {
 
 .composer-sidebar .panel-heading h2 {
   font-size: .95rem;
+}
+
+.composer-sidebar .send-panel {
+  margin-top: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 0 0;
+  background: transparent;
+  box-shadow: none;
+  border-top: 1px solid color-mix(in oklch, var(--border-subtle), transparent 56%);
+}
+
+.composer-main .app-nav {
+  justify-content: flex-end;
 }
 
 .composer-main {

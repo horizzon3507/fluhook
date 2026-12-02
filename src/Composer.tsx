@@ -167,6 +167,12 @@ export default function Composer() {
 
 
       <aside className="composer-sidebar" aria-label="Configurações do composer">
+        <div className="sidebar-top">
+          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
+            <span className="brand-mark"><LogoMark /></span>
+            <span>fluhook</span>
+          </a>
+        </div>
 
 
             <section className="panel target-panel">
@@ -250,14 +256,31 @@ export default function Composer() {
                 </FieldShell>
               </details>
             </section>
+
+            <section className="send-panel">
+              {issues.length ? (
+                <div className="issue-list" aria-live="polite">
+                  {issues.slice(0, 5).map((issue) => (
+                    <div className="issue" key={`${issue.path}-${issue.message}`}>
+                      <TriangleAlert size={14} /> {issue.message}
+                    </div>
+                  ))}
+                  {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
+                </div>
+              ) : (
+                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
+              )}
+              <button type="button" className="send-button" onClick={send} disabled={!canSend}>
+                <Send size={17} />
+                {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
+              </button>
+              {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
+              {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
+            </section>
       </aside>
 
       <div className="composer-main">
         <nav className="landing-nav app-nav" aria-label="Navegação principal">
-          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
-            <span className="brand-mark"><LogoMark /></span>
-            <span>fluhook</span>
-          </a>
           <div className="landing-nav-links">
             <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
             <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
@@ -336,38 +359,21 @@ export default function Composer() {
             </div>
           </section>
 
+
+        </div>
+
+        <aside className="preview-column" aria-label="Prévia e payload">
+          <div className="sticky-stack">
+            <Preview message={message} attachments={attachments} />
+
           <JsonPanel
             json={built.json}
             webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
             wait={message.wait}
             hasAttachments={attachments.length > 0}
           />
-        </div>
 
-        <aside className="preview-column" aria-label="Configurações do webhook">
-          <div className="sticky-stack">
-            <Preview message={message} attachments={attachments} />
 
-            <section className="send-panel">
-              {issues.length ? (
-                <div className="issue-list" aria-live="polite">
-                  {issues.slice(0, 5).map((issue) => (
-                    <div className="issue" key={`${issue.path}-${issue.message}`}>
-                      <TriangleAlert size={14} /> {issue.message}
-                    </div>
-                  ))}
-                  {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
-                </div>
-              ) : (
-                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
-              )}
-              <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                <Send size={17} />
-                {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
-              </button>
-              {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
-              {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
-            </section>
 
 
 
