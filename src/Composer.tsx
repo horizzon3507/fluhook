@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { IconAlertTriangle, IconEraser, IconPaperclip, IconPlus, IconSend, IconSparkles } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -263,11 +263,11 @@ export default function Composer() {
                   {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
                 </div>
               ) : (
-                <div className="ready-line"><IconSparkles size={14} /> payload válido</div>
+                <div className="ready-line"><IconCircleCheck size={16} /> <span>payload válido</span></div>
               )}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                <IconSend size={17} />
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
+                <IconSend size={17} />
               </button>
               {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
               {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
