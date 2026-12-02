@@ -376,6 +376,13 @@ button:disabled {
   padding: 4px;
 }
 
+.workspace-delete-copy {
+  color: var(--danger-text);
+  font-size: .7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .workspace-name-input {
   min-width: 0;
   min-height: 31px;
