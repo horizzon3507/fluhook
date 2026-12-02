@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Calendar, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { useClickOutside } from '../lib/useClickOutside'
+import { useFloatingPopover } from '../lib/useFloatingPopover'
 import { TextInput } from './Field'
 
 interface DateTimePickerProps {
@@ -20,11 +21,11 @@ const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
   const selected = parseDate(value)
   const [open, setOpen] = useState(false)
-  const [placement, setPlacement] = useState<'up' | 'down'>('down')
   const [viewDate, setViewDate] = useState(() => selected ?? new Date())
   const [time, setTime] = useState(selected ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}` : '12:00')
   const root = useRef<HTMLDivElement>(null)
   useClickOutside(root, open, () => setOpen(false))
+  const popoverStyle = useFloatingPopover(root, open, 268, 320)
 
   useEffect(() => {
     if (!selected) return
@@ -47,13 +48,7 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
     setViewDate((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1))
   }
 
-  const toggle = () => {
-    if (!open && root.current) {
-      const rect = root.current.getBoundingClientRect()
-      setPlacement(window.innerHeight - rect.bottom < 340 ? 'up' : 'down')
-    }
-    setOpen((current) => !current)
-  }
+  const toggle = () => setOpen((current) => !current)
 
   return (
     <div className="date-picker" ref={root}>
@@ -69,7 +64,7 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
         ) : null}
       </div>
       {open ? (
-        <div className={placement === 'up' ? 'date-popover up' : 'date-popover'}>
+        <div className="date-popover fixed-popover" style={popoverStyle}>
           <div className="date-popover-header">
             <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><ChevronLeft size={15} /></button>
             <strong>{monthNames.format(viewDate)}</strong>

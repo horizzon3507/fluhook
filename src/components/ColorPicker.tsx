@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pipette } from 'lucide-react'
 import { useClickOutside } from '../lib/useClickOutside'
+import { useFloatingPopover } from '../lib/useFloatingPopover'
 import { TextInput } from './Field'
 
 interface ColorPickerProps {
@@ -48,6 +49,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const hueRef = useRef<HTMLDivElement>(null)
   useClickOutside(root, open, () => setOpen(false))
+  const popoverStyle = useFloatingPopover(root, open, 252, 300)
 
   const selected = normalizeHex(value) || '#6777f2'
   const hsv = useRef(hexToHsv(selected))
@@ -89,7 +91,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
         <Pipette size={15} />
       </button>
       {open ? (
-        <div className="color-popover fluxer-color-popover">
+        <div className="color-popover fluxer-color-popover fixed-popover" style={popoverStyle}>
           <div
             ref={surfaceRef}
             className="color-surface"

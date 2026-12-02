@@ -2062,3 +2062,8 @@ button:disabled {
 .color-picker:has(.color-popover) {
   z-index: 30;
 }
+
+.fixed-popover {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
