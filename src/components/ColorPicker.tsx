@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pipette } from 'lucide-react'
+import { IconColorPicker } from '@tabler/icons-react'
 import { useClickOutside } from '../lib/useClickOutside'
 import { useFloatingPopover } from '../lib/useFloatingPopover'
 import { TextInput } from './Field'
@@ -88,7 +88,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
       <button type="button" className="color-picker-trigger" onClick={() => setOpen((current) => !current)} aria-expanded={open} aria-label="Escolher cor do embed">
         <span className="color-swatch" style={{ backgroundColor: selected }} />
         <span>{value || '#6777f2'}</span>
-        <Pipette size={15} />
+        <IconColorPicker size={15} />
       </button>
       {open ? (
         <div className="color-popover fluxer-color-popover fixed-popover" style={popoverStyle}>

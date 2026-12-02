@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Calendar, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { IconCalendar, IconChevronLeft, IconChevronRight, IconTrash } from '@tabler/icons-react'
 import { useClickOutside } from '../lib/useClickOutside'
 import { useFloatingPopover } from '../lib/useFloatingPopover'
 import { TextInput } from './Field'
@@ -54,21 +54,21 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
     <div className="date-picker" ref={root}>
       <div className="date-picker-control">
         <button type="button" className="date-picker-trigger" onClick={toggle} aria-expanded={open}>
-          <Calendar size={15} />
+          <IconCalendar size={15} />
           <span>{selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(selected) : 'escolher data'}</span>
         </button>
         {selected ? (
           <button type="button" className="icon-button date-clear" onClick={() => onChange('')} aria-label="Remover data">
-            <Trash2 size={15} />
+            <IconTrash size={15} />
           </button>
         ) : null}
       </div>
       {open ? (
         <div className="date-popover fixed-popover" style={popoverStyle}>
           <div className="date-popover-header">
-            <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><ChevronLeft size={15} /></button>
+            <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><IconChevronLeft size={15} /></button>
             <strong>{monthNames.format(viewDate)}</strong>
-            <button type="button" className="icon-button" onClick={() => moveMonth(1)} aria-label="Próximo mês"><ChevronRight size={15} /></button>
+            <button type="button" className="icon-button" onClick={() => moveMonth(1)} aria-label="Próximo mês"><IconChevronRight size={15} /></button>
           </div>
           <div className="date-weekdays">
             {dayNames.map((day) => <span key={day}>{day}</span>)}

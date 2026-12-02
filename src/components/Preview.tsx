@@ -1,4 +1,4 @@
-import { Bot, Hash, Paperclip } from 'lucide-react'
+import { IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
 import type { AttachmentState, EmbedState, MessageState } from '../types'
 
 function renderInline(text: string, keyPrefix: string) {
@@ -83,7 +83,7 @@ export function Preview({ message, attachments }: PreviewProps) {
   return (
     <section className="preview-panel" aria-label="Prévia da mensagem">
       <div className="preview-topbar">
-        <Hash size={17} />
+        <IconHash size={17} />
         <span>geral</span>
         <small>prévia aproximada do Fluxer</small>
       </div>
@@ -96,7 +96,7 @@ export function Preview({ message, attachments }: PreviewProps) {
           <div className="message-body">
             <div className="message-meta">
               <strong>{name}</strong>
-              <span className="bot-badge"><Bot size={12} /> APP</span>
+              <span className="bot-badge"><IconMessageChatbot size={12} /> APP</span>
               <time>hoje às {time}</time>
             </div>
             <div className="message-content">{renderMarkdown(message.content)}</div>
@@ -104,7 +104,7 @@ export function Preview({ message, attachments }: PreviewProps) {
               <div className="attachment-list">
                 {attachments.map((attachment) => (
                   <div className="attachment-chip" key={attachment.id}>
-                    <Paperclip size={14} />
+                    <IconPaperclip size={14} />
                     <span>{attachment.file.name}</span>
                     <small>{Math.ceil(attachment.file.size / 1024)} KB</small>
                   </div>

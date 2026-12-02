@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-react'
+import { IconAlertTriangle, IconEraser, IconPaperclip, IconPlus, IconSend, IconSparkles } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -180,7 +180,7 @@ export default function Composer() {
                   <h2>Webhook</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
-                  <Eraser size={14} /> limpar
+                  <IconEraser size={14} /> limpar
                 </button>
               </div>
 
@@ -257,16 +257,16 @@ export default function Composer() {
                 <div className="issue-list" aria-live="polite">
                   {issues.slice(0, 5).map((issue) => (
                     <div className="issue" key={`${issue.path}-${issue.message}`}>
-                      <TriangleAlert size={14} /> {issue.message}
+                      <IconAlertTriangle size={14} /> {issue.message}
                     </div>
                   ))}
                   {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
                 </div>
               ) : (
-                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
+                <div className="ready-line"><IconSparkles size={14} /> payload válido</div>
               )}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                <Send size={17} />
+                <IconSend size={17} />
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
               </button>
               {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
@@ -300,7 +300,7 @@ export default function Composer() {
 
               <div className="flow-insert">
                 <button type="button" onClick={() => insertEmbed(0)} disabled={message.embeds.length >= 10}>
-                  <Plus size={13} /> embed aqui
+                  <IconPlus size={13} /> embed aqui
                 </button>
               </div>
 
@@ -323,7 +323,7 @@ export default function Composer() {
                   />
                   <div className="flow-insert">
                     <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
-                      <Plus size={13} /> embed aqui
+                      <IconPlus size={13} /> embed aqui
                     </button>
                   </div>
                 </div>
@@ -334,7 +334,7 @@ export default function Composer() {
               <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
               <div className="attachment-toolbar">
                 <button type="button" className="small-button" onClick={openFilePicker}>
-                  <Paperclip size={14} /> anexar arquivos
+                  <IconPaperclip size={14} /> anexar arquivos
                 </button>
                 <span>{attachments.length ? `${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : 'opcionais'}</span>
               </div>

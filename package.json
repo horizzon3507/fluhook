@@ -10,8 +10,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@tabler/icons-react": "^3.55.0",
     "@vitejs/plugin-react": "latest",
-    "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
     "typescript": "latest",
