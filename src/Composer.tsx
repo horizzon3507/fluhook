@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
@@ -31,12 +31,20 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
   { value: 'everyone', label: '@everyone/@here' },
 ]
 
+const defaultSidebarWidth = 284
+const minSidebarWidth = 220
+const maxSidebarWidth = 440
+const clampSidebarWidth = (width: number) => Math.round(Math.max(minSidebarWidth, Math.min(maxSidebarWidth, width)))
+const validSidebarWidth = (width: unknown) => typeof width === 'number' && Number.isFinite(width)
+
 export default function Composer() {
   const [message, setMessage] = useState<MessageState>(initialMessage)
   const [attachments, setAttachments] = useState<AttachmentState[]>([])
   const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
   const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
+  const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
+  const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
@@ -54,6 +62,11 @@ export default function Composer() {
         if (!active || !draft) return
         setMessage({ ...initialMessage(), ...draft.message })
         setAttachments(draft.attachments.map(storedAttachmentToFile))
+        if (validSidebarWidth(draft.ui?.sidebarWidth)) {
+          const width = clampSidebarWidth(draft.ui?.sidebarWidth as number)
+          setSidebarWidth(width)
+          setSavedSidebarWidth(width)
+        }
       })
       .catch(() => {
         // Sem IndexedDB/WebCrypto o composer ainda abre; apenas não restaura o rascunho.
@@ -69,12 +82,12 @@ export default function Composer() {
   useEffect(() => {
     if (!draftReady) return
     const timeout = window.setTimeout(() => {
-      void saveSecureDraft(message, attachments).catch(() => {
+      void saveSecureDraft(message, attachments, { sidebarWidth: savedSidebarWidth }).catch(() => {
         // O composer continua funcionando quando o armazenamento local estiver cheio ou indisponível.
       })
     }, 250)
     return () => window.clearTimeout(timeout)
-  }, [attachments, draftReady, message])
+  }, [attachments, draftReady, message, savedSidebarWidth])
 
   useEffect(() => {
     setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
@@ -156,11 +169,48 @@ export default function Composer() {
     setMessage(initialMessage())
     setAttachments([])
     setSendState({ kind: 'idle' })
+    setSidebarWidth(defaultSidebarWidth)
+    setSavedSidebarWidth(defaultSidebarWidth)
     clearSecureDraft()
   }
 
+  const commitSidebarWidth = (width: number) => {
+    const next = clampSidebarWidth(width)
+    setSidebarWidth(next)
+    setSavedSidebarWidth(next)
+  }
+
+  const startSidebarResize = (event: PointerEvent<HTMLButtonElement>) => {
+    if (window.innerWidth <= 900) return
+    event.preventDefault()
+    const startX = event.clientX
+    const startWidth = sidebarWidth
+    let width = startWidth
+
+    const move = (moveEvent: globalThis.PointerEvent) => {
+      width = clampSidebarWidth(startWidth + moveEvent.clientX - startX)
+      setSidebarWidth(width)
+    }
+    const stop = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', stop)
+      document.body.classList.remove('sidebar-resizing')
+      setSavedSidebarWidth(width)
+    }
+
+    document.body.classList.add('sidebar-resizing')
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+  }
+
+  const resizeSidebarWithKeyboard = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    commitSidebarWidth(sidebarWidth + (event.key === 'ArrowRight' ? 16 : -16))
+  }
+
   return (
-    <main className="app-shell">
+    <main className="app-shell" style={{ gridTemplateColumns: `${sidebarWidth}px minmax(0, 1fr)` }}>
 
 
 
@@ -273,6 +323,18 @@ export default function Composer() {
               {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
             </section>
       </aside>
+
+      <button
+        type="button"
+        className="sidebar-resize-handle"
+        style={{ left: sidebarWidth - 5 }}
+        aria-label="Redimensionar sidebar"
+        aria-valuemin={minSidebarWidth}
+        aria-valuemax={maxSidebarWidth}
+        aria-valuenow={sidebarWidth}
+        onPointerDown={startSidebarResize}
+        onKeyDown={resizeSidebarWithKeyboard}
+      />
 
       <div className="composer-main">
         <nav className="landing-nav app-nav" aria-label="Navegação principal">

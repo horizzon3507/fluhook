@@ -17,9 +17,14 @@ interface StoredAttachment {
   data: string
 }
 
+export interface SecureDraftUi {
+  sidebarWidth?: number
+}
+
 export interface SecureDraft {
   message: MessageState
   attachments: StoredAttachment[]
+  ui?: SecureDraftUi
 }
 
 const encoder = new TextEncoder()
@@ -202,11 +207,12 @@ export async function loadSecureDraft() {
   }
 }
 
-export async function saveSecureDraft(message: MessageState, attachments: AttachmentState[]) {
+export async function saveSecureDraft(message: MessageState, attachments: AttachmentState[], ui?: SecureDraftUi) {
   const epoch = ++saveEpoch
   const draft: SecureDraft = {
     message,
     attachments: await Promise.all(attachments.map(serializeAttachment)),
+    ui,
   }
   const encrypted = await encryptJson(draft)
   await enqueueStorage(async () => {
