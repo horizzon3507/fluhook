@@ -29,6 +29,18 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v0.3.0-stable · 02/12/2026
+
+A cleaner block-style composer with a slimmer sidebar and polished controls. This version was made for Web with a stable release channel on 02/12/2026 (v0.3.0-stable).
+
+- Mensagem e embeds unificados em um fluxo visual de blocos, com inserção contextual de embeds e reordenação simples.
+- Composer reorganizado com sidebar fina na esquerda, opções de Webhook e Mensagem agrupadas, envio no fim da sidebar e área principal focada em escrever.
+- Anexos integrados ao container de edição e payload JSON posicionado abaixo da prévia em telas com espaço.
+- Color picker no estilo do Fluxer, com superfície de cor, hue, campo HEX e reset; calendário com ação de limpar.
+- Popovers de cor e data reposicionados dentro da viewport para não ficarem cortados.
+- Ícones migrados para Tabler e estado de payload válido/envio com acabamento visual mais claro.
+- Navbar restaurada, footer removido do composer e correções de overflow horizontal em diferentes larguras.
+
 ## v0.2.0-stable · 01/12/2026
 
 Encrypted local drafts and a deployment path for the production domain. This version was made for Web with a stable release channel on 01/12/2026 (v0.2.0-stable).
