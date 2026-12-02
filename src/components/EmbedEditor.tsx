@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
 import { Checkbox } from './Checkbox'
@@ -11,9 +11,13 @@ interface EmbedEditorProps {
   index: number
   onChange: (embed: EmbedState) => void
   onRemove: () => void
+  onMoveUp: () => void
+  onMoveDown: () => void
+  canMoveUp: boolean
+  canMoveDown: boolean
 }
 
-export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorProps) {
+export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: EmbedEditorProps) {
   const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
@@ -27,9 +31,26 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
       <summary>
         <span className="embed-color-dot" style={{ backgroundColor: embed.color || '#6777f2' }} />
         <span className="embed-summary-title">{embed.title.trim() || `Embed ${index + 1}`}</span>
+        <span className="embed-block-actions">
+          <button type="button" className="icon-button" disabled={!canMoveUp} onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveUp()
+          }} aria-label="Mover embed para cima">
+            <ArrowUp size={15} />
+          </button>
+          <button type="button" className="icon-button" disabled={!canMoveDown} onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveDown()
+          }} aria-label="Mover embed para baixo">
+            <ArrowDown size={15} />
+          </button>
+        </span>
         <span className="embed-chevron" aria-hidden="true"><ChevronDown size={15} /></span>
         <button type="button" className="icon-button danger" onClick={(event) => {
           event.preventDefault()
+          event.stopPropagation()
           onRemove()
         }} aria-label="Remover embed">
           <Trash2 size={16} />

@@ -82,6 +82,23 @@ export default function Composer() {
 
   const update = (patch: Partial<MessageState>) => setMessage({ ...message, ...patch })
 
+
+  const moveEmbed = (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= message.embeds.length) return
+    const embeds = [...message.embeds]
+    const [embed] = embeds.splice(index, 1)
+    embeds.splice(target, 0, embed)
+    update({ embeds })
+  }
+
+  const insertEmbed = (index: number) => {
+    if (message.embeds.length >= 10) return
+    const embeds = [...message.embeds]
+    embeds.splice(index, 0, createEmbed())
+    update({ embeds })
+  }
+
   const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
   }
@@ -162,17 +179,50 @@ export default function Composer() {
 
       <section className="workspace">
         <div className="editor-column">
-          <section className="panel">
+          <section className="panel message-flow-panel">
             <div className="panel-heading">
               <div>
-                <span className="section-kicker">mensagem</span>
-                <h2>Conteúdo</h2>
+                <h2>Mensagem</h2>
               </div>
+              <button type="button" className="small-button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
+                <Plus size={14} /> embed
+              </button>
             </div>
 
-            <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
-              <TextArea rows={6} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
-            </FieldShell>
+            <div className="block-flow" aria-label="Blocos da mensagem">
+              <div className="message-text-block">
+                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
+                  <TextArea rows={6} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
+                </FieldShell>
+              </div>
+
+              <div className="flow-insert">
+                <button type="button" onClick={() => insertEmbed(0)} disabled={message.embeds.length >= 10}>
+                  <Plus size={13} /> embed aqui
+                </button>
+              </div>
+
+              {message.embeds.map((embed, index) => (
+                <div className="embed-flow-block" key={embed.id}>
+                  <EmbedEditor
+                    embed={embed}
+                    index={index}
+                    onChange={(next) => updateEmbed(embed.id, next)}
+                    onMoveDown={() => moveEmbed(index, 1)}
+                    onMoveUp={() => moveEmbed(index, -1)}
+                    canMoveDown={index < message.embeds.length - 1}
+                    canMoveUp={index > 0}
+                    onRemove={() => update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })}
+                  />
+                  <div className="flow-insert">
+                    <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
+                      <Plus size={13} /> embed aqui
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {!message.embeds.length ? <p className="empty-note">Nenhum embed. O conteúdo simples já pode ser enviado.</p> : null}
+            </div>
 
             <div className="mentions-row" role="group" aria-label="Menções permitidas">
               <span>menções que notificam</span>
@@ -232,30 +282,6 @@ export default function Composer() {
               ))}
             </div>
           </section>
-
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <span className="section-kicker">embeds</span>
-                <h2>Embeds</h2>
-              </div>
-              <button type="button" className="small-button" onClick={() => update({ embeds: [...message.embeds, createEmbed()] })} disabled={message.embeds.length >= 10}>
-                <Plus size={14} /> embed
-              </button>
-            </div>
-            <div className="embeds-list">
-              {message.embeds.map((embed, index) => (
-                <EmbedEditor
-                  key={embed.id}
-                  embed={embed}
-                  index={index}
-                  onChange={(next) => updateEmbed(embed.id, next)}
-                  onRemove={() => update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })}
-                />
-              ))}
-              {!message.embeds.length ? <p className="empty-note">Nenhum embed. O conteúdo simples já pode ser enviado.</p> : null}
-            </div>
-          </section>
         </div>
 
         <aside className="preview-column">
@@ -265,8 +291,7 @@ export default function Composer() {
             <section className="panel target-panel">
               <div className="panel-heading">
                 <div>
-                  <span className="section-kicker">destino</span>
-                  <h2>Webhook</h2>
+                    <h2>Webhook</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
                   <Eraser size={14} /> limpar

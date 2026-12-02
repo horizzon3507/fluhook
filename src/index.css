@@ -1742,3 +1742,92 @@ button:disabled {
     justify-content: flex-start;
   }
 }
+
+.block-flow {
+  display: grid;
+  gap: 5px;
+}
+
+.message-text-block {
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 38%);
+  border-radius: 13px;
+  padding: 10px 12px 2px;
+  background: color-mix(in oklch, var(--surface-0), transparent 18%);
+}
+
+.message-text-block .field-shell {
+  margin-bottom: 10px;
+}
+
+.flow-block-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: .74rem;
+  font-weight: 650;
+}
+
+.flow-insert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  color: var(--text-muted);
+}
+
+.flow-insert::before,
+.flow-insert::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: color-mix(in oklch, var(--border-subtle), transparent 68%);
+}
+
+.flow-insert button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 23px;
+  margin-inline: 7px;
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 48%);
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--text-muted);
+  background: color-mix(in oklch, var(--surface-0), transparent 28%);
+  cursor: pointer;
+  font-size: .7rem;
+  font-weight: 650;
+  transition: color var(--r3d-time) var(--r3d-ease), border-color var(--r3d-time) var(--r3d-ease), background var(--r3d-time) var(--r3d-ease);
+}
+
+.flow-insert button:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--indigo-6), transparent 35%);
+  color: var(--text-copy);
+  background: color-mix(in oklch, var(--surface-1), transparent 8%);
+}
+
+.embed-flow-block {
+  display: grid;
+  gap: 5px;
+}
+
+.embed-block-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.embed-block-actions .icon-button {
+  min-width: 26px;
+  min-height: 26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .embed-flow-block,
+  .message-text-block {
+    transition: border-color var(--r3d-time) var(--r3d-ease), background var(--r3d-time) var(--r3d-ease);
+  }
+}
