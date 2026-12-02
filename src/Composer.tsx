@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
-import { Footer } from './components/Footer'
 import { JsonPanel } from './components/JsonPanel'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
@@ -382,7 +381,6 @@ export default function Composer() {
         </aside>
       </section>
 
-      <Footer homeHref={landingHref()} />
       </div>
     </main>
   )
