@@ -1934,3 +1934,9 @@ button:disabled {
     transition: border-color var(--r3d-time) var(--r3d-ease), background var(--r3d-time) var(--r3d-ease);
   }
 }
+
+.composer-main .landing-footer::before {
+  left: 0;
+  width: 100%;
+  transform: none;
+}
