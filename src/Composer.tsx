@@ -207,12 +207,8 @@ export default function Composer() {
               </div>
             </section>
 
-            <section className="panel message-options-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Mensagem</h2>
-                </div>
-              </div>
+            <details className="panel message-options-panel sidebar-section-disclosure">
+              <summary>Mensagem</summary>
 
               <div className="sidebar-option-group">
                 <h3>Menções que notificam</h3>
@@ -254,7 +250,7 @@ export default function Composer() {
                   <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
                 </FieldShell>
               </details>
-            </section>
+            </details>
 
             <section className="send-panel">
               {issues.length ? (

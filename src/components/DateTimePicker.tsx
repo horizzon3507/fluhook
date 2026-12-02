@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Calendar, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { useClickOutside } from '../lib/useClickOutside'
 import { TextInput } from './Field'
 
@@ -20,6 +20,7 @@ const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
   const selected = parseDate(value)
   const [open, setOpen] = useState(false)
+  const [placement, setPlacement] = useState<'up' | 'down'>('down')
   const [viewDate, setViewDate] = useState(() => selected ?? new Date())
   const [time, setTime] = useState(selected ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}` : '12:00')
   const root = useRef<HTMLDivElement>(null)
@@ -46,14 +47,29 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
     setViewDate((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1))
   }
 
+  const toggle = () => {
+    if (!open && root.current) {
+      const rect = root.current.getBoundingClientRect()
+      setPlacement(window.innerHeight - rect.bottom < 340 ? 'up' : 'down')
+    }
+    setOpen((current) => !current)
+  }
+
   return (
     <div className="date-picker" ref={root}>
-      <button type="button" className="date-picker-trigger" onClick={() => setOpen((current) => !current)} aria-expanded={open}>
-        <Calendar size={15} />
-        <span>{selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(selected) : 'escolher data'}</span>
-      </button>
+      <div className="date-picker-control">
+        <button type="button" className="date-picker-trigger" onClick={toggle} aria-expanded={open}>
+          <Calendar size={15} />
+          <span>{selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(selected) : 'escolher data'}</span>
+        </button>
+        {selected ? (
+          <button type="button" className="icon-button date-clear" onClick={() => onChange('')} aria-label="Remover data">
+            <Trash2 size={15} />
+          </button>
+        ) : null}
+      </div>
       {open ? (
-        <div className="date-popover">
+        <div className={placement === 'up' ? 'date-popover up' : 'date-popover'}>
           <div className="date-popover-header">
             <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><ChevronLeft size={15} /></button>
             <strong>{monthNames.format(viewDate)}</strong>
@@ -86,7 +102,6 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               placeholder="12:00"
               inputMode="numeric"
             />
-            <button type="button" className="icon-button" onClick={() => { onChange(''); setOpen(false) }} aria-label="Limpar data"><X size={15} /></button>
           </div>
         </div>
       ) : null}
