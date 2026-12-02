@@ -1,4 +1,4 @@
-import { Check, Copy, Download } from 'lucide-react'
+import { IconCheck, IconCopy, IconDownload } from '@tabler/icons-react'
 import { useMemo, useState } from 'react'
 import { codeFormats, generateCode, type CodeFormat } from '../lib/codegen'
 
@@ -46,11 +46,11 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelP
         <span>{format === 'json' ? (hasAttachments ? 'payload_json multipart' : 'payload JSON') : `código ${formatLabels[format]}`}</span>
         <div className="json-actions">
           <button type="button" className="small-button" onClick={copy}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
             {copied ? 'copiado' : 'copiar'}
           </button>
           <button type="button" className="small-button" onClick={download}>
-            <Download size={14} /> baixar
+            <IconDownload size={14} /> baixar
           </button>
         </div>
       </div>

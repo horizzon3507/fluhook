@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Trash2 } from 'lucide-react'
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconPlus, IconTrash } from '@tabler/icons-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
 import { Checkbox } from './Checkbox'
@@ -11,9 +11,15 @@ interface EmbedEditorProps {
   index: number
   onChange: (embed: EmbedState) => void
   onRemove: () => void
+  onMoveUp: () => void
+  onMoveDown: () => void
+  canMoveUp: boolean
+  canMoveDown: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
-export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorProps) {
+export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, open, onOpenChange }: EmbedEditorProps) {
   const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
@@ -23,16 +29,33 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
   }
 
   return (
-    <details className="embed-card" open={index === 0}>
+    <details className="embed-card" open={open} onToggle={(event) => onOpenChange(event.currentTarget.open)}>
       <summary>
         <span className="embed-color-dot" style={{ backgroundColor: embed.color || '#6777f2' }} />
         <span className="embed-summary-title">{embed.title.trim() || `Embed ${index + 1}`}</span>
-        <span className="embed-chevron" aria-hidden="true"><ChevronDown size={15} /></span>
+        <span className="embed-block-actions">
+          <button type="button" className="icon-button" disabled={!canMoveUp} onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveUp()
+          }} aria-label="Mover embed para cima">
+            <IconArrowUp size={15} />
+          </button>
+          <button type="button" className="icon-button" disabled={!canMoveDown} onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveDown()
+          }} aria-label="Mover embed para baixo">
+            <IconArrowDown size={15} />
+          </button>
+        </span>
+        <span className="embed-chevron" aria-hidden="true"><IconChevronDown size={15} /></span>
         <button type="button" className="icon-button danger" onClick={(event) => {
           event.preventDefault()
+          event.stopPropagation()
           onRemove()
         }} aria-label="Remover embed">
-          <Trash2 size={16} />
+          <IconTrash size={16} />
         </button>
       </summary>
 
@@ -85,7 +108,7 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
       <div className="field-list-header">
         <span>Campos</span>
         <button type="button" className="small-button" onClick={() => update({ fields: [...embed.fields, createField()] })}>
-          <Plus size={14} /> campo
+          <IconPlus size={14} /> campo
         </button>
       </div>
 
@@ -99,7 +122,7 @@ export function EmbedEditor({ embed, index, onChange, onRemove }: EmbedEditorPro
                 inline
               </Checkbox>
               <button type="button" className="icon-button" onClick={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })} aria-label="Remover campo">
-                <Trash2 size={15} />
+                <IconTrash size={15} />
               </button>
             </div>
           ))}

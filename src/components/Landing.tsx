@@ -1,4 +1,4 @@
-import { ArrowRight, Braces, Eye, FileUp, ShieldCheck } from 'lucide-react'
+import { IconArrowRight, IconBraces, IconEye, IconFileUpload, IconShieldCheck } from '@tabler/icons-react'
 import { Footer } from './Footer'
 import LogoMark from './LogoMark'
 import { composerHref } from '../lib/routes'
@@ -6,19 +6,19 @@ import { composerHref } from '../lib/routes'
 const features = [
   {
     category: 'composição',
-    icon: Eye,
+    icon: IconEye,
     title: 'Preview antes do envio',
     text: 'Veja texto, embeds, menções e anexos em uma prévia próxima do chat antes de publicar.',
   },
   {
     category: 'validação',
-    icon: Braces,
+    icon: IconBraces,
     title: 'Payload sem surpresa',
     text: 'O JSON acompanha cada edição e a validação local aponta limites, conflitos e campos inválidos.',
   },
   {
     category: 'entrega',
-    icon: FileUp,
+    icon: IconFileUpload,
     title: 'Envio multipart real',
     text: 'Arquivos, threads, posts de fórum e tags entram no formato esperado pela API do Fluxer.',
   },
@@ -65,14 +65,14 @@ export default function Landing() {
           </p>
           <div className="landing-actions">
             <a className="landing-primary" href={composerHref()}>
-              Abrir composer <ArrowRight size={17} />
+              Abrir composer <IconArrowRight size={17} />
             </a>
             <a className="landing-secondary" href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">
               ler a referência da API
             </a>
           </div>
           <div className="landing-trust">
-            <ShieldCheck size={15} />
+            <IconShieldCheck size={15} />
             <span>O rascunho fica criptografado neste navegador.</span>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function Landing() {
       <section className="landing-final">
         <h2>Pronto para montar o próximo webhook?</h2>
         <a className="landing-primary" href={composerHref()}>
-          Abrir composer <ArrowRight size={17} />
+          Abrir composer <IconArrowRight size={17} />
         </a>
       </section>
 

@@ -1,7 +1,7 @@
 {
   "name": "fluhook",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,8 +10,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@tabler/icons-react": "^3.55.0",
     "@vitejs/plugin-react": "latest",
-    "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
     "typescript": "latest",

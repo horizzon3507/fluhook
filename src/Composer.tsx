@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Eraser, Paperclip, Plus, Send, Sparkles, TriangleAlert } from 'lucide-react'
+import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
-import { Footer } from './components/Footer'
 import { JsonPanel } from './components/JsonPanel'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
@@ -37,6 +36,7 @@ export default function Composer() {
   const [attachments, setAttachments] = useState<AttachmentState[]>([])
   const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
+  const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
@@ -81,6 +81,25 @@ export default function Composer() {
   }, [message, attachments])
 
   const update = (patch: Partial<MessageState>) => setMessage({ ...message, ...patch })
+
+
+  const moveEmbed = (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= message.embeds.length) return
+    const embeds = [...message.embeds]
+    const [embed] = embeds.splice(index, 1)
+    embeds.splice(target, 0, embed)
+    update({ embeds })
+  }
+
+  const insertEmbed = (index: number) => {
+    if (message.embeds.length >= 10) return
+    const embed = createEmbed()
+    const embeds = [...message.embeds]
+    embeds.splice(index, 0, embed)
+    setOpenEmbedId(embed.id)
+    update({ embeds })
+  }
 
   const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
@@ -142,134 +161,26 @@ export default function Composer() {
 
   return (
     <main className="app-shell">
-      <nav className="landing-nav app-nav" aria-label="Navegação principal">
-        <a className="landing-brand" href={landingHref()} aria-label="fluhook">
-          <span className="brand-mark"><LogoMark /></span>
-          <span>fluhook</span>
-        </a>
-        <div className="landing-nav-links">
-          <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-          <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-          <a className="landing-nav-cta" href={composerHref()}>composer</a>
-        </div>
-      </nav>
 
-      <header className="hero composer-hero">
-        <div>
-          <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
-        </div>
-      </header>
 
-      <section className="workspace">
-        <div className="editor-column">
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <span className="section-kicker">mensagem</span>
-                <h2>Conteúdo</h2>
-              </div>
-            </div>
 
-            <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
-              <TextArea rows={6} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
-            </FieldShell>
 
-            <div className="mentions-row" role="group" aria-label="Menções permitidas">
-              <span>menções que notificam</span>
-              {mentionOptions.map((option) => (
-                <Checkbox
-                  key={option.value}
-                  checked={message.mentions.includes(option.value)}
-                  onChange={(event) => {
-                    update({
-                      mentions: event.target.checked
-                        ? [...message.mentions, option.value]
-                        : message.mentions.filter((mention) => mention !== option.value),
-                    })
-                  }}
-                >
-                  {option.label}
-                </Checkbox>
-              ))}
-            </div>
-
-            <details className="advanced-box">
-              <summary>Threads e fóruns</summary>
-              <div className="embed-grid">
-                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
-                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
-                </FieldShell>
-                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
-                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
-                </FieldShell>
-                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
-                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
-                </FieldShell>
-              </div>
-              <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
-                esperar a mensagem criada (`wait=true`)
-              </Checkbox>
-            </details>
-
-            <div className="attachment-editor">
-              <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-              <button type="button" className="small-button" onClick={openFilePicker}>
-                <Paperclip size={14} /> anexar arquivos
-              </button>
-              <p className="empty-note">Anexos ficam no rascunho criptografado deste navegador.</p>
-              {attachments.map((attachment) => (
-                <div className="file-row" key={attachment.id}>
-                  <span>{attachment.file.name}</span>
-                  <TextInput
-                    value={attachment.description}
-                    onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
-                    placeholder="texto alternativo"
-                  />
-                  <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
-                    remover
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <span className="section-kicker">embeds</span>
-                <h2>Embeds</h2>
-              </div>
-              <button type="button" className="small-button" onClick={() => update({ embeds: [...message.embeds, createEmbed()] })} disabled={message.embeds.length >= 10}>
-                <Plus size={14} /> embed
-              </button>
-            </div>
-            <div className="embeds-list">
-              {message.embeds.map((embed, index) => (
-                <EmbedEditor
-                  key={embed.id}
-                  embed={embed}
-                  index={index}
-                  onChange={(next) => updateEmbed(embed.id, next)}
-                  onRemove={() => update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })}
-                />
-              ))}
-              {!message.embeds.length ? <p className="empty-note">Nenhum embed. O conteúdo simples já pode ser enviado.</p> : null}
-            </div>
-          </section>
+      <aside className="composer-sidebar" aria-label="Configurações do composer">
+        <div className="sidebar-top">
+          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
+            <span className="brand-mark"><LogoMark /></span>
+            <span>fluhook</span>
+          </a>
         </div>
 
-        <aside className="preview-column">
-          <div className="sticky-stack">
-            <Preview message={message} attachments={attachments} />
 
             <section className="panel target-panel">
               <div className="panel-heading">
                 <div>
-                  <span className="section-kicker">destino</span>
                   <h2>Webhook</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
-                  <Eraser size={14} /> limpar
+                  <IconEraser size={14} /> limpar
                 </button>
               </div>
 
@@ -296,38 +207,177 @@ export default function Composer() {
               </div>
             </section>
 
-            <JsonPanel
-              json={built.json}
-              webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-              wait={message.wait}
-              hasAttachments={attachments.length > 0}
-            />
+            <details className="panel message-options-panel sidebar-section-disclosure">
+              <summary>Mensagem</summary>
+
+              <div className="sidebar-option-group">
+                <h3>Menções que notificam</h3>
+                <div className="mentions-row" role="group" aria-label="Menções permitidas">
+                  {mentionOptions.map((option) => (
+                    <Checkbox
+                      key={option.value}
+                      checked={message.mentions.includes(option.value)}
+                      onChange={(event) => {
+                        update({
+                          mentions: event.target.checked
+                            ? [...message.mentions, option.value]
+                            : message.mentions.filter((mention) => mention !== option.value),
+                        })
+                      }}
+                    >
+                      {option.label}
+                    </Checkbox>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Resposta</h3>
+                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
+                  esperar a mensagem criada (`wait=true`)
+                </Checkbox>
+              </div>
+
+              <details className="sidebar-option-group sidebar-disclosure">
+                <summary>Threads e fóruns</summary>
+                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
+                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
+                </FieldShell>
+                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
+                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
+                </FieldShell>
+                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
+                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
+                </FieldShell>
+              </details>
+            </details>
 
             <section className="send-panel">
               {issues.length ? (
                 <div className="issue-list" aria-live="polite">
                   {issues.slice(0, 5).map((issue) => (
                     <div className="issue" key={`${issue.path}-${issue.message}`}>
-                      <TriangleAlert size={14} /> {issue.message}
+                      <IconAlertTriangle size={14} /> {issue.message}
                     </div>
                   ))}
                   {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
                 </div>
               ) : (
-                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
+                <div className="ready-line"><IconCircleCheck size={16} /> <span>payload válido</span></div>
               )}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                <Send size={17} />
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
+                <IconSend size={17} />
               </button>
               {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
               {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
             </section>
+      </aside>
+
+      <div className="composer-main">
+        <nav className="landing-nav app-nav" aria-label="Navegação principal">
+          <div className="landing-nav-links">
+            <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+            <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+            <a className="landing-nav-cta" href={composerHref()}>composer</a>
+          </div>
+        </nav>
+      <header className="hero composer-hero">
+        <div>
+          <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
+        </div>
+      </header>
+
+      <section className="workspace">
+        <div className="editor-column">
+          <section className="panel message-flow-panel" aria-label="Mensagem">
+            <div className="block-flow" aria-label="Blocos da mensagem">
+              <div className="message-text-block">
+                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
+                  <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
+                </FieldShell>
+              </div>
+
+              <div className="flow-insert">
+                <button type="button" onClick={() => insertEmbed(0)} disabled={message.embeds.length >= 10}>
+                  <IconPlus size={13} /> embed aqui
+                </button>
+              </div>
+
+              {message.embeds.map((embed, index) => (
+                <div className="embed-flow-block" key={embed.id}>
+                  <EmbedEditor
+                    embed={embed}
+                    index={index}
+                    onChange={(next) => updateEmbed(embed.id, next)}
+                    onMoveDown={() => moveEmbed(index, 1)}
+                    onMoveUp={() => moveEmbed(index, -1)}
+                    canMoveDown={index < message.embeds.length - 1}
+                    canMoveUp={index > 0}
+                    open={openEmbedId === embed.id}
+                    onOpenChange={(open) => setOpenEmbedId(open ? embed.id : null)}
+                    onRemove={() => {
+                      if (openEmbedId === embed.id) setOpenEmbedId(null)
+                      update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
+                    }}
+                  />
+                  <div className="flow-insert">
+                    <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
+                      <IconPlus size={13} /> embed aqui
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="attachment-editor composer-attachments">
+              <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
+              <div className="attachment-toolbar">
+                <button type="button" className="small-button" onClick={openFilePicker}>
+                  <IconPaperclip size={14} /> anexar arquivos
+                </button>
+                <span>{attachments.length ? `${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : 'opcionais'}</span>
+              </div>
+              {attachments.map((attachment) => (
+                <div className="file-row" key={attachment.id}>
+                  <span>{attachment.file.name}</span>
+                  <TextInput
+                    value={attachment.description}
+                    onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
+                    placeholder="texto alternativo"
+                  />
+                  <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
+                    remover
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+
+        </div>
+
+        <aside className="preview-column" aria-label="Prévia e payload">
+          <div className="sticky-stack">
+            <Preview message={message} attachments={attachments} />
+
+          <JsonPanel
+            json={built.json}
+            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+            wait={message.wait}
+            hasAttachments={attachments.length > 0}
+          />
+
+
+
+
+
+
           </div>
         </aside>
       </section>
 
-      <Footer homeHref={landingHref()} />
+      </div>
     </main>
   )
 }
