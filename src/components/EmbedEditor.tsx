@@ -15,9 +15,11 @@ interface EmbedEditorProps {
   onMoveDown: () => void
   canMoveUp: boolean
   canMoveDown: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
-export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: EmbedEditorProps) {
+export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, open, onOpenChange }: EmbedEditorProps) {
   const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
@@ -27,7 +29,7 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
   }
 
   return (
-    <details className="embed-card" open={index === 0}>
+    <details className="embed-card" open={open} onToggle={(event) => onOpenChange(event.currentTarget.open)}>
       <summary>
         <span className="embed-color-dot" style={{ backgroundColor: embed.color || '#6777f2' }} />
         <span className="embed-summary-title">{embed.title.trim() || `Embed ${index + 1}`}</span>

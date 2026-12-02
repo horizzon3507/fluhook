@@ -37,6 +37,7 @@ export default function Composer() {
   const [attachments, setAttachments] = useState<AttachmentState[]>([])
   const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
+  const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
@@ -94,8 +95,10 @@ export default function Composer() {
 
   const insertEmbed = (index: number) => {
     if (message.embeds.length >= 10) return
+    const embed = createEmbed()
     const embeds = [...message.embeds]
-    embeds.splice(index, 0, createEmbed())
+    embeds.splice(index, 0, embed)
+    setOpenEmbedId(embed.id)
     update({ embeds })
   }
 
@@ -179,20 +182,11 @@ export default function Composer() {
 
       <section className="workspace">
         <div className="editor-column">
-          <section className="panel message-flow-panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Mensagem</h2>
-              </div>
-              <button type="button" className="small-button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
-                <Plus size={14} /> embed
-              </button>
-            </div>
-
+          <section className="panel message-flow-panel" aria-label="Mensagem">
             <div className="block-flow" aria-label="Blocos da mensagem">
               <div className="message-text-block">
                 <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
-                  <TextArea rows={6} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
+                  <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
                 </FieldShell>
               </div>
 
@@ -212,7 +206,12 @@ export default function Composer() {
                     onMoveUp={() => moveEmbed(index, -1)}
                     canMoveDown={index < message.embeds.length - 1}
                     canMoveUp={index > 0}
-                    onRemove={() => update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })}
+                    open={openEmbedId === embed.id}
+                    onOpenChange={(open) => setOpenEmbedId(open ? embed.id : null)}
+                    onRemove={() => {
+                      if (openEmbedId === embed.id) setOpenEmbedId(null)
+                      update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
+                    }}
                   />
                   <div className="flow-insert">
                     <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
@@ -221,67 +220,82 @@ export default function Composer() {
                   </div>
                 </div>
               ))}
-              {!message.embeds.length ? <p className="empty-note">Nenhum embed. O conteúdo simples já pode ser enviado.</p> : null}
-            </div>
-
-            <div className="mentions-row" role="group" aria-label="Menções permitidas">
-              <span>menções que notificam</span>
-              {mentionOptions.map((option) => (
-                <Checkbox
-                  key={option.value}
-                  checked={message.mentions.includes(option.value)}
-                  onChange={(event) => {
-                    update({
-                      mentions: event.target.checked
-                        ? [...message.mentions, option.value]
-                        : message.mentions.filter((mention) => mention !== option.value),
-                    })
-                  }}
-                >
-                  {option.label}
-                </Checkbox>
-              ))}
-            </div>
-
-            <details className="advanced-box">
-              <summary>Threads e fóruns</summary>
-              <div className="embed-grid">
-                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
-                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
-                </FieldShell>
-                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
-                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
-                </FieldShell>
-                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
-                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
-                </FieldShell>
-              </div>
-              <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
-                esperar a mensagem criada (`wait=true`)
-              </Checkbox>
-            </details>
-
-            <div className="attachment-editor">
-              <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-              <button type="button" className="small-button" onClick={openFilePicker}>
-                <Paperclip size={14} /> anexar arquivos
-              </button>
-              <p className="empty-note">Anexos ficam no rascunho criptografado deste navegador.</p>
-              {attachments.map((attachment) => (
-                <div className="file-row" key={attachment.id}>
-                  <span>{attachment.file.name}</span>
-                  <TextInput
-                    value={attachment.description}
-                    onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
-                    placeholder="texto alternativo"
-                  />
-                  <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
-                    remover
-                  </button>
-                </div>
-              ))}
             </div>
           </section>
+
+          <details className="composer-extras">
+            <summary>
+              <span>opções da mensagem</span>
+              <span className="extras-summary-meta">
+                menções · threads · anexos{attachments.length ? ` · ${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : ''}
+              </span>
+            </summary>
+
+            <div className="extras-grid">
+              <div className="extras-group">
+                <h3>Menções e envio</h3>
+                <div className="mentions-row" role="group" aria-label="Menções permitidas">
+                  {mentionOptions.map((option) => (
+                    <Checkbox
+                      key={option.value}
+                      checked={message.mentions.includes(option.value)}
+                      onChange={(event) => {
+                        update({
+                          mentions: event.target.checked
+                            ? [...message.mentions, option.value]
+                            : message.mentions.filter((mention) => mention !== option.value),
+                        })
+                      }}
+                    >
+                      {option.label}
+                    </Checkbox>
+                  ))}
+                </div>
+                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
+                  esperar a mensagem criada (`wait=true`)
+                </Checkbox>
+              </div>
+
+              <div className="extras-group">
+                <h3>Threads e fóruns</h3>
+                <div className="embed-grid">
+                  <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
+                    <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
+                  </FieldShell>
+                  <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
+                    <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
+                  </FieldShell>
+                  <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
+                    <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
+                  </FieldShell>
+                </div>
+              </div>
+
+              <div className="extras-group">
+                <h3>Anexos</h3>
+                <div className="attachment-editor">
+                  <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
+                  <button type="button" className="small-button" onClick={openFilePicker}>
+                    <Paperclip size={14} /> anexar arquivos
+                  </button>
+                  <p className="empty-note">Anexos ficam no rascunho criptografado deste navegador.</p>
+                  {attachments.map((attachment) => (
+                    <div className="file-row" key={attachment.id}>
+                      <span>{attachment.file.name}</span>
+                      <TextInput
+                        value={attachment.description}
+                        onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
+                        placeholder="texto alternativo"
+                      />
+                      <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
+                        remover
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <aside className="preview-column">

@@ -370,19 +370,12 @@ button:disabled {
   accent-color: var(--indigo-7);
 }
 
-.advanced-box,
 .embed-card {
   border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 38%);
   border-radius: 13px;
   background: color-mix(in oklch, var(--surface-0), transparent 18%);
 }
 
-.advanced-box {
-  margin-top: 12px;
-  padding: 11px 12px;
-}
-
-.advanced-box summary,
 .embed-card summary {
   cursor: pointer;
   color: var(--text-copy);
@@ -1748,25 +1741,12 @@ button:disabled {
   gap: 5px;
 }
 
-.message-text-block {
-  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 38%);
-  border-radius: 13px;
-  padding: 10px 12px 2px;
-  background: color-mix(in oklch, var(--surface-0), transparent 18%);
-}
-
 .message-text-block .field-shell {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
-.flow-block-heading {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  color: var(--text-muted);
-  font-size: .74rem;
-  font-weight: 650;
+.message-text-block .text-area {
+  min-height: 164px;
 }
 
 .flow-insert {
@@ -1823,6 +1803,77 @@ button:disabled {
 .embed-block-actions .icon-button {
   min-width: 26px;
   min-height: 26px;
+}
+
+.composer-extras {
+  overflow: clip;
+  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 48%);
+  border-radius: 14px;
+  background: color-mix(in oklch, var(--surface-1), transparent 34%);
+}
+
+.composer-extras summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 9px 12px;
+  color: var(--text-copy);
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 650;
+  list-style: none;
+}
+
+.composer-extras summary::-webkit-details-marker {
+  display: none;
+}
+
+.composer-extras summary::after {
+  content: '+';
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: transform var(--r3d-time) var(--r3d-ease);
+}
+
+.composer-extras[open] summary {
+  border-bottom: 1px solid color-mix(in oklch, var(--border-subtle), transparent 58%);
+}
+
+.composer-extras[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.extras-summary-meta {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extras-grid {
+  display: grid;
+  gap: 18px;
+  padding: 13px 12px 14px;
+}
+
+.extras-group h3 {
+  margin: 0 0 9px;
+  color: var(--text-copy);
+  font-size: .79rem;
+  font-weight: 700;
+}
+
+.extras-group .mentions-row {
+  margin: 0 0 9px;
+}
+
+.extras-group .attachment-editor {
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
