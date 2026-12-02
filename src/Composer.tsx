@@ -288,10 +288,31 @@ export default function Composer() {
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} />
 
+            <section className="send-panel">
+              {issues.length ? (
+                <div className="issue-list" aria-live="polite">
+                  {issues.slice(0, 5).map((issue) => (
+                    <div className="issue" key={`${issue.path}-${issue.message}`}>
+                      <TriangleAlert size={14} /> {issue.message}
+                    </div>
+                  ))}
+                  {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
+                </div>
+              ) : (
+                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
+              )}
+              <button type="button" className="send-button" onClick={send} disabled={!canSend}>
+                <Send size={17} />
+                {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
+              </button>
+              {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
+              {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
+            </section>
+
             <section className="panel target-panel">
               <div className="panel-heading">
                 <div>
-                    <h2>Webhook</h2>
+                  <h2>Webhook</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
                   <Eraser size={14} /> limpar
@@ -327,27 +348,6 @@ export default function Composer() {
               wait={message.wait}
               hasAttachments={attachments.length > 0}
             />
-
-            <section className="send-panel">
-              {issues.length ? (
-                <div className="issue-list" aria-live="polite">
-                  {issues.slice(0, 5).map((issue) => (
-                    <div className="issue" key={`${issue.path}-${issue.message}`}>
-                      <TriangleAlert size={14} /> {issue.message}
-                    </div>
-                  ))}
-                  {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
-                </div>
-              ) : (
-                <div className="ready-line"><Sparkles size={14} /> payload válido</div>
-              )}
-              <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                <Send size={17} />
-                {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
-              </button>
-              {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
-              {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
-            </section>
           </div>
         </aside>
       </section>
