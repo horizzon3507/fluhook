@@ -16,7 +16,7 @@ import {
   webhookTargetIssue,
   withQuery,
 } from './lib/payload'
-import { composerHref, landingHref } from './lib/routes'
+import { landingHref } from './lib/routes'
 import { clearSecureDraft, loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
 import type { AttachmentState, MentionParse, MessageState } from './types'
 
@@ -162,18 +162,106 @@ export default function Composer() {
 
   return (
     <main className="app-shell">
-      <nav className="landing-nav app-nav" aria-label="Navegação principal">
-        <a className="landing-brand" href={landingHref()} aria-label="fluhook">
-          <span className="brand-mark"><LogoMark /></span>
-          <span>fluhook</span>
-        </a>
-        <div className="landing-nav-links">
-          <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-          <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-          <a className="landing-nav-cta" href={composerHref()}>composer</a>
-        </div>
-      </nav>
 
+
+
+
+      <aside className="composer-sidebar" aria-label="Configurações do composer">
+        <div className="sidebar-top">
+          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
+            <span className="brand-mark"><LogoMark /></span>
+            <span>fluhook</span>
+          </a>
+          <nav className="sidebar-links" aria-label="Links do projeto">
+            <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+            <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+          </nav>
+        </div>
+
+            <section className="panel target-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Webhook</h2>
+                </div>
+                <button type="button" className="small-button subtle" onClick={reset}>
+                  <Eraser size={14} /> limpar
+                </button>
+              </div>
+
+              <FieldShell
+                label="URL do webhook"
+                hint="A URL e o rascunho ficam criptografados neste navegador."
+              >
+                <TextInput
+                  value={message.webhookUrl}
+                  onChange={(event) => update({ webhookUrl: event.target.value })}
+                  placeholder="https://fluxer.com/api/v1/webhooks/…"
+                  inputMode="url"
+                  spellCheck={false}
+                />
+              </FieldShell>
+
+              <div className="embed-grid">
+                <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
+                  <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
+                </FieldShell>
+                <FieldShell label="Avatar por mensagem">
+                  <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
+                </FieldShell>
+              </div>
+            </section>
+
+            <section className="panel message-options-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Mensagem</h2>
+                </div>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Menções que notificam</h3>
+                <div className="mentions-row" role="group" aria-label="Menções permitidas">
+                  {mentionOptions.map((option) => (
+                    <Checkbox
+                      key={option.value}
+                      checked={message.mentions.includes(option.value)}
+                      onChange={(event) => {
+                        update({
+                          mentions: event.target.checked
+                            ? [...message.mentions, option.value]
+                            : message.mentions.filter((mention) => mention !== option.value),
+                        })
+                      }}
+                    >
+                      {option.label}
+                    </Checkbox>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Resposta</h3>
+                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
+                  esperar a mensagem criada (`wait=true`)
+                </Checkbox>
+              </div>
+
+              <details className="sidebar-option-group sidebar-disclosure">
+                <summary>Threads e fóruns</summary>
+                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
+                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
+                </FieldShell>
+                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
+                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
+                </FieldShell>
+                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
+                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
+                </FieldShell>
+              </details>
+            </section>
+      </aside>
+
+      <div className="composer-main">
       <header className="hero composer-hero">
         <div>
           <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
@@ -279,92 +367,15 @@ export default function Composer() {
               {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
             </section>
 
-            <section className="panel target-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Webhook</h2>
-                </div>
-                <button type="button" className="small-button subtle" onClick={reset}>
-                  <Eraser size={14} /> limpar
-                </button>
-              </div>
 
-              <FieldShell
-                label="URL do webhook"
-                hint="A URL e o rascunho ficam criptografados neste navegador."
-              >
-                <TextInput
-                  value={message.webhookUrl}
-                  onChange={(event) => update({ webhookUrl: event.target.value })}
-                  placeholder="https://fluxer.com/api/v1/webhooks/…"
-                  inputMode="url"
-                  spellCheck={false}
-                />
-              </FieldShell>
 
-              <div className="embed-grid">
-                <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
-                  <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
-                </FieldShell>
-                <FieldShell label="Avatar por mensagem">
-                  <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
-                </FieldShell>
-              </div>
-            </section>
 
-            <section className="panel message-options-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Mensagem</h2>
-                </div>
-              </div>
-
-              <div className="sidebar-option-group">
-                <h3>Menções que notificam</h3>
-                <div className="mentions-row" role="group" aria-label="Menções permitidas">
-                  {mentionOptions.map((option) => (
-                    <Checkbox
-                      key={option.value}
-                      checked={message.mentions.includes(option.value)}
-                      onChange={(event) => {
-                        update({
-                          mentions: event.target.checked
-                            ? [...message.mentions, option.value]
-                            : message.mentions.filter((mention) => mention !== option.value),
-                        })
-                      }}
-                    >
-                      {option.label}
-                    </Checkbox>
-                  ))}
-                </div>
-              </div>
-
-              <div className="sidebar-option-group">
-                <h3>Resposta</h3>
-                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
-                  esperar a mensagem criada (`wait=true`)
-                </Checkbox>
-              </div>
-
-              <div className="sidebar-option-group">
-                <h3>Threads e fóruns</h3>
-                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
-                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
-                </FieldShell>
-                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
-                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
-                </FieldShell>
-                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
-                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
-                </FieldShell>
-              </div>
-            </section>
           </div>
         </aside>
       </section>
 
       <Footer homeHref={landingHref()} />
+      </div>
     </main>
   )
 }
