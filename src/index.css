@@ -227,7 +227,7 @@ button:disabled {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(440px, 1.05fr);
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 420px);
   gap: 20px;
   align-items: start;
 }
@@ -703,11 +703,6 @@ button:disabled {
 
 .preview-column {
   min-width: 0;
-}
-
-.sticky-stack {
-  position: sticky;
-  top: 18px;
 }
 
 .preview-panel {
@@ -1805,75 +1800,47 @@ button:disabled {
   min-height: 26px;
 }
 
-.composer-extras {
-  overflow: clip;
-  border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 48%);
-  border-radius: 14px;
-  background: color-mix(in oklch, var(--surface-1), transparent 34%);
+.composer-attachments {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklch, var(--border-subtle), transparent 58%);
 }
 
-.composer-extras summary {
+.attachment-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 42px;
-  padding: 9px 12px;
-  color: var(--text-copy);
-  cursor: pointer;
-  font-size: .82rem;
-  font-weight: 650;
-  list-style: none;
+  gap: 10px;
 }
 
-.composer-extras summary::-webkit-details-marker {
-  display: none;
-}
-
-.composer-extras summary::after {
-  content: '+';
-  color: var(--text-muted);
-  font-size: 1rem;
-  font-weight: 500;
-  transition: transform var(--r3d-time) var(--r3d-ease);
-}
-
-.composer-extras[open] summary {
-  border-bottom: 1px solid color-mix(in oklch, var(--border-subtle), transparent 58%);
-}
-
-.composer-extras[open] summary::after {
-  transform: rotate(45deg);
-}
-
-.extras-summary-meta {
-  overflow: hidden;
+.attachment-toolbar > span {
   color: var(--text-muted);
   font-size: .72rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.extras-grid {
-  display: grid;
-  gap: 18px;
-  padding: 13px 12px 14px;
+.target-panel .embed-grid {
+  grid-template-columns: 1fr;
 }
 
-.extras-group h3 {
-  margin: 0 0 9px;
+.sidebar-option-group + .sidebar-option-group {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid color-mix(in oklch, var(--border-subtle), transparent 62%);
+}
+
+.sidebar-option-group h3 {
+  margin: 0 0 8px;
   color: var(--text-copy);
-  font-size: .79rem;
+  font-size: .78rem;
   font-weight: 700;
 }
 
-.extras-group .mentions-row {
-  margin: 0 0 9px;
+.sidebar-option-group .mentions-row {
+  margin: 0;
 }
 
-.extras-group .attachment-editor {
-  margin-top: 0;
+.sidebar-option-group .field-shell:last-child {
+  margin-bottom: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

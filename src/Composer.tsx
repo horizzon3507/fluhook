@@ -221,84 +221,40 @@ export default function Composer() {
                 </div>
               ))}
             </div>
+
+            <div className="attachment-editor composer-attachments">
+              <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
+              <div className="attachment-toolbar">
+                <button type="button" className="small-button" onClick={openFilePicker}>
+                  <Paperclip size={14} /> anexar arquivos
+                </button>
+                <span>{attachments.length ? `${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : 'opcionais'}</span>
+              </div>
+              {attachments.map((attachment) => (
+                <div className="file-row" key={attachment.id}>
+                  <span>{attachment.file.name}</span>
+                  <TextInput
+                    value={attachment.description}
+                    onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
+                    placeholder="texto alternativo"
+                  />
+                  <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
+                    remover
+                  </button>
+                </div>
+              ))}
+            </div>
           </section>
 
-          <details className="composer-extras">
-            <summary>
-              <span>opções da mensagem</span>
-              <span className="extras-summary-meta">
-                menções · threads · anexos{attachments.length ? ` · ${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : ''}
-              </span>
-            </summary>
-
-            <div className="extras-grid">
-              <div className="extras-group">
-                <h3>Menções e envio</h3>
-                <div className="mentions-row" role="group" aria-label="Menções permitidas">
-                  {mentionOptions.map((option) => (
-                    <Checkbox
-                      key={option.value}
-                      checked={message.mentions.includes(option.value)}
-                      onChange={(event) => {
-                        update({
-                          mentions: event.target.checked
-                            ? [...message.mentions, option.value]
-                            : message.mentions.filter((mention) => mention !== option.value),
-                        })
-                      }}
-                    >
-                      {option.label}
-                    </Checkbox>
-                  ))}
-                </div>
-                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
-                  esperar a mensagem criada (`wait=true`)
-                </Checkbox>
-              </div>
-
-              <div className="extras-group">
-                <h3>Threads e fóruns</h3>
-                <div className="embed-grid">
-                  <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
-                    <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
-                  </FieldShell>
-                  <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
-                    <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
-                  </FieldShell>
-                  <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
-                    <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
-                  </FieldShell>
-                </div>
-              </div>
-
-              <div className="extras-group">
-                <h3>Anexos</h3>
-                <div className="attachment-editor">
-                  <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-                  <button type="button" className="small-button" onClick={openFilePicker}>
-                    <Paperclip size={14} /> anexar arquivos
-                  </button>
-                  <p className="empty-note">Anexos ficam no rascunho criptografado deste navegador.</p>
-                  {attachments.map((attachment) => (
-                    <div className="file-row" key={attachment.id}>
-                      <span>{attachment.file.name}</span>
-                      <TextInput
-                        value={attachment.description}
-                        onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
-                        placeholder="texto alternativo"
-                      />
-                      <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
-                        remover
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </details>
+          <JsonPanel
+            json={built.json}
+            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+            wait={message.wait}
+            hasAttachments={attachments.length > 0}
+          />
         </div>
 
-        <aside className="preview-column">
+        <aside className="preview-column" aria-label="Configurações do webhook">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} />
 
@@ -356,12 +312,54 @@ export default function Composer() {
               </div>
             </section>
 
-            <JsonPanel
-              json={built.json}
-              webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-              wait={message.wait}
-              hasAttachments={attachments.length > 0}
-            />
+            <section className="panel message-options-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Mensagem</h2>
+                </div>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Menções que notificam</h3>
+                <div className="mentions-row" role="group" aria-label="Menções permitidas">
+                  {mentionOptions.map((option) => (
+                    <Checkbox
+                      key={option.value}
+                      checked={message.mentions.includes(option.value)}
+                      onChange={(event) => {
+                        update({
+                          mentions: event.target.checked
+                            ? [...message.mentions, option.value]
+                            : message.mentions.filter((mention) => mention !== option.value),
+                        })
+                      }}
+                    >
+                      {option.label}
+                    </Checkbox>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Resposta</h3>
+                <Checkbox checked={message.wait} onChange={(event) => update({ wait: event.target.checked })}>
+                  esperar a mensagem criada (`wait=true`)
+                </Checkbox>
+              </div>
+
+              <div className="sidebar-option-group">
+                <h3>Threads e fóruns</h3>
+                <FieldShell label="ID da thread" hint="Envia dentro de uma thread existente.">
+                  <TextInput value={message.threadId} onChange={(event) => update({ threadId: event.target.value })} placeholder="1501…" inputMode="numeric" />
+                </FieldShell>
+                <FieldShell label="Nome de post de fórum" count={message.threadName.length} max={100} hint="Cria um post em canal de fórum/mídia.">
+                  <TextInput value={message.threadName} onChange={(event) => update({ threadName: event.target.value })} placeholder="Novo post" />
+                </FieldShell>
+                <FieldShell label="IDs das tags do fórum" hint="Separados por vírgula; até 5 tags para fóruns que exigem marcação.">
+                  <TextInput value={message.appliedTags} onChange={(event) => update({ appliedTags: event.target.value })} placeholder="1501…, 1502…" inputMode="numeric" />
+                </FieldShell>
+              </div>
+            </section>
           </div>
         </aside>
       </section>
