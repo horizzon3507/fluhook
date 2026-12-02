@@ -29,6 +29,14 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.0.1-stable · 02/12/2026
+
+Hotfix for workspace deletion. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.1-stable).
+
+- Exclusão de workspace trocada de `window.confirm` para confirmação inline na própria linha, funcionando em navegadores/contextos que bloqueiam diálogos nativos.
+- Exclusão agora exige dois cliques explícitos: lixeira para pedir confirmação e check para apagar, com botão de cancelar.
+- Teste cobre exclusão do workspace ativo e inativo, cancelamento e persistência após reload.
+
 ## v1.0.0-stable · 02/12/2026
 
 Encrypted workspaces for keeping separate webhook messages side by side. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.0-stable).
