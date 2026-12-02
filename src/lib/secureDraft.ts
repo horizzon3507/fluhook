@@ -1,4 +1,4 @@
-import type { AttachmentState, MessageState } from '../types'
+import type { AttachmentState, MessageState, WorkspaceState } from '../types'
 
 const DB_NAME = 'fluhook-secure-store'
 const STORE_NAME = 'keys'
@@ -21,9 +21,16 @@ export interface SecureDraftUi {
   sidebarWidth?: number
 }
 
-export interface SecureDraft {
+export interface StoredWorkspace {
+  id: string
+  name: string
   message: MessageState
   attachments: StoredAttachment[]
+}
+
+export interface SecureWorkspaceStore {
+  activeWorkspaceId: string
+  workspaces: StoredWorkspace[]
   ui?: SecureDraftUi
 }
 
@@ -190,28 +197,62 @@ export function storedAttachmentToFile(attachment: StoredAttachment): Attachment
   }
 }
 
+const normalizeWorkspaceStore = (draft: unknown): SecureWorkspaceStore | null => {
+  const value = draft as Partial<SecureWorkspaceStore> & {
+    message?: MessageState
+    attachments?: StoredAttachment[]
+  }
+
+  if (Array.isArray(value.workspaces)) {
+    const workspaces = value.workspaces.filter((workspace): workspace is StoredWorkspace => (
+      typeof workspace?.id === 'string' && typeof workspace.name === 'string' && Boolean(workspace.message)
+    ))
+    if (!workspaces.length) return null
+    const activeWorkspaceId = workspaces.some((workspace) => workspace.id === value.activeWorkspaceId)
+      ? value.activeWorkspaceId as string
+      : workspaces[0].id
+    return { activeWorkspaceId, workspaces, ui: value.ui }
+  }
+
+  if (!value.message) return null
+  const workspace: StoredWorkspace = {
+    id: crypto.randomUUID(),
+    name: 'Webhook 1',
+    message: value.message,
+    attachments: Array.isArray(value.attachments) ? value.attachments : [],
+  }
+  return { activeWorkspaceId: workspace.id, workspaces: [workspace], ui: value.ui }
+}
+
 export async function loadSecureDraft() {
   let encrypted = localStorage.getItem(STORAGE_KEY)
   if (encrypted && isExternalDraftMarker(encrypted)) encrypted = await readExternalDraft() ?? null
   if (encrypted) {
-    const draft = await decryptJson<SecureDraft>(encrypted)
+    const draft = normalizeWorkspaceStore(await decryptJson<unknown>(encrypted))
     if (draft) return draft
   }
 
   const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
   if (!legacy) return null
   try {
-    return { message: JSON.parse(legacy) as MessageState, attachments: [] } satisfies SecureDraft
+    return normalizeWorkspaceStore({ message: JSON.parse(legacy) as MessageState, attachments: [] })
   } catch {
     return null
   }
 }
 
-export async function saveSecureDraft(message: MessageState, attachments: AttachmentState[], ui?: SecureDraftUi) {
+const serializeWorkspace = async (workspace: WorkspaceState): Promise<StoredWorkspace> => ({
+  id: workspace.id,
+  name: workspace.name,
+  message: workspace.message,
+  attachments: await Promise.all(workspace.attachments.map(serializeAttachment)),
+})
+
+export async function saveSecureDraft(workspaces: WorkspaceState[], activeWorkspaceId: string, ui?: SecureDraftUi) {
   const epoch = ++saveEpoch
-  const draft: SecureDraft = {
-    message,
-    attachments: await Promise.all(attachments.map(serializeAttachment)),
+  const draft: SecureWorkspaceStore = {
+    activeWorkspaceId,
+    workspaces: await Promise.all(workspaces.map(serializeWorkspace)),
     ui,
   }
   const encrypted = await encryptJson(draft)

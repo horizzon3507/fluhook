@@ -29,6 +29,16 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.0.0-stable · 02/12/2026
+
+Encrypted workspaces for keeping separate webhook messages side by side. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.0-stable).
+
+- Sistema de workspaces na sidebar para criar mensagens independentes, cada uma com sua URL de webhook, conteúdo, embeds, opções e anexos.
+- Troca de workspace sem perder o rascunho ativo, com migração automática do rascunho único anterior para o primeiro workspace.
+- Criação, renomeação inline e exclusão confirmada de workspaces diretamente na sidebar.
+- Todos os workspaces continuam persistidos no navegador dentro do mesmo rascunho criptografado AES-GCM, sem plaintext em `localStorage`.
+- Layout da sidebar redimensionável preservado como preferência global criptografada.
+
 ## v0.3.1-stable · 02/12/2026
 
 Resizable composer sidebar with encrypted layout persistence. This version was made for Web with a stable release channel on 02/12/2026 (v0.3.1-stable).
