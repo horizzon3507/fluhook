@@ -16,7 +16,7 @@ import {
   webhookTargetIssue,
   withQuery,
 } from './lib/payload'
-import { landingHref } from './lib/routes'
+import { composerHref, landingHref } from './lib/routes'
 import { clearSecureDraft, loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
 import type { AttachmentState, MentionParse, MessageState } from './types'
 
@@ -167,16 +167,7 @@ export default function Composer() {
 
 
       <aside className="composer-sidebar" aria-label="Configurações do composer">
-        <div className="sidebar-top">
-          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
-            <span className="brand-mark"><LogoMark /></span>
-            <span>fluhook</span>
-          </a>
-          <nav className="sidebar-links" aria-label="Links do projeto">
-            <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-            <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-          </nav>
-        </div>
+
 
             <section className="panel target-panel">
               <div className="panel-heading">
@@ -262,6 +253,17 @@ export default function Composer() {
       </aside>
 
       <div className="composer-main">
+        <nav className="landing-nav app-nav" aria-label="Navegação principal">
+          <a className="landing-brand" href={landingHref()} aria-label="fluhook">
+            <span className="brand-mark"><LogoMark /></span>
+            <span>fluhook</span>
+          </a>
+          <div className="landing-nav-links">
+            <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+            <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+            <a className="landing-nav-cta" href={composerHref()}>composer</a>
+          </div>
+        </nav>
       <header className="hero composer-hero">
         <div>
           <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
