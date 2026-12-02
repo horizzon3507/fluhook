@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCircleCheck, IconEraser, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -16,8 +16,8 @@ import {
   withQuery,
 } from './lib/payload'
 import { composerHref, landingHref } from './lib/routes'
-import { clearSecureDraft, loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
-import type { AttachmentState, MentionParse, MessageState } from './types'
+import { loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
+import type { AttachmentState, MentionParse, MessageState, WorkspaceState } from './types'
 
 type SendState =
   | { kind: 'idle' }
@@ -37,15 +37,38 @@ const maxSidebarWidth = 440
 const clampSidebarWidth = (width: number) => Math.round(Math.max(minSidebarWidth, Math.min(maxSidebarWidth, width)))
 const validSidebarWidth = (width: unknown) => typeof width === 'number' && Number.isFinite(width)
 
+const createWorkspace = (name: string, blank = false): WorkspaceState => ({
+  id: crypto.randomUUID(),
+  name,
+  message: blank ? { ...initialMessage(), content: '', embeds: [] } : initialMessage(),
+  attachments: [],
+})
+
 export default function Composer() {
-  const [message, setMessage] = useState<MessageState>(initialMessage)
-  const [attachments, setAttachments] = useState<AttachmentState[]>([])
+  const [workspaces, setWorkspaces] = useState<WorkspaceState[]>(() => [createWorkspace('Webhook 1')])
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState('')
+  const [editingWorkspaceId, setEditingWorkspaceId] = useState<string | null>(null)
+  const [workspaceNameDraft, setWorkspaceNameDraft] = useState('')
   const [draftReady, setDraftReady] = useState(false)
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
   const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
   const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
   const fileInput = useRef<HTMLInputElement>(null)
+
+  const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0]
+  const { message, attachments } = activeWorkspace
+
+  const updateActiveWorkspace = (updater: (workspace: WorkspaceState) => WorkspaceState) => {
+    setWorkspaces((current) => current.map((workspace) => workspace.id === activeWorkspace.id ? updater(workspace) : workspace))
+  }
+
+  const setAttachments = (next: AttachmentState[] | ((current: AttachmentState[]) => AttachmentState[])) => {
+    updateActiveWorkspace((workspace) => ({
+      ...workspace,
+      attachments: typeof next === 'function' ? next(workspace.attachments) : next,
+    }))
+  }
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
   const targetIssue = webhookTargetIssue(normalizeWebhookUrl(message.webhookUrl))
@@ -60,8 +83,13 @@ export default function Composer() {
     void loadSecureDraft()
       .then((draft) => {
         if (!active || !draft) return
-        setMessage({ ...initialMessage(), ...draft.message })
-        setAttachments(draft.attachments.map(storedAttachmentToFile))
+        setWorkspaces(draft.workspaces.map((workspace, index) => ({
+          ...workspace,
+          name: workspace.name || `Webhook ${index + 1}`,
+          message: { ...initialMessage(), ...workspace.message },
+          attachments: workspace.attachments.map(storedAttachmentToFile),
+        })))
+        setActiveWorkspaceId(draft.activeWorkspaceId)
         if (validSidebarWidth(draft.ui?.sidebarWidth)) {
           const width = clampSidebarWidth(draft.ui?.sidebarWidth as number)
           setSidebarWidth(width)
@@ -82,18 +110,60 @@ export default function Composer() {
   useEffect(() => {
     if (!draftReady) return
     const timeout = window.setTimeout(() => {
-      void saveSecureDraft(message, attachments, { sidebarWidth: savedSidebarWidth }).catch(() => {
+      void saveSecureDraft(workspaces, activeWorkspace.id, { sidebarWidth: savedSidebarWidth }).catch(() => {
         // O composer continua funcionando quando o armazenamento local estiver cheio ou indisponível.
       })
     }, 250)
     return () => window.clearTimeout(timeout)
-  }, [attachments, draftReady, message, savedSidebarWidth])
+  }, [activeWorkspace.id, draftReady, savedSidebarWidth, workspaces])
 
   useEffect(() => {
     setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
   }, [message, attachments])
 
-  const update = (patch: Partial<MessageState>) => setMessage({ ...message, ...patch })
+  const update = (patch: Partial<MessageState>) => {
+    updateActiveWorkspace((workspace) => ({
+      ...workspace,
+      message: { ...workspace.message, ...patch },
+    }))
+  }
+
+  const activateWorkspace = (workspaceId: string) => {
+    setActiveWorkspaceId(workspaceId)
+    setEditingWorkspaceId(null)
+    setOpenEmbedId(null)
+    setSendState({ kind: 'idle' })
+  }
+
+  const addWorkspace = () => {
+    const workspace = createWorkspace(`Webhook ${workspaces.length + 1}`, true)
+    setWorkspaces((current) => [...current, workspace])
+    activateWorkspace(workspace.id)
+  }
+
+  const startRenameWorkspace = (workspace: WorkspaceState) => {
+    setEditingWorkspaceId(workspace.id)
+    setWorkspaceNameDraft(workspace.name)
+  }
+
+  const commitRenameWorkspace = () => {
+    const name = workspaceNameDraft.trim()
+    if (editingWorkspaceId && name) {
+      setWorkspaces((current) => current.map((workspace) => workspace.id === editingWorkspaceId ? { ...workspace, name } : workspace))
+    }
+    setEditingWorkspaceId(null)
+  }
+
+  const deleteWorkspace = (workspaceToDelete: WorkspaceState) => {
+    if (workspaces.length <= 1) return
+    if (!window.confirm(`Apagar "${workspaceToDelete.name}"? Essa mensagem e os anexos dela serão removidos.`)) return
+    const index = workspaces.findIndex((workspace) => workspace.id === workspaceToDelete.id)
+    const remaining = workspaces.filter((workspace) => workspace.id !== workspaceToDelete.id)
+    setWorkspaces(remaining)
+    if (workspaceToDelete.id === activeWorkspace.id) {
+      activateWorkspace(remaining[Math.max(0, index - 1)].id)
+    }
+  }
 
 
   const moveEmbed = (index: number, direction: -1 | 1) => {
@@ -166,12 +236,13 @@ export default function Composer() {
   }
 
   const reset = () => {
-    setMessage(initialMessage())
-    setAttachments([])
+    updateActiveWorkspace((workspace) => ({
+      ...workspace,
+      message: initialMessage(),
+      attachments: [],
+    }))
     setSendState({ kind: 'idle' })
-    setSidebarWidth(defaultSidebarWidth)
-    setSavedSidebarWidth(defaultSidebarWidth)
-    clearSecureDraft()
+    setOpenEmbedId(null)
   }
 
   const commitSidebarWidth = (width: number) => {
@@ -223,6 +294,53 @@ export default function Composer() {
           </a>
         </div>
 
+        <section className="panel workspace-panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Workspaces</h2>
+            </div>
+            <button type="button" className="icon-button" onClick={addWorkspace} aria-label="Criar workspace">
+              <IconPlus size={15} />
+            </button>
+          </div>
+
+          <div className="workspace-list">
+            {workspaces.map((workspace) => {
+              const selected = workspace.id === activeWorkspace.id
+              const editing = workspace.id === editingWorkspaceId
+              return (
+                <div className={selected ? 'workspace-row active' : 'workspace-row'} key={workspace.id}>
+                  {editing ? (
+                    <TextInput
+                      className="workspace-name-input"
+                      value={workspaceNameDraft}
+                      onChange={(event) => setWorkspaceNameDraft(event.target.value)}
+                      onBlur={commitRenameWorkspace}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') commitRenameWorkspace()
+                        if (event.key === 'Escape') setEditingWorkspaceId(null)
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    <button type="button" className="workspace-select" onClick={() => activateWorkspace(workspace.id)}>
+                      <span>{workspace.name}</span>
+                      <small>{workspace.message.webhookUrl ? 'webhook configurado' : 'sem webhook'}</small>
+                    </button>
+                  )}
+                  <div className="workspace-actions">
+                    <button type="button" className="icon-button" onClick={() => startRenameWorkspace(workspace)} aria-label={`Renomear ${workspace.name}`}>
+                      <IconPencil size={13} />
+                    </button>
+                    <button type="button" className="icon-button danger" onClick={() => deleteWorkspace(workspace)} disabled={workspaces.length <= 1} aria-label={`Apagar ${workspace.name}`}>
+                      <IconTrash size={13} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
 
             <section className="panel target-panel">
               <div className="panel-heading">
