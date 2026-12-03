@@ -29,6 +29,14 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.0.2-stable · 02/12/2026
+
+Reorderable embed fields. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.2-stable).
+
+- Campos de embed agora podem ser reordenados com setas para cima/baixo em cada linha.
+- Botões respeitam os limites da lista, evitando mover o primeiro campo para cima ou o último para baixo.
+- Ordem dos campos é preservada no rascunho criptografado e no payload enviado ao Fluxer.
+
 ## v1.0.1-stable · 02/12/2026
 
 Hotfix for workspace deletion. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.1-stable).

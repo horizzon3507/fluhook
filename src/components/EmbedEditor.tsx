@@ -28,6 +28,15 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
     })
   }
 
+  const moveField = (fieldIndex: number, direction: -1 | 1) => {
+    const target = fieldIndex + direction
+    if (target < 0 || target >= embed.fields.length) return
+    const fields = [...embed.fields]
+    const [field] = fields.splice(fieldIndex, 1)
+    fields.splice(target, 0, field)
+    update({ fields })
+  }
+
   return (
     <details className="embed-card" open={open} onToggle={(event) => onOpenChange(event.currentTarget.open)}>
       <summary>
@@ -114,13 +123,21 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
 
       {embed.fields.length ? (
         <div className="embed-fields">
-          {embed.fields.map((field) => (
+          {embed.fields.map((field, fieldIndex) => (
             <div className="embed-field-row" key={field.id}>
               <TextInput value={field.name} onChange={(event) => updateField(field.id, { name: event.target.value })} placeholder="Nome" />
               <TextInput value={field.value} onChange={(event) => updateField(field.id, { value: event.target.value })} placeholder="Valor" />
               <Checkbox checked={field.inline} onChange={(event) => updateField(field.id, { inline: event.target.checked })}>
                 inline
               </Checkbox>
+              <span className="field-order-actions">
+                <button type="button" className="icon-button" disabled={fieldIndex === 0} onClick={() => moveField(fieldIndex, -1)} aria-label="Mover campo para cima">
+                  <IconArrowUp size={13} />
+                </button>
+                <button type="button" className="icon-button" disabled={fieldIndex === embed.fields.length - 1} onClick={() => moveField(fieldIndex, 1)} aria-label="Mover campo para baixo">
+                  <IconArrowDown size={13} />
+                </button>
+              </span>
               <button type="button" className="icon-button" onClick={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })} aria-label="Remover campo">
                 <IconTrash size={15} />
               </button>
