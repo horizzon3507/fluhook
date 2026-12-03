@@ -700,9 +700,21 @@ button:disabled {
 
 .embed-field-row {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto auto auto;
   gap: 8px;
   align-items: center;
+}
+
+.field-order-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.field-order-actions .icon-button {
+  min-width: 25px;
+  min-height: 25px;
+  padding: 4px;
 }
 
 .custom-check {
