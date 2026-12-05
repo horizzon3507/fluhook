@@ -201,16 +201,30 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
       continue
     }
 
-    if (line.trimStart().startsWith('```')) {
-      const content: string[] = []
-      index += 1
-      while (index < lines.length && !lines[index].trimStart().startsWith('```')) {
-        content.push(lines[index])
+    const fence = line.trimStart().match(/^`{3,}/)?.[0]
+    if (fence) {
+      const afterOpening = line.trimStart().slice(fence.length)
+      const inlineClose = afterOpening.indexOf(fence)
+      if (inlineClose >= 0) {
+        const inlineContent = afterOpening.slice(0, inlineClose)
+        const trailing = afterOpening.slice(inlineClose + fence.length)
+        if (inlineContent.trim()) {
+          blocks.push({ type: 'code', content: inlineContent })
+          if (trailing.trim()) blocks.push({ type: 'text', text: trailing })
+          index += 1
+          continue
+        }
+      } else {
+        const content: string[] = []
         index += 1
+        while (index < lines.length && !lines[index].trimStart().startsWith('```')) {
+          content.push(lines[index])
+          index += 1
+        }
+        if (index < lines.length) index += 1
+        blocks.push({ type: 'code', content: content.join('\n') })
+        continue
       }
-      if (index < lines.length) index += 1
-      blocks.push({ type: 'code', content: content.join('\n') })
-      continue
     }
 
     const heading = line.match(/^(#{1,4})\s+(.+)$/)
