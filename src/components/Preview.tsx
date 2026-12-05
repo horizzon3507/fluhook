@@ -1,25 +1,277 @@
-import { IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
-import type { AttachmentState, EmbedState, MessageState } from '../types'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { IconCheck, IconCopy, IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
+import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
 
-function renderInline(text: string, keyPrefix: string) {
-  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\*[^*]+\*|https?:\/\/[^\s]+)/g
-  return text.split(pattern).filter(Boolean).map((part, index) => {
+interface ListItemNode {
+  ordered: boolean
+  ordinal: number
+  text: string
+  children: ListItemNode[]
+}
+
+type MarkdownBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; level: 1 | 2 | 3 | 4; text: string }
+  | { type: 'subtext'; text: string }
+  | { type: 'code'; content: string }
+  | { type: 'quote'; children: MarkdownBlock[] }
+  | { type: 'list'; items: ListItemNode[] }
+
+const inlinePattern = /(\*\*\*[\s\S]+?\*\*\*|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g
+
+function renderInline(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let cursor = 0
+
+  for (const match of text.matchAll(inlinePattern)) {
+    const part = match[0]
+    const index = match.index ?? 0
+    if (index > cursor) nodes.push(text.slice(cursor, index))
+    const key = `${keyPrefix}-${nodes.length}`
+
+    if (part.startsWith('***') && part.endsWith('***')) {
+      nodes.push(<strong key={key}><em>{renderInline(part.slice(3, -3), `${key}-inner`)}</em></strong>)
+    } else if (part.startsWith('**') && part.endsWith('**')) {
+      nodes.push(<strong key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</strong>)
+    } else if (part.startsWith('__') && part.endsWith('__')) {
+      nodes.push(<u key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</u>)
+    } else if (part.startsWith('~~') && part.endsWith('~~')) {
+      nodes.push(<s key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</s>)
+    } else if (part.startsWith('`') && part.endsWith('`')) {
+      nodes.push(<code className="md-inline-code" key={key}>{part.slice(1, -1)}</code>)
+    } else if (part.startsWith('*') && part.endsWith('*')) {
+      nodes.push(<em key={key}>{renderInline(part.slice(1, -1), `${key}-inner`)}</em>)
+    } else if (part.startsWith('_') && part.endsWith('_')) {
+      nodes.push(<em key={key}>{renderInline(part.slice(1, -1), `${key}-inner`)}</em>)
+    } else if (part.startsWith('[')) {
+      const link = part.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/)
+      if (link) {
+        nodes.push(<a key={key} href={link[2]} target="_blank" rel="noreferrer">{renderInline(link[1], `${key}-label`)}</a>)
+      } else {
+        nodes.push(part)
+      }
+    } else if (/^https?:\/\//.test(part)) {
+      nodes.push(<a key={key} href={part} target="_blank" rel="noreferrer">{part}</a>)
+    } else {
+      nodes.push(part)
+    }
+    cursor = index + part.length
+  }
+
+  if (cursor < text.length) nodes.push(text.slice(cursor))
+  return nodes
+}
+
+const unorderedListPattern = /^([ \t]*)[-*]\s+(.+)$/
+const orderedListPattern = /^([ \t]*)(\d+)\.\s+(.+)$/
+
+function listItemFromLine(line: string) {
+  const unordered = line.match(unorderedListPattern)
+  if (unordered) {
+    return { indent: unordered[1].replace(/\t/g, '  ').length, ordered: false, ordinal: 1, text: unordered[2] }
+  }
+  const ordered = line.match(orderedListPattern)
+  if (ordered) {
+    return { indent: ordered[1].replace(/\t/g, '  ').length, ordered: true, ordinal: Number(ordered[2]), text: ordered[3] }
+  }
+  return null
+}
+
+function buildListTree(lines: string[]): ListItemNode[] {
+  const root: ListItemNode[] = []
+  const stack: Array<{ indent: number; item: ListItemNode }> = []
+
+  for (const line of lines) {
+    const parsed = listItemFromLine(line)
+    if (!parsed) continue
+    const item: ListItemNode = {
+      ordered: parsed.ordered,
+      ordinal: parsed.ordinal,
+      text: parsed.text,
+      children: [],
+    }
+
+    while (stack.length && parsed.indent <= stack[stack.length - 1].indent) stack.pop()
+    if (stack.length) stack[stack.length - 1].item.children.push(item)
+    else root.push(item)
+    stack.push({ indent: parsed.indent, item })
+  }
+
+  return root
+}
+
+function isQuoteLine(line: string) {
+  return /^ {0,3}>(?!>)\s?/.test(line)
+}
+
+function stripQuoteMarker(line: string) {
+  return line.replace(/^ {0,3}>(?!>)\s?/, '')
+}
+
+function isBlockStart(line: string) {
+  return (
+    line.trimStart().startsWith('```') ||
+    /^#{1,4}\s+/.test(line) ||
+    /^-#\s+/.test(line) ||
+    isQuoteLine(line) ||
+    /^ {0,3}>>>\s?/.test(line) ||
+    Boolean(listItemFromLine(line))
+  )
+}
+
+function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
+  const blocks: MarkdownBlock[] = []
+  let index = 0
+
+  while (index < lines.length) {
+    const line = lines[index]
+
+    if (!line.trim()) {
+      index += 1
+      continue
+    }
+
+    if (line.trimStart().startsWith('```')) {
+      const content: string[] = []
+      index += 1
+      while (index < lines.length && !lines[index].trimStart().startsWith('```')) {
+        content.push(lines[index])
+        index += 1
+      }
+      if (index < lines.length) index += 1
+      blocks.push({ type: 'code', content: content.join('\n') })
+      continue
+    }
+
+    const heading = line.match(/^(#{1,4})\s+(.+)$/)
+    if (heading) {
+      blocks.push({ type: 'heading', level: heading[1].length as 1 | 2 | 3 | 4, text: heading[2] })
+      index += 1
+      continue
+    }
+
+    const subtext = line.match(/^-#\s+(.+)$/)
+    if (subtext) {
+      blocks.push({ type: 'subtext', text: subtext[1] })
+      index += 1
+      continue
+    }
+
+    const multiQuote = line.match(/^ {0,3}>>>\s?(.*)$/)
+    if (multiQuote) {
+      const quoteLines = [multiQuote[1], ...lines.slice(index + 1)]
+      blocks.push({ type: 'quote', children: parseMarkdownBlocks(quoteLines) })
+      index = lines.length
+      continue
+    }
+
+    if (isQuoteLine(line)) {
+      const quoteLines: string[] = []
+      while (index < lines.length && isQuoteLine(lines[index])) {
+        quoteLines.push(stripQuoteMarker(lines[index]))
+        index += 1
+      }
+      blocks.push({ type: 'quote', children: parseMarkdownBlocks(quoteLines) })
+      continue
+    }
+
+    if (listItemFromLine(line)) {
+      const listLines: string[] = []
+      while (index < lines.length && listItemFromLine(lines[index])) {
+        listLines.push(lines[index])
+        index += 1
+      }
+      blocks.push({ type: 'list', items: buildListTree(listLines) })
+      continue
+    }
+
+    const paragraphLines = [line]
+    index += 1
+    while (index < lines.length && lines[index].trim() && !isBlockStart(lines[index])) {
+      paragraphLines.push(lines[index])
+      index += 1
+    }
+    blocks.push({ type: 'paragraph', text: paragraphLines.join('\n') })
+  }
+
+  return blocks
+}
+
+function CopyableCodeBlock({ content }: { content: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1400)
+    } catch {
+      // A prévia continua funcional em navegadores que bloqueiam clipboard sem gesto/permissão.
+    }
+  }
+
+  return (
+    <div className="md-code-container">
+      <button type="button" className="md-code-copy" onClick={copy} aria-label={copied ? 'Código copiado' : 'Copiar código'}>
+        {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+      </button>
+      <pre><code>{content}</code></pre>
+    </div>
+  )
+}
+
+function renderListItems(items: ListItemNode[], keyPrefix: string): ReactNode {
+  const groups: Array<{ ordered: boolean; items: ListItemNode[] }> = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (last?.ordered === item.ordered) last.items.push(item)
+    else groups.push({ ordered: item.ordered, items: [item] })
+  }
+
+  return groups.map((group, groupIndex) => {
+    const firstOrdinal = group.items[0]?.ordinal ?? 1
+    const largest = Math.max(firstOrdinal, firstOrdinal + group.items.length - 1)
+    const style = { '--total-characters': String(largest).length } as CSSProperties
+    const content = group.items.map((item, itemIndex) => (
+      <li key={`${keyPrefix}-${groupIndex}-${itemIndex}`}>
+        {renderInline(item.text, `${keyPrefix}-${groupIndex}-${itemIndex}`)}
+        {item.children.length ? renderListItems(item.children, `${keyPrefix}-${groupIndex}-${itemIndex}-child`) : null}
+      </li>
+    ))
+
+    return group.ordered ? (
+      <ol key={`${keyPrefix}-ol-${groupIndex}`} start={firstOrdinal} style={style}>{content}</ol>
+    ) : (
+      <ul key={`${keyPrefix}-ul-${groupIndex}`}>{content}</ul>
+    )
+  })
+}
+
+function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
+  return blocks.map((block, index) => {
     const key = `${keyPrefix}-${index}`
-    if (part.startsWith('**') && part.endsWith('**')) return <strong key={key}>{part.slice(2, -2)}</strong>
-    if (part.startsWith('__') && part.endsWith('__')) return <u key={key}>{part.slice(2, -2)}</u>
-    if (part.startsWith('~~') && part.endsWith('~~')) return <s key={key}>{part.slice(2, -2)}</s>
-    if (part.startsWith('`') && part.endsWith('`')) return <code key={key}>{part.slice(1, -1)}</code>
-    if (part.startsWith('*') && part.endsWith('*')) return <em key={key}>{part.slice(1, -1)}</em>
-    if (/^https?:\/\//.test(part)) return <a key={key} href={part} target="_blank" rel="noreferrer">{part}</a>
-    return part
+    if (block.type === 'paragraph') return <p key={key}>{renderInline(block.text, key)}</p>
+    if (block.type === 'heading') {
+      const Tag = `h${block.level}` as 'h1' | 'h2' | 'h3' | 'h4'
+      return <Tag key={key}>{renderInline(block.text, key)}</Tag>
+    }
+    if (block.type === 'subtext') return <small key={key}>{renderInline(block.text, key)}</small>
+    if (block.type === 'code') return <CopyableCodeBlock content={block.content} key={key} />
+    if (block.type === 'quote') {
+      return (
+        <div className="md-quote" key={key}>
+          <div className="md-quote-divider" />
+          <blockquote>{renderBlocks(block.children, `${key}-quote`)}</blockquote>
+        </div>
+      )
+    }
+    return <div className="md-list" key={key}>{renderListItems(block.items, key)}</div>
   })
 }
 
 function renderMarkdown(text: string) {
   if (!text.trim()) return null
-  return text.split('\n').map((line, index) => (
-    <p key={index}>{renderInline(line, `line-${index}`)}</p>
-  ))
+  return renderBlocks(parseMarkdownBlocks(text.split('\n')), 'md')
 }
 
 function EmbedPreview({ embed }: { embed: EmbedState }) {
@@ -74,18 +326,33 @@ function EmbedPreview({ embed }: { embed: EmbedState }) {
 interface PreviewProps {
   message: MessageState
   attachments: AttachmentState[]
+  theme: PreviewTheme
+  onThemeChange: (theme: PreviewTheme) => void
 }
 
-export function Preview({ message, attachments }: PreviewProps) {
+const themeOptions: Array<{ value: PreviewTheme; label: string }> = [
+  { value: 'light', label: 'light' },
+  { value: 'dark', label: 'dark' },
+  { value: 'dark-legacy', label: 'dark legacy' },
+  { value: 'midnight', label: 'midnight' },
+]
+
+export function Preview({ message, attachments, theme, onThemeChange }: PreviewProps) {
   const name = message.username.trim() || 'webhook'
   const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())
 
   return (
-    <section className="preview-panel" aria-label="Prévia da mensagem">
+    <section className={`preview-panel preview-theme-${theme}`} aria-label="Prévia da mensagem">
       <div className="preview-topbar">
         <IconHash size={17} />
         <span>geral</span>
         <small>prévia aproximada do Fluxer</small>
+        <label className="preview-theme-picker">
+          <span>tema</span>
+          <select value={theme} onChange={(event) => onThemeChange(event.target.value as PreviewTheme)}>
+            {themeOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
+          </select>
+        </label>
       </div>
 
       <div className="chat-canvas">
@@ -99,7 +366,7 @@ export function Preview({ message, attachments }: PreviewProps) {
               <span className="bot-badge"><IconMessageChatbot size={12} /> APP</span>
               <time>hoje às {time}</time>
             </div>
-            <div className="message-content">{renderMarkdown(message.content)}</div>
+            <div className="message-content markdown-preview">{renderMarkdown(message.content)}</div>
             {attachments.length ? (
               <div className="attachment-list">
                 {attachments.map((attachment) => (

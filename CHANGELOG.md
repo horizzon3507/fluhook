@@ -29,6 +29,17 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.1.0-stable · 04/12/2026
+
+Fluxer-native markdown blocks and configurable chat preview themes. This version was made for Web with a stable release channel on 04/12/2026 (v1.1.0-stable).
+
+- Prévia passa a renderizar headings de `#` até `####`, subtexto com `-#`, listas com marcadores, listas numeradas e itens aninhados no formato do Fluxer.
+- Citações com `>` e citações longas com `>>>` ganham a barra lateral, espaçamento e cor de texto mutado do Fluxer.
+- Blocos de código com três crases aparecem sem highlight de sintaxe, com superfície, borda, tipografia mono e botão de copiar no padrão do Fluxer.
+- Código inline mantém o estilo nativo de `texto` com fundo, contorno e cor específicos por tema.
+- Fundo da prévia usa os tokens exatos do tema dark do Fluxer e pode ser alternado entre light, dark, dark legacy e midnight.
+- Escolha do tema da prévia fica persistida junto das preferências criptografadas do composer.
+
 ## v1.0.2-stable · 02/12/2026
 
 Reorderable embed fields. This version was made for Web with a stable release channel on 02/12/2026 (v1.0.2-stable).
