@@ -269,7 +269,7 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
       const listLines: string[] = []
       while (index < lines.length) {
         const listLine = lines[index]
-        const continuation = listLines.length > 0 && /^[ \t]+\S/.test(listLine) && !/^#{1,4}\s+/.test(listLine.trimStart()) && !isQuoteLine(listLine)
+        const continuation = listLines.length > 0 && /^[ \t]+\S/.test(listLine) && !listLine.trimStart().startsWith('```') && !/^[ \t]*>>> /.test(listLine) && !/^#{1,4}\s+/.test(listLine.trimStart()) && !isQuoteLine(listLine)
         if (!listItemFromLine(listLine) && !continuation) break
         listLines.push(listLine)
         index += 1
