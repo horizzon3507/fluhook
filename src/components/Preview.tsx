@@ -146,7 +146,11 @@ function buildListTree(lines: string[]): ListItemNode[] {
 
   for (const line of lines) {
     const parsed = listItemFromLine(line)
-    if (!parsed) continue
+    if (!parsed) {
+      const continuation = line.trimStart()
+      if (continuation && stack.length) stack[stack.length - 1].item.text += `\n${continuation}`
+      continue
+    }
     const item: ListItemNode = {
       ordered: parsed.ordered,
       ordinal: parsed.ordinal,
@@ -263,8 +267,11 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
 
     if (listItemFromLine(line)) {
       const listLines: string[] = []
-      while (index < lines.length && listItemFromLine(lines[index])) {
-        listLines.push(lines[index])
+      while (index < lines.length) {
+        const listLine = lines[index]
+        const continuation = listLines.length > 0 && /^[ \t]+\S/.test(listLine) && !/^#{1,4}\s+/.test(listLine.trimStart()) && !isQuoteLine(listLine)
+        if (!listItemFromLine(listLine) && !continuation) break
+        listLines.push(listLine)
         index += 1
       }
       blocks.push({ type: 'list', items: buildListTree(listLines) })
