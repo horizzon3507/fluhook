@@ -214,7 +214,7 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
         const trailing = afterOpening.slice(inlineClose + fence.length)
         if (inlineContent.trim()) {
           blocks.push({ type: 'code', content: inlineContent })
-          if (trailing.trim()) blocks.push({ type: 'text', text: trailing })
+          if (trailing.trim()) blocks.push({ type: 'text', text: `${trailing}\n` })
           index += 1
           continue
         }
