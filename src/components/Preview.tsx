@@ -17,45 +17,108 @@ type MarkdownBlock =
   | { type: 'quote'; children: MarkdownBlock[]; emptyLineCount?: number }
   | { type: 'list'; items: ListItemNode[] }
 
-const inlinePattern = /(\*\*\*[\s\S]+?\*\*\*|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g
+type InlineToken =
+  | { type: 'masked-link'; start: number; end: number; label: string; url: string }
+  | { type: 'url'; start: number; end: number; text: string }
+  | { type: 'format'; start: number; end: number; marker: string; content: string }
 
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+function parseMaskedLinkAt(text: string, start: number): InlineToken | null {
+  if (text[start] !== '[') return null
+  const labelEnd = text.indexOf(']', start + 1)
+  if (labelEnd <= start + 1 || text[labelEnd + 1] !== '(') return null
+
+  let nestedParens = 0
+  for (let index = labelEnd + 2; index < text.length; index += 1) {
+    const char = text[index]
+    if (/\s/.test(char)) return null
+    if (char === '(') nestedParens += 1
+    if (char !== ')') continue
+    if (nestedParens > 0) {
+      nestedParens -= 1
+      continue
+    }
+    const label = text.slice(start + 1, labelEnd)
+    const url = text.slice(labelEnd + 2, index)
+    if (!label.trim() || !/^https?:\/\//.test(url)) return null
+    return { type: 'masked-link', start, end: index + 1, label, url }
+  }
+  return null
+}
+
+function closingDelimiter(text: string, marker: string, contentStart: number) {
+  const end = text.indexOf(marker, contentStart)
+  if (end <= contentStart) return null
+  const multiline = marker === '***' || marker === '**' || marker === '__' || marker === '~~'
+  if (!multiline && text.slice(contentStart, end).includes('\n')) return null
+  return end
+}
+
+function inlineTokenAt(text: string, start: number, allowLinks: boolean): InlineToken | null {
+  if (allowLinks) {
+    const maskedLink = parseMaskedLinkAt(text, start)
+    if (maskedLink) return maskedLink
+
+    if (/^https?:\/\//.test(text.slice(start, start + 8))) {
+      let end = start
+      while (end < text.length && !/\s/.test(text[end])) end += 1
+      return { type: 'url', start, end, text: text.slice(start, end) }
+    }
+  }
+
+  for (const marker of ['***', '**', '__', '~~', '`', '*', '_']) {
+    if (!text.startsWith(marker, start)) continue
+    const contentStart = start + marker.length
+    const contentEnd = closingDelimiter(text, marker, contentStart)
+    if (contentEnd === null) continue
+    return {
+      type: 'format',
+      start,
+      end: contentEnd + marker.length,
+      marker,
+      content: text.slice(contentStart, contentEnd),
+    }
+  }
+  return null
+}
+
+function nextInlineToken(text: string, start: number, allowLinks: boolean) {
+  for (let index = start; index < text.length; index += 1) {
+    const token = inlineTokenAt(text, index, allowLinks)
+    if (token) return token
+  }
+  return null
+}
+
+function renderInline(text: string, keyPrefix: string, allowLinks = true): ReactNode[] {
   const nodes: ReactNode[] = []
   let cursor = 0
 
-  for (const match of text.matchAll(inlinePattern)) {
-    const part = match[0]
-    const index = match.index ?? 0
-    if (index > cursor) nodes.push(text.slice(cursor, index))
+  while (cursor < text.length) {
+    const token = nextInlineToken(text, cursor, allowLinks)
+    if (!token) break
+    if (token.start > cursor) nodes.push(text.slice(cursor, token.start))
     const key = `${keyPrefix}-${nodes.length}`
 
-    if (part.startsWith('***') && part.endsWith('***')) {
-      nodes.push(<strong key={key}><em>{renderInline(part.slice(3, -3), `${key}-inner`)}</em></strong>)
-    } else if (part.startsWith('**') && part.endsWith('**')) {
-      nodes.push(<strong key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</strong>)
-    } else if (part.startsWith('__') && part.endsWith('__')) {
-      nodes.push(<u key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</u>)
-    } else if (part.startsWith('~~') && part.endsWith('~~')) {
-      nodes.push(<s key={key}>{renderInline(part.slice(2, -2), `${key}-inner`)}</s>)
-    } else if (part.startsWith('`') && part.endsWith('`')) {
-      nodes.push(<code className="md-inline-code" key={key}>{part.slice(1, -1)}</code>)
-    } else if (part.startsWith('*') && part.endsWith('*')) {
-      nodes.push(<em key={key}>{renderInline(part.slice(1, -1), `${key}-inner`)}</em>)
-    } else if (part.startsWith('_') && part.endsWith('_')) {
-      nodes.push(<em key={key}>{renderInline(part.slice(1, -1), `${key}-inner`)}</em>)
-    } else if (part.startsWith('[')) {
-      const link = part.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/)
-      if (link) {
-        nodes.push(<a key={key} href={link[2]} target="_blank" rel="noreferrer">{renderInline(link[1], `${key}-label`)}</a>)
-      } else {
-        nodes.push(part)
-      }
-    } else if (/^https?:\/\//.test(part)) {
-      nodes.push(<a key={key} href={part} target="_blank" rel="noreferrer">{part}</a>)
-    } else {
-      nodes.push(part)
+    if (token.type === 'masked-link') {
+      nodes.push(<a key={key} href={token.url} target="_blank" rel="noreferrer">{renderInline(token.label, `${key}-label`, false)}</a>)
+    } else if (token.type === 'url') {
+      nodes.push(<a key={key} href={token.text} target="_blank" rel="noreferrer">{token.text}</a>)
+    } else if (token.marker === '***') {
+      nodes.push(<strong key={key}><em>{renderInline(token.content, `${key}-inner`, allowLinks)}</em></strong>)
+    } else if (token.marker === '**') {
+      nodes.push(<strong key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</strong>)
+    } else if (token.marker === '__') {
+      nodes.push(<u key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</u>)
+    } else if (token.marker === '~~') {
+      nodes.push(<s key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</s>)
+    } else if (token.marker === '`') {
+      nodes.push(<code className="md-inline-code" key={key}>{token.content}</code>)
+    } else if (token.marker === '*') {
+      nodes.push(<em key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</em>)
+    } else if (token.marker === '_') {
+      nodes.push(<em key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</em>)
     }
-    cursor = index + part.length
+    cursor = token.end
   }
 
   if (cursor < text.length) nodes.push(text.slice(cursor))
