@@ -1,4 +1,4 @@
-import type { AttachmentState, MessageState, WorkspaceState } from '../types'
+import type { AttachmentState, MessageState, PreviewTheme, WorkspaceState } from '../types'
 
 const DB_NAME = 'fluhook-secure-store'
 const STORE_NAME = 'keys'
@@ -19,6 +19,7 @@ interface StoredAttachment {
 
 export interface SecureDraftUi {
   sidebarWidth?: number
+  previewTheme?: PreviewTheme
 }
 
 export interface StoredWorkspace {

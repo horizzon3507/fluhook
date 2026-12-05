@@ -17,7 +17,7 @@ import {
 } from './lib/payload'
 import { composerHref, landingHref } from './lib/routes'
 import { loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
-import type { AttachmentState, MentionParse, MessageState, WorkspaceState } from './types'
+import type { AttachmentState, MentionParse, MessageState, PreviewTheme, WorkspaceState } from './types'
 
 type SendState =
   | { kind: 'idle' }
@@ -36,6 +36,8 @@ const minSidebarWidth = 220
 const maxSidebarWidth = 440
 const clampSidebarWidth = (width: number) => Math.round(Math.max(minSidebarWidth, Math.min(maxSidebarWidth, width)))
 const validSidebarWidth = (width: unknown) => typeof width === 'number' && Number.isFinite(width)
+const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
+const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
 const createWorkspace = (name: string, blank = false): WorkspaceState => ({
   id: crypto.randomUUID(),
@@ -55,6 +57,7 @@ export default function Composer() {
   const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
   const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>('dark')
   const fileInput = useRef<HTMLInputElement>(null)
 
   const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0]
@@ -96,6 +99,7 @@ export default function Composer() {
           setSidebarWidth(width)
           setSavedSidebarWidth(width)
         }
+        if (validPreviewTheme(draft.ui?.previewTheme)) setPreviewTheme(draft.ui.previewTheme)
       })
       .catch(() => {
         // Sem IndexedDB/WebCrypto o composer ainda abre; apenas não restaura o rascunho.
@@ -111,12 +115,12 @@ export default function Composer() {
   useEffect(() => {
     if (!draftReady) return
     const timeout = window.setTimeout(() => {
-      void saveSecureDraft(workspaces, activeWorkspace.id, { sidebarWidth: savedSidebarWidth }).catch(() => {
+      void saveSecureDraft(workspaces, activeWorkspace.id, { sidebarWidth: savedSidebarWidth, previewTheme }).catch(() => {
         // O composer continua funcionando quando o armazenamento local estiver cheio ou indisponível.
       })
     }, 250)
     return () => window.clearTimeout(timeout)
-  }, [activeWorkspace.id, draftReady, savedSidebarWidth, workspaces])
+  }, [activeWorkspace.id, draftReady, previewTheme, savedSidebarWidth, workspaces])
 
   useEffect(() => {
     setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
@@ -496,7 +500,7 @@ export default function Composer() {
           <section className="panel message-flow-panel" aria-label="Mensagem">
             <div className="block-flow" aria-label="Blocos da mensagem">
               <div className="message-text-block">
-                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown simples aparece na prévia: **negrito**, *itálico*, `código`.">
+                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown do Fluxer aparece na prévia: headings, listas, citações, subtexto e código.">
                   <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
                 </FieldShell>
               </div>
@@ -562,7 +566,7 @@ export default function Composer() {
 
         <aside className="preview-column" aria-label="Prévia e payload">
           <div className="sticky-stack">
-            <Preview message={message} attachments={attachments} />
+            <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
 
           <JsonPanel
             json={built.json}

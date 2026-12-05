@@ -39,6 +39,8 @@ export interface WorkspaceState {
 
 export type MentionParse = 'users' | 'roles' | 'everyone'
 
+export type PreviewTheme = 'light' | 'dark' | 'dark-legacy' | 'midnight'
+
 export interface MessageState {
   webhookUrl: string
   content: string
