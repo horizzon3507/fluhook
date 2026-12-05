@@ -576,6 +576,7 @@ button:disabled {
 }
 
 .embed-card {
+  overflow: clip;
   border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 38%);
   border-radius: 13px;
   background: color-mix(in oklch, var(--surface-0), transparent 18%);
@@ -608,10 +609,6 @@ button:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.embed-card {
-  overflow: clip;
 }
 
 .embed-card summary {
@@ -699,22 +696,54 @@ button:disabled {
 }
 
 .embed-field-row {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, .8fr) minmax(0, 1fr) auto auto;
   gap: 8px;
   align-items: center;
+  border-radius: 8px;
+  transition: opacity 140ms ease;
 }
 
-.field-order-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+.embed-field-row.dragging {
+  opacity: .72;
 }
 
-.field-order-actions .icon-button {
-  min-width: 25px;
-  min-height: 25px;
-  padding: 4px;
+.field-drag-handle {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.field-drag-handle::before {
+  position: absolute;
+  inset: -7px -9px;
+  content: '';
+}
+
+.field-drag-handle:active {
+  cursor: grabbing;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .field-drag-handle:hover {
+    color: var(--text-copy);
+    background: color-mix(in oklch, var(--surface-2), transparent 20%);
+  }
+}
+
+.field-drag-handle:focus-visible {
+  outline: 2px solid var(--indigo-5);
+  outline-offset: 2px;
 }
 
 .custom-check {
@@ -879,10 +908,6 @@ button:disabled {
   margin-top: 10px;
   color: var(--text-muted);
   font-size: .76rem;
-}
-
-.embed-card {
-  overflow: visible;
 }
 
 .app-nav {

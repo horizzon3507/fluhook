@@ -39,6 +39,7 @@ Fluxer-native markdown blocks and configurable chat preview themes. This version
 - Código inline mantém o estilo nativo de `texto` com fundo, contorno e cor específicos por tema.
 - Fundo da prévia usa os tokens exatos do tema dark do Fluxer e pode ser alternado entre light, dark, dark legacy e midnight.
 - Escolha do tema da prévia fica persistida junto das preferências criptografadas do composer.
+- Campos de embed passam a ser reordenados por arraste na alça lateral, com suporte a teclado e limite visual dentro da lista.
 
 ## v1.0.2-stable · 02/12/2026
 

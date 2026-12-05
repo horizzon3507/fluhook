@@ -1,4 +1,8 @@
-import { IconArrowDown, IconArrowUp, IconChevronDown, IconPlus, IconTrash } from '@tabler/icons-react'
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconGripVertical, IconPlus, IconTrash } from '@tabler/icons-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
 import { Checkbox } from './Checkbox'
@@ -19,7 +23,49 @@ interface EmbedEditorProps {
   onOpenChange: (open: boolean) => void
 }
 
+interface SortableFieldRowProps {
+  field: EmbedState['fields'][number]
+  fieldIndex: number
+  onPatch: (patch: Partial<EmbedState['fields'][number]>) => void
+  onRemove: () => void
+}
+
+function SortableFieldRow({ field, fieldIndex, onPatch, onRemove }: SortableFieldRowProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.id })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={isDragging ? 'embed-field-row dragging' : 'embed-field-row'}
+      style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 3 : undefined }}
+    >
+      <button
+        type="button"
+        className="field-drag-handle"
+        {...attributes}
+        {...listeners}
+        aria-label={`Arrastar campo ${fieldIndex + 1} para reordenar`}
+        title="Arrastar para reordenar"
+      >
+        <IconGripVertical size={15} />
+      </button>
+      <TextInput value={field.name} onChange={(event) => onPatch({ name: event.target.value })} placeholder="Nome" />
+      <TextInput value={field.value} onChange={(event) => onPatch({ value: event.target.value })} placeholder="Valor" />
+      <Checkbox checked={field.inline} onChange={(event) => onPatch({ inline: event.target.checked })}>
+        inline
+      </Checkbox>
+      <button type="button" className="icon-button" onClick={onRemove} aria-label="Remover campo">
+        <IconTrash size={15} />
+      </button>
+    </div>
+  )
+}
+
 export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, open, onOpenChange }: EmbedEditorProps) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
   const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
@@ -28,13 +74,13 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
     })
   }
 
-  const moveField = (fieldIndex: number, direction: -1 | 1) => {
-    const target = fieldIndex + direction
-    if (target < 0 || target >= embed.fields.length) return
-    const fields = [...embed.fields]
-    const [field] = fields.splice(fieldIndex, 1)
-    fields.splice(target, 0, field)
-    update({ fields })
+  const reorderFields = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const fromIndex = embed.fields.findIndex((field) => field.id === active.id)
+    const targetIndex = embed.fields.findIndex((field) => field.id === over.id)
+    if (fromIndex < 0 || targetIndex < 0) return
+    update({ fields: arrayMove(embed.fields, fromIndex, targetIndex) })
   }
 
   return (
@@ -122,28 +168,21 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
       </div>
 
       {embed.fields.length ? (
-        <div className="embed-fields">
-          {embed.fields.map((field, fieldIndex) => (
-            <div className="embed-field-row" key={field.id}>
-              <TextInput value={field.name} onChange={(event) => updateField(field.id, { name: event.target.value })} placeholder="Nome" />
-              <TextInput value={field.value} onChange={(event) => updateField(field.id, { value: event.target.value })} placeholder="Valor" />
-              <Checkbox checked={field.inline} onChange={(event) => updateField(field.id, { inline: event.target.checked })}>
-                inline
-              </Checkbox>
-              <span className="field-order-actions">
-                <button type="button" className="icon-button" disabled={fieldIndex === 0} onClick={() => moveField(fieldIndex, -1)} aria-label="Mover campo para cima">
-                  <IconArrowUp size={13} />
-                </button>
-                <button type="button" className="icon-button" disabled={fieldIndex === embed.fields.length - 1} onClick={() => moveField(fieldIndex, 1)} aria-label="Mover campo para baixo">
-                  <IconArrowDown size={13} />
-                </button>
-              </span>
-              <button type="button" className="icon-button" onClick={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })} aria-label="Remover campo">
-                <IconTrash size={15} />
-              </button>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={reorderFields}>
+          <SortableContext items={embed.fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
+            <div className="embed-fields">
+              {embed.fields.map((field, fieldIndex) => (
+                <SortableFieldRow
+                  field={field}
+                  fieldIndex={fieldIndex}
+                  key={field.id}
+                  onPatch={(patch) => updateField(field.id, patch)}
+                  onRemove={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })}
+                />
+              ))}
             </div>
-          ))}
-        </div>
+          </SortableContext>
+        </DndContext>
       ) : (
         <p className="empty-note">Sem campos. Eles são opcionais.</p>
       )}
