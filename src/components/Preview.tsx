@@ -58,10 +58,11 @@ function inlineTokenAt(text: string, start: number, allowLinks: boolean): Inline
     const maskedLink = parseMaskedLinkAt(text, start)
     if (maskedLink) return maskedLink
 
-    if (/^https?:\/\//.test(text.slice(start, start + 8))) {
+    const protocolLength = text.startsWith('https://', start) ? 8 : text.startsWith('http://', start) ? 7 : 0
+    if (protocolLength) {
       let end = start
       while (end < text.length && !/\s/.test(text[end])) end += 1
-      return { type: 'url', start, end, text: text.slice(start, end) }
+      if (end > start + protocolLength) return { type: 'url', start, end, text: text.slice(start, end) }
     }
   }
 
