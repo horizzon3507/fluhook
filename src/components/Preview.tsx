@@ -39,7 +39,7 @@ function parseMaskedLinkAt(text: string, start: number): InlineToken | null {
     }
     const label = text.slice(start + 1, labelEnd)
     const url = text.slice(labelEnd + 2, index)
-    if (!label.trim() || !/^https?:\/\//.test(url)) return null
+    if (!label.trim() || label.includes('\n') || !/^https?:\/\//.test(url)) return null
     return { type: 'masked-link', start, end: index + 1, label, url }
   }
   return null
