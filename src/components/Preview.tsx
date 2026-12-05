@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconCheck, IconCopy, IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
 
@@ -10,11 +10,11 @@ interface ListItemNode {
 }
 
 type MarkdownBlock =
-  | { type: 'paragraph'; text: string }
+  | { type: 'text'; text: string }
   | { type: 'heading'; level: 1 | 2 | 3 | 4; text: string }
   | { type: 'subtext'; text: string }
   | { type: 'code'; content: string }
-  | { type: 'quote'; children: MarkdownBlock[] }
+  | { type: 'quote'; children: MarkdownBlock[]; emptyLineCount?: number }
   | { type: 'list'; items: ListItemNode[] }
 
 const inlinePattern = /(\*\*\*[\s\S]+?\*\*\*|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g
@@ -101,11 +101,11 @@ function buildListTree(lines: string[]): ListItemNode[] {
 }
 
 function isQuoteLine(line: string) {
-  return /^ {0,3}>(?!>)\s?/.test(line)
+  return /^[ \t]*> /.test(line)
 }
 
 function stripQuoteMarker(line: string) {
-  return line.replace(/^ {0,3}>(?!>)\s?/, '')
+  return line.replace(/^[ \t]*> /, '')
 }
 
 function isBlockStart(line: string) {
@@ -114,7 +114,7 @@ function isBlockStart(line: string) {
     /^#{1,4}\s+/.test(line) ||
     /^-#\s+/.test(line) ||
     isQuoteLine(line) ||
-    /^ {0,3}>>>\s?/.test(line) ||
+    /^[ \t]*>>> /.test(line) ||
     Boolean(listItemFromLine(line))
   )
 }
@@ -127,7 +127,14 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
     const line = lines[index]
 
     if (!line.trim()) {
-      index += 1
+      let blankCount = 0
+      while (index + blankCount < lines.length && !lines[index + blankCount].trim()) blankCount += 1
+      const nextLine = lines[index + blankCount]
+      const previous = blocks[blocks.length - 1]
+      if (nextLine && blocks.length && !/^#{1,4}\s+/.test(nextLine) && previous?.type !== 'heading') {
+        blocks.push({ type: 'text', text: '\n'.repeat(blankCount) })
+      }
+      index += blankCount
       continue
     }
 
@@ -157,10 +164,11 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
       continue
     }
 
-    const multiQuote = line.match(/^ {0,3}>>>\s?(.*)$/)
+    const multiQuote = line.match(/^[ \t]*>>> (.*)$/)
     if (multiQuote) {
       const quoteLines = [multiQuote[1], ...lines.slice(index + 1)]
-      blocks.push({ type: 'quote', children: parseMarkdownBlocks(quoteLines) })
+      const children = parseMarkdownBlocks(quoteLines)
+      blocks.push({ type: 'quote', children, emptyLineCount: children.length ? undefined : quoteLines.length })
       index = lines.length
       continue
     }
@@ -171,7 +179,8 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
         quoteLines.push(stripQuoteMarker(lines[index]))
         index += 1
       }
-      blocks.push({ type: 'quote', children: parseMarkdownBlocks(quoteLines) })
+      const children = parseMarkdownBlocks(quoteLines)
+      blocks.push({ type: 'quote', children, emptyLineCount: children.length ? undefined : quoteLines.length })
       continue
     }
 
@@ -185,13 +194,19 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
       continue
     }
 
-    const paragraphLines = [line]
+    let text = line
     index += 1
     while (index < lines.length && lines[index].trim() && !isBlockStart(lines[index])) {
-      paragraphLines.push(lines[index])
+      text += `\n${lines[index]}`
       index += 1
     }
-    blocks.push({ type: 'paragraph', text: paragraphLines.join('\n') })
+    if (index < lines.length) {
+      const nextLine = lines[index]
+      const nextIsHeading = /^#{1,4}\s+/.test(nextLine)
+      const nextIsQuote = isQuoteLine(nextLine) || /^[ \t]*>>> /.test(nextLine)
+      if (!nextLine.trim() || (!nextIsHeading && !nextIsQuote)) text += '\n'
+    }
+    blocks.push({ type: 'text', text })
   }
 
   return blocks
@@ -250,7 +265,7 @@ function renderListItems(items: ListItemNode[], keyPrefix: string): ReactNode {
 function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
   return blocks.map((block, index) => {
     const key = `${keyPrefix}-${index}`
-    if (block.type === 'paragraph') return <p key={key}>{renderInline(block.text, key)}</p>
+    if (block.type === 'text') return <Fragment key={key}>{renderInline(block.text, key)}</Fragment>
     if (block.type === 'heading') {
       const Tag = `h${block.level}` as 'h1' | 'h2' | 'h3' | 'h4'
       return <Tag key={key}>{renderInline(block.text, key)}</Tag>
@@ -261,7 +276,15 @@ function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
       return (
         <div className="md-quote" key={key}>
           <div className="md-quote-divider" />
-          <blockquote>{renderBlocks(block.children, `${key}-quote`)}</blockquote>
+          <blockquote>
+            {block.children.length ? renderBlocks(block.children, `${key}-quote`) : (
+              <span
+                className="md-quote-empty"
+                style={{ '--blockquote-empty-content-min-height': `${Math.max(1, Math.min(block.emptyLineCount ?? 1, 100)) * 1.5}em` } as CSSProperties}
+                aria-hidden="true"
+              />
+            )}
+          </blockquote>
         </div>
       )
     }

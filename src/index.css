@@ -1115,7 +1115,7 @@ button:disabled {
   margin-top: 3px;
   color: var(--pv-text-chat);
   font-size: .91rem;
-  line-height: 1.42;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -1315,6 +1315,11 @@ button:disabled {
   padding: .25rem 0;
   color: var(--pv-text-chat-muted);
   background: none;
+}
+
+.md-quote-empty {
+  display: block;
+  min-height: var(--blockquote-empty-content-min-height, 1.5em);
 }
 
 .md-quote blockquote > :first-child { margin-top: 0; }
