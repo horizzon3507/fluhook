@@ -64,6 +64,11 @@ function parseBareUrlAt(text: string, start: number): InlineToken | null {
     if (close > start + 1) {
       const wrapped = text.slice(start + 1, close)
       if (/^https?:\/\/[^\n<>]+$/.test(wrapped)) {
+        const secondUrlAt = wrapped.search(/\s+https?:\/\//)
+        if (secondUrlAt > 0) {
+          const firstUrl = wrapped.slice(0, secondUrlAt)
+          return { type: 'url', start, end: start + 1 + firstUrl.length, text: firstUrl, href: firstUrl }
+        }
         return { type: 'url', start, end: close + 1, text: wrapped, href: wrapped }
       }
     }
@@ -86,7 +91,16 @@ function parseBareUrlAt(text: string, start: number): InlineToken | null {
   }
 
   if (linked.length <= protocolLength) return null
-  return { type: 'url', start, end: start + linked.length, text: linked, href: linked }
+
+  let tokenEnd = start + linked.length
+  if (text[tokenEnd] === '>') {
+    const open = text.lastIndexOf('<', start)
+    const previousClose = text.lastIndexOf('>', start)
+    const firstWord = open >= 0 ? text.slice(open + 1, start).trim().split(/\s+/)[0] : ''
+    if (open > previousClose && /^https?:\/\/\S+$/.test(firstWord)) tokenEnd += 1
+  }
+
+  return { type: 'url', start, end: tokenEnd, text: linked, href: linked }
 }
 
 function parseCustomEmojiAt(text: string, start: number): InlineToken | null {
