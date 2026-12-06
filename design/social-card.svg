@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">fluhook — webhooks para Fluxer</title>
+  <desc id="description">Componha, visualize e envie. Uma prévia de mensagem do fluhook com um embed pronto para enviar.</desc>
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#6777f2"/>
+      <stop offset="1" stop-color="#4641d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".9" cy=".1" r=".85">
+      <stop stop-color="#4641d9" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#101114" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#101114"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <g font-family="Radio Canada Big, sans-serif">
+    <g transform="translate(64 58)">
+      <rect width="52" height="52" rx="15" fill="url(#brand)" stroke="#92a6fd" stroke-opacity=".25"/>
+      <g transform="translate(7 7) scale(1.1875)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.1">
+        <path d="M20.5 5.5c-4.2 0-6.5 2.3-6.5 6.2v9.5c0 3.1-2.2 5.3-5.3 5.3-2.2 0-4-1.3-4.6-3.2"/>
+        <path d="M10.5 12.2h9.5"/>
+      </g>
+      <text x="68" y="39" fill="#f2f3f8" font-size="42" font-weight="600" letter-spacing="-1.2">fluhook</text>
+    </g>
+
+    <text x="64" y="257" fill="#f2f3f8" font-size="76" font-weight="700" letter-spacing="-2">
+      <tspan x="64">Webhooks</tspan>
+      <tspan x="64" dy="85">para o <tspan fill="#92a6fd">Fluxer.</tspan></tspan>
+    </text>
+    <text x="67" y="404" fill="#aaacb4" font-size="27" font-weight="400">Componha, visualize e envie.</text>
+
+    <g transform="translate(652 179)">
+      <rect x="0" y="7" width="484" height="310" rx="20" fill="#08090c"/>
+      <rect width="484" height="310" rx="20" fill="#1a1b25" stroke="#38394c"/>
+      <path d="M0 57h484" fill="none" stroke="#38394c"/>
+      <text x="24" y="36" fill="#aaacb4" font-size="20" font-weight="500"># mensagens</text>
+      <circle cx="455" cy="29" r="5" fill="#92a6fd"/>
+
+      <rect x="24" y="81" width="42" height="42" rx="13" fill="url(#brand)"/>
+      <g transform="translate(29 86)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.1">
+        <path d="M20.5 5.5c-4.2 0-6.5 2.3-6.5 6.2v9.5c0 3.1-2.2 5.3-5.3 5.3-2.2 0-4-1.3-4.6-3.2"/>
+        <path d="M10.5 12.2h9.5"/>
+      </g>
+      <text x="82" y="102" fill="#f2f3f8" font-size="21" font-weight="600">fluhook</text>
+      <rect x="166" y="85" width="40" height="21" rx="5" fill="#4641d9"/>
+      <text x="186" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">APP</text>
+      <text x="82" y="138" fill="#d9dbe4" font-size="21">Sua próxima ideia, publicada.</text>
+
+      <rect x="82" y="158" width="378" height="126" rx="9" fill="#12131b"/>
+      <path d="M84 167v108" fill="none" stroke="#7b8ef8" stroke-width="4" stroke-linecap="round"/>
+      <text x="104" y="192" fill="#92a6fd" font-size="24" font-weight="600">Do rascunho ao canal.</text>
+      <text x="104" y="223" fill="#aaacb4" font-size="19">Mensagens, embeds e anexos.</text>
+      <path d="m105 251 5 5 9-10" fill="none" stroke="#9bd8b1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="128" y="258" fill="#9bd8b1" font-size="17">Pronto para enviar</text>
+    </g>
+
+    <path d="M64 529h1072" fill="none" stroke="#2c2d34"/>
+    <text x="64" y="574" fill="#aaacb4" font-size="22">fluhook.hory.one</text>
+    <text x="1136" y="574" text-anchor="end" fill="#838691" font-size="20">Feito para o Fluxer.</text>
+  </g>
+</svg>
