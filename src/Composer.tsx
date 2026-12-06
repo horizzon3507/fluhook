@@ -3,6 +3,7 @@ import { IconAlertTriangle, IconCheck, IconCircleCheck, IconEraser, IconPapercli
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
+import { Dialog } from './components/Dialog'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
 import { Preview } from './components/Preview'
@@ -15,7 +16,7 @@ import {
   webhookTargetIssue,
   withQuery,
 } from './lib/payload'
-import { composerHref, landingHref } from './lib/routes'
+import { landingHref } from './lib/routes'
 import { loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
 import type { AttachmentState, MentionParse, MessageState, PreviewTheme, WorkspaceState } from './types'
 
@@ -58,6 +59,7 @@ export default function Composer() {
   const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
   const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>('dark')
+  const [exportOpen, setExportOpen] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0]
@@ -482,18 +484,22 @@ export default function Composer() {
       />
 
       <div className="composer-main">
-        <nav className="landing-nav app-nav" aria-label="Navegação principal">
-          <div className="landing-nav-links">
+        <header className="composer-toolbar">
+          <div className="composer-title">
+            <span>Mensagem</span>
+            <h1>{activeWorkspace.name}</h1>
+          </div>
+          <div className="composer-toolbar-actions">
+            <details className="composer-help">
+              <summary>Ajuda</summary>
+              <nav aria-label="Ajuda do composer">
             <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
             <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-            <a className="landing-nav-cta" href={composerHref()}>composer</a>
+              </nav>
+            </details>
+            <button type="button" className="small-button" onClick={() => setExportOpen(true)}>Exportar</button>
           </div>
-        </nav>
-      <header className="hero composer-hero">
-        <div>
-          <h1>Monte, visualize e envie webhooks sem sair do fluxo.</h1>
-        </div>
-      </header>
+        </header>
 
       <section className="workspace">
         <div className="editor-column">
@@ -564,16 +570,10 @@ export default function Composer() {
 
         </div>
 
-        <aside className="preview-column" aria-label="Prévia e payload">
+        <aside className="preview-column" aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
 
-          <JsonPanel
-            json={built.json}
-            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-            wait={message.wait}
-            hasAttachments={attachments.length > 0}
-          />
 
 
 
@@ -583,6 +583,15 @@ export default function Composer() {
           </div>
         </aside>
       </section>
+
+      <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Exportar mensagem">
+        <JsonPanel
+          json={built.json}
+          webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+          wait={message.wait}
+          hasAttachments={attachments.length > 0}
+        />
+      </Dialog>
 
       </div>
     </main>
