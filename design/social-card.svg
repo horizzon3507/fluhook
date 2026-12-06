@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
   <title id="title">fluhook — webhooks para Fluxer</title>
-  <desc id="description">Componha, visualize e envie. Uma prévia de mensagem do fluhook com um embed pronto para enviar.</desc>
+  <desc id="description">Editor visual de webhooks. Uma prévia de mensagem do fluhook com um embed pronto para enviar.</desc>
   <defs>
     <linearGradient id="brand" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#6777f2"/>
@@ -29,7 +29,7 @@
       <tspan x="64">Webhooks</tspan>
       <tspan x="64" dy="85">para o <tspan fill="#92a6fd">Fluxer.</tspan></tspan>
     </text>
-    <text x="67" y="404" fill="#aaacb4" font-size="27" font-weight="400">Componha, visualize e envie.</text>
+    <text x="67" y="404" fill="#aaacb4" font-size="27" font-weight="400">Editor visual de webhooks.</text>
 
     <g transform="translate(652 179)">
       <rect x="0" y="7" width="484" height="310" rx="20" fill="#08090c"/>
