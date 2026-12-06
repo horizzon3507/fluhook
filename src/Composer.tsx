@@ -455,7 +455,7 @@ export default function Composer() {
           </div>
         </header>
       <ResizableWorkspace>
-        <div id="message-editor" className="editor-column">
+        <div id="message-editor" className="editor-column" tabIndex={-1}>
           <section className="panel message-flow-panel" aria-label="Mensagem">
             <div className="block-flow" aria-label="Blocos da mensagem">
               <div className="message-text-block">
@@ -517,7 +517,7 @@ export default function Composer() {
 
         </div>
 
-        <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
+        <aside id="message-preview" className="preview-column" tabIndex={-1} aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
             <JsonPanel
@@ -540,8 +540,8 @@ export default function Composer() {
       </Dialog>
 
       <nav className="mobile-workspace-nav" aria-label="Navegação do composer">
-        <button type="button" onClick={() => document.getElementById('message-editor')?.scrollIntoView({ block: 'start' })}>Editar</button>
-        <button type="button" onClick={() => document.getElementById('message-preview')?.scrollIntoView({ block: 'start' })}>Prévia</button>
+        <button type="button" onClick={() => { const target = document.getElementById('message-editor'); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }) }}>Editar</button>
+        <button type="button" onClick={() => { const target = document.getElementById('message-preview'); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }) }}>Prévia</button>
       </nav>
 
       </div>
