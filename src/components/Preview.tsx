@@ -109,7 +109,7 @@ function parseUnicodeEmojiAt(text: string, start: number): InlineToken | null {
   const name = text.slice(start + 1, end)
   if (!/^[A-Za-z0-9_+-]+$/.test(name)) return null
   const emoji = getUnicodeFromShortcode(name)
-  if (!emoji) return null
+  if (typeof emoji !== 'string') return null
   return { type: 'unicode-emoji', start, end: end + 1, emoji }
 }
 
