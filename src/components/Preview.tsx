@@ -1,5 +1,6 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconCheck, IconCopy, IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
+import { get as getEmoji } from 'node-emoji'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
 
 interface ListItemNode {
@@ -19,7 +20,9 @@ type MarkdownBlock =
 
 type InlineToken =
   | { type: 'masked-link'; start: number; end: number; label: string; url: string }
-  | { type: 'url'; start: number; end: number; text: string }
+  | { type: 'url'; start: number; end: number; text: string; href: string }
+  | { type: 'custom-emoji'; start: number; end: number; name: string; id: string; animated: boolean }
+  | { type: 'unicode-emoji'; start: number; end: number; emoji: string }
   | { type: 'format'; start: number; end: number; marker: string; content: string }
 
 function parseMaskedLinkAt(text: string, start: number): InlineToken | null {
@@ -27,8 +30,18 @@ function parseMaskedLinkAt(text: string, start: number): InlineToken | null {
   const labelEnd = text.indexOf(']', start + 1)
   if (labelEnd <= start + 1 || text[labelEnd + 1] !== '(') return null
 
+  const urlStart = labelEnd + 2
+  if (text[urlStart] === '<') {
+    const urlEnd = text.indexOf('>', urlStart + 1)
+    if (urlEnd <= urlStart + 1 || text[urlEnd + 1] !== ')') return null
+    const label = text.slice(start + 1, labelEnd)
+    const url = text.slice(urlStart + 1, urlEnd)
+    if (!label.trim() || label.includes('\n') || !/^https?:\/\//.test(url)) return null
+    return { type: 'masked-link', start, end: urlEnd + 2, label, url }
+  }
+
   let nestedParens = 0
-  for (let index = labelEnd + 2; index < text.length; index += 1) {
+  for (let index = urlStart; index < text.length; index += 1) {
     const char = text[index]
     if (/\s/.test(char)) return null
     if (char === '(') nestedParens += 1
@@ -38,11 +51,66 @@ function parseMaskedLinkAt(text: string, start: number): InlineToken | null {
       continue
     }
     const label = text.slice(start + 1, labelEnd)
-    const url = text.slice(labelEnd + 2, index)
+    const url = text.slice(urlStart, index)
     if (!label.trim() || label.includes('\n') || !/^https?:\/\//.test(url)) return null
     return { type: 'masked-link', start, end: index + 1, label, url }
   }
   return null
+}
+
+function parseBareUrlAt(text: string, start: number): InlineToken | null {
+  if (text[start] === '<') {
+    const close = text.indexOf('>', start + 1)
+    if (close > start + 1) {
+      const wrapped = text.slice(start + 1, close)
+      if (/^https?:\/\/\S+$/.test(wrapped)) {
+        return { type: 'url', start, end: close + 1, text: wrapped, href: wrapped }
+      }
+    }
+  }
+
+  const protocolLength = text.startsWith('https://', start) ? 8 : text.startsWith('http://', start) ? 7 : 0
+  if (!protocolLength) return null
+
+  let end = start
+  while (end < text.length && !/\s/.test(text[end])) end += 1
+
+  const raw = text.slice(start, end)
+  let linked = raw
+  while (/[.,!?;:>"'’]$/.test(linked)) linked = linked.slice(0, -1)
+  while (linked.endsWith(')')) {
+    const opens = linked.split('(').length - 1
+    const closes = linked.split(')').length - 1
+    if (closes <= opens) break
+    linked = linked.slice(0, -1)
+  }
+
+  if (linked.length <= protocolLength) return null
+  return { type: 'url', start, end: start + linked.length, text: linked, href: linked }
+}
+
+function parseCustomEmojiAt(text: string, start: number): InlineToken | null {
+  const animated = text.startsWith('<a:', start)
+  const prefixLength = animated ? 3 : text.startsWith('<:', start) ? 2 : 0
+  if (!prefixLength) return null
+
+  const end = text.indexOf('>', start + prefixLength)
+  if (end < 0) return null
+  const body = text.slice(start + prefixLength, end)
+  const match = body.match(/^([A-Za-z0-9_-]{2,32}):(\d+)$/)
+  if (!match) return null
+  return { type: 'custom-emoji', start, end: end + 1, name: match[1], id: match[2], animated }
+}
+
+function parseUnicodeEmojiAt(text: string, start: number): InlineToken | null {
+  if (text[start] !== ':') return null
+  const end = text.indexOf(':', start + 1)
+  if (end <= start + 1 || end - start > 64) return null
+  const name = text.slice(start + 1, end)
+  if (!/^[A-Za-z0-9_+-]+$/.test(name)) return null
+  const emoji = getEmoji(name)
+  if (!emoji) return null
+  return { type: 'unicode-emoji', start, end: end + 1, emoji }
 }
 
 function closingDelimiter(text: string, marker: string, contentStart: number) {
@@ -58,13 +126,15 @@ function inlineTokenAt(text: string, start: number, allowLinks: boolean): Inline
     const maskedLink = parseMaskedLinkAt(text, start)
     if (maskedLink) return maskedLink
 
-    const protocolLength = text.startsWith('https://', start) ? 8 : text.startsWith('http://', start) ? 7 : 0
-    if (protocolLength) {
-      let end = start
-      while (end < text.length && !/\s/.test(text[end])) end += 1
-      if (end > start + protocolLength) return { type: 'url', start, end, text: text.slice(start, end) }
-    }
+    const bareUrl = parseBareUrlAt(text, start)
+    if (bareUrl) return bareUrl
   }
+
+  const customEmoji = parseCustomEmojiAt(text, start)
+  if (customEmoji) return customEmoji
+
+  const unicodeEmoji = parseUnicodeEmojiAt(text, start)
+  if (unicodeEmoji) return unicodeEmoji
 
   for (const marker of ['***', '**', '__', '~~', '`', '*', '_']) {
     if (!text.startsWith(marker, start)) continue
@@ -101,9 +171,23 @@ function renderInline(text: string, keyPrefix: string, allowLinks = true): React
     const key = `${keyPrefix}-${nodes.length}`
 
     if (token.type === 'masked-link') {
-      nodes.push(<a key={key} href={token.url} target="_blank" rel="noreferrer">{renderInline(token.label, `${key}-label`, false)}</a>)
+      nodes.push(<a className="md-link" key={key} href={token.url} target="_blank" rel="noreferrer">{renderInline(token.label, `${key}-label`, false)}</a>)
     } else if (token.type === 'url') {
-      nodes.push(<a key={key} href={token.text} target="_blank" rel="noreferrer">{token.text}</a>)
+      nodes.push(<a className="md-link" key={key} href={token.href} target="_blank" rel="noreferrer">{token.text}</a>)
+    } else if (token.type === 'custom-emoji') {
+      nodes.push(
+        <img
+          className="md-custom-emoji"
+          key={key}
+          src={`https://fluxerusercontent.com/emojis/${token.id}.${token.animated ? 'gif' : 'webp'}?size=32`}
+          alt={`:${token.name}:`}
+          title={`:${token.name}:`}
+          loading="lazy"
+          draggable={false}
+        />,
+      )
+    } else if (token.type === 'unicode-emoji') {
+      nodes.push(<span className="md-emoji" key={key}>{token.emoji}</span>)
     } else if (token.marker === '***') {
       nodes.push(<strong key={key}><em>{renderInline(token.content, `${key}-inner`, allowLinks)}</em></strong>)
     } else if (token.marker === '**') {

@@ -16,6 +16,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@tabler/icons-react": "^3.55.0",
     "@vitejs/plugin-react": "latest",
+    "node-emoji": "^2.2.0",
     "react": "latest",
     "react-dom": "latest",
     "typescript": "latest",
