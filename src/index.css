@@ -541,10 +541,10 @@ button:disabled {
 }
 
 @container message-editor (max-width: 720px) {
-  .embed-grid,
-  .embed-grid.three,
-  .embed-field-row,
-  .file-row {
+  .editor-column .embed-grid,
+  .editor-column .embed-grid.three,
+  .editor-column .embed-field-row,
+  .editor-column .file-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
