@@ -11,7 +11,7 @@ Webhook builder for Fluxer — compose, preview and send webhook messages with F
 - Payload JSON validado, copiável e exportável
 - Código copiável para yuzuha, fluxer.js e fluxer.py gerado a partir da mensagem atual
 - Envio direto para `/v1/webhooks/{id}/{token}` com `wait`, `thread_id` e multipart para arquivos
-- Rascunho local criptografado no navegador, incluindo URL do webhook, embeds e anexos
+- Link vivo com URL do webhook, conteúdo, embeds, opções e anexos codificados no endereço
 
 ## Desenvolvimento
 
@@ -31,7 +31,7 @@ npm run build
 
 Implementado a partir da documentação pública de webhooks do Fluxer: <https://docs.fluxer.com/http-api/webhooks/>.
 
-O envio usa JSON quando não há anexos e `multipart/form-data` quando há arquivos. Nenhum token ou webhook é enviado para outro serviço pelo fluhook; a requisição vai direto do navegador para a URL informada. O rascunho é criptografado com AES-GCM usando uma chave não exportável do navegador antes de ficar em `localStorage`.
+O envio usa JSON quando não há anexos e `multipart/form-data` quando há arquivos. Nenhum token ou webhook é enviado para outro serviço pelo fluhook; a requisição vai direto do navegador para a URL informada. O link vivo usa o fragmento do endereço, que não vai nas requisições HTTP, mas carrega o token do webhook e deve ser compartilhado apenas com quem pode vê-lo.
 
 Para colocar no ar em `fluhook.hory.one`, veja [DEPLOYMENT.md](DEPLOYMENT.md).
 

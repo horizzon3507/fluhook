@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { IconAlertTriangle, IconCheck, IconCircleCheck, IconEraser, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash, IconX } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconCircleCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -16,8 +16,9 @@ import {
   withQuery,
 } from './lib/payload'
 import { composerHref, landingHref } from './lib/routes'
-import { loadSecureDraft, saveSecureDraft, storedAttachmentToFile } from './lib/secureDraft'
-import type { AttachmentState, MentionParse, MessageState, PreviewTheme, WorkspaceState } from './types'
+import { loadLegacySecureDraft, storedAttachmentToFile } from './lib/legacyDraft'
+import { absoluteShareUrl, decodeShareState, encodeShareState, shareHash } from './lib/shareLink'
+import type { AttachmentState, MentionParse, MessageState, PreviewTheme } from './types'
 
 type SendState =
   | { kind: 'idle' }
@@ -39,39 +40,21 @@ const validSidebarWidth = (width: unknown) => typeof width === 'number' && Numbe
 const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
 const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
-const createWorkspace = (name: string, blank = false): WorkspaceState => ({
-  id: crypto.randomUUID(),
-  name,
-  message: blank ? { ...initialMessage(), content: '', embeds: [] } : initialMessage(),
-  attachments: [],
-})
-
 export default function Composer() {
-  const [workspaces, setWorkspaces] = useState<WorkspaceState[]>(() => [createWorkspace('Webhook 1')])
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState('')
-  const [editingWorkspaceId, setEditingWorkspaceId] = useState<string | null>(null)
-  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
-  const [workspaceNameDraft, setWorkspaceNameDraft] = useState('')
-  const [draftReady, setDraftReady] = useState(false)
+  const [initialSharedState] = useState(() => decodeShareState())
+  const [message, setMessage] = useState<MessageState>(() => initialSharedState?.message ?? initialMessage())
+  const [attachments, setAttachmentsState] = useState<AttachmentState[]>(() => initialSharedState?.attachments ?? [])
+  const [stateReady, setStateReady] = useState(() => Boolean(initialSharedState))
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
   const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
-  const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
-  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>('dark')
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(() => initialSharedState?.previewTheme ?? 'dark')
+  const [shareUrl, setShareUrl] = useState('')
+  const [shareCopied, setShareCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0]
-  const { message, attachments } = activeWorkspace
-
-  const updateActiveWorkspace = (updater: (workspace: WorkspaceState) => WorkspaceState) => {
-    setWorkspaces((current) => current.map((workspace) => workspace.id === activeWorkspace.id ? updater(workspace) : workspace))
-  }
-
   const setAttachments = (next: AttachmentState[] | ((current: AttachmentState[]) => AttachmentState[])) => {
-    updateActiveWorkspace((workspace) => ({
-      ...workspace,
-      attachments: typeof next === 'function' ? next(workspace.attachments) : next,
-    }))
+    setAttachmentsState((current) => typeof next === 'function' ? next(current) : next)
   }
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
@@ -83,101 +66,90 @@ export default function Composer() {
   const canSend = issues.length === 0 && sendState.kind !== 'sending'
 
   useEffect(() => {
+    if (initialSharedState) return
     let active = true
-    void loadSecureDraft()
+    void loadLegacySecureDraft()
       .then((draft) => {
         if (!active || !draft) return
-        setWorkspaces(draft.workspaces.map((workspace, index) => ({
-          ...workspace,
-          name: workspace.name || `Webhook ${index + 1}`,
-          message: { ...initialMessage(), ...workspace.message },
-          attachments: workspace.attachments.map(storedAttachmentToFile),
-        })))
-        setActiveWorkspaceId(draft.activeWorkspaceId)
+        const workspace = draft.workspaces.find((item) => item.id === draft.activeWorkspaceId) ?? draft.workspaces[0]
+        if (!workspace) return
+        setMessage({ ...initialMessage(), ...workspace.message })
+        setAttachmentsState(workspace.attachments.map(storedAttachmentToFile))
         if (validSidebarWidth(draft.ui?.sidebarWidth)) {
           const width = clampSidebarWidth(draft.ui?.sidebarWidth as number)
           setSidebarWidth(width)
-          setSavedSidebarWidth(width)
         }
         if (validPreviewTheme(draft.ui?.previewTheme)) setPreviewTheme(draft.ui.previewTheme)
       })
       .catch(() => {
-        // Sem IndexedDB/WebCrypto o composer ainda abre; apenas não restaura o rascunho.
+        // Sem IndexedDB/WebCrypto o composer ainda abre normalmente.
       })
       .finally(() => {
-        if (active) setDraftReady(true)
+        if (active) setStateReady(true)
       })
     return () => {
       active = false
     }
+  }, [initialSharedState])
+
+  useEffect(() => {
+    const restoreSharedState = () => {
+      const shared = decodeShareState()
+      if (!shared) return
+      setMessage(shared.message)
+      setAttachmentsState(shared.attachments)
+      if (shared.previewTheme) setPreviewTheme(shared.previewTheme)
+      setStateReady(true)
+    }
+
+    window.addEventListener('hashchange', restoreSharedState)
+    return () => window.removeEventListener('hashchange', restoreSharedState)
   }, [])
 
   useEffect(() => {
-    if (!draftReady) return
+    if (!stateReady) return
+    let cancelled = false
     const timeout = window.setTimeout(() => {
-      void saveSecureDraft(workspaces, activeWorkspace.id, { sidebarWidth: savedSidebarWidth, previewTheme }).catch(() => {
-        // O composer continua funcionando quando o armazenamento local estiver cheio ou indisponível.
-      })
-    }, 250)
-    return () => window.clearTimeout(timeout)
-  }, [activeWorkspace.id, draftReady, previewTheme, savedSidebarWidth, workspaces])
+      void encodeShareState(message, attachments, previewTheme)
+        .then((encoded) => {
+          if (cancelled) return
+          const nextUrl = absoluteShareUrl(encoded)
+          setShareUrl(nextUrl)
+          try {
+            const nextHash = shareHash(encoded)
+            if (window.location.hash !== nextHash) window.history.replaceState(null, '', nextHash)
+          } catch {
+            // O botão de copiar ainda entrega o link quando o navegador limita o tamanho da URL.
+          }
+        })
+        .catch(() => {
+          // Um anexo sendo substituído não deve quebrar o composer.
+        })
+    }, 200)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [attachments, message, previewTheme, stateReady])
 
   useEffect(() => {
     setSendState((current) => current.kind === 'idle' ? current : { kind: 'idle' })
   }, [message, attachments])
 
   const update = (patch: Partial<MessageState>) => {
-    updateActiveWorkspace((workspace) => ({
-      ...workspace,
-      message: { ...workspace.message, ...patch },
-    }))
+    setMessage((current) => ({ ...current, ...patch }))
   }
 
-  const activateWorkspace = (workspaceId: string) => {
-    setActiveWorkspaceId(workspaceId)
-    setEditingWorkspaceId(null)
-    setConfirmingDeleteId(null)
-    setOpenEmbedId(null)
-    setSendState({ kind: 'idle' })
-  }
-
-  const addWorkspace = () => {
-    const workspace = createWorkspace(`Webhook ${workspaces.length + 1}`, true)
-    setWorkspaces((current) => [...current, workspace])
-    activateWorkspace(workspace.id)
-  }
-
-  const startRenameWorkspace = (workspace: WorkspaceState) => {
-    setConfirmingDeleteId(null)
-    setEditingWorkspaceId(workspace.id)
-    setWorkspaceNameDraft(workspace.name)
-  }
-
-  const commitRenameWorkspace = () => {
-    const name = workspaceNameDraft.trim()
-    if (editingWorkspaceId && name) {
-      setWorkspaces((current) => current.map((workspace) => workspace.id === editingWorkspaceId ? { ...workspace, name } : workspace))
-    }
-    setEditingWorkspaceId(null)
-  }
-
-  const requestDeleteWorkspace = (workspace: WorkspaceState) => {
-    if (workspaces.length <= 1) return
-    setEditingWorkspaceId(null)
-    setConfirmingDeleteId(workspace.id)
-  }
-
-  const deleteWorkspace = (workspaceToDelete: WorkspaceState) => {
-    if (workspaces.length <= 1) return
-    const index = workspaces.findIndex((workspace) => workspace.id === workspaceToDelete.id)
-    const remaining = workspaces.filter((workspace) => workspace.id !== workspaceToDelete.id)
-    setConfirmingDeleteId(null)
-    setWorkspaces(remaining)
-    if (workspaceToDelete.id === activeWorkspace.id) {
-      activateWorkspace(remaining[Math.max(0, index - 1)].id)
+  const copyShareLink = async () => {
+    if (!shareUrl) return
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareCopied(true)
+      window.setTimeout(() => setShareCopied(false), 1800)
+    } catch {
+      // Clipboard indisponível; o link continua visível na barra de endereço.
     }
   }
-
 
   const moveEmbed = (index: number, direction: -1 | 1) => {
     const target = index + direction
@@ -249,11 +221,8 @@ export default function Composer() {
   }
 
   const reset = () => {
-    updateActiveWorkspace((workspace) => ({
-      ...workspace,
-      message: initialMessage(),
-      attachments: [],
-    }))
+    setMessage(initialMessage())
+    setAttachments([])
     setSendState({ kind: 'idle' })
     setOpenEmbedId(null)
   }
@@ -261,7 +230,6 @@ export default function Composer() {
   const commitSidebarWidth = (width: number) => {
     const next = clampSidebarWidth(width)
     setSidebarWidth(next)
-    setSavedSidebarWidth(next)
   }
 
   const startSidebarResize = (event: PointerEvent<HTMLButtonElement>) => {
@@ -279,7 +247,6 @@ export default function Composer() {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', stop)
       document.body.classList.remove('sidebar-resizing')
-      setSavedSidebarWidth(width)
     }
 
     document.body.classList.add('sidebar-resizing')
@@ -307,66 +274,19 @@ export default function Composer() {
           </a>
         </div>
 
-        <section className="panel workspace-panel">
+        <section className="panel share-panel">
           <div className="panel-heading">
             <div>
-              <h2>Workspaces</h2>
+              <h2>Link vivo</h2>
             </div>
-            <button type="button" className="icon-button" onClick={addWorkspace} aria-label="Criar workspace">
-              <IconPlus size={15} />
-            </button>
           </div>
-
-          <div className="workspace-list">
-            {workspaces.map((workspace) => {
-              const selected = workspace.id === activeWorkspace.id
-              const editing = workspace.id === editingWorkspaceId
-              return (
-                <div className={selected ? 'workspace-row active' : 'workspace-row'} key={workspace.id}>
-                  {editing ? (
-                    <TextInput
-                      className="workspace-name-input"
-                      value={workspaceNameDraft}
-                      onChange={(event) => setWorkspaceNameDraft(event.target.value)}
-                      onBlur={commitRenameWorkspace}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') commitRenameWorkspace()
-                        if (event.key === 'Escape') setEditingWorkspaceId(null)
-                      }}
-                      autoFocus
-                    />
-                  ) : (
-                    <button type="button" className="workspace-select" onClick={() => activateWorkspace(workspace.id)}>
-                      <span>{workspace.name}</span>
-                      <small>{workspace.message.webhookUrl ? 'webhook configurado' : 'sem webhook'}</small>
-                    </button>
-                  )}
-                  <div className="workspace-actions">
-                    {confirmingDeleteId === workspace.id ? (
-                      <>
-                        <span className="workspace-delete-copy">apagar?</span>
-                        <button type="button" className="icon-button danger" onClick={() => deleteWorkspace(workspace)} aria-label={`Confirmar exclusão de ${workspace.name}`}>
-                          <IconCheck size={13} />
-                        </button>
-                        <button type="button" className="icon-button" onClick={() => setConfirmingDeleteId(null)} aria-label={`Cancelar exclusão de ${workspace.name}`}>
-                          <IconX size={13} />
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button type="button" className="icon-button" onClick={() => startRenameWorkspace(workspace)} aria-label={`Renomear ${workspace.name}`}>
-                          <IconPencil size={13} />
-                        </button>
-                        <button type="button" className="icon-button danger" onClick={() => requestDeleteWorkspace(workspace)} disabled={workspaces.length <= 1} aria-label={`Apagar ${workspace.name}`}>
-                          <IconTrash size={13} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          <p className="share-copy">
+            O endereço atualiza sozinho com todos os dados do webhook, incluindo URL, embeds, opções e anexos.
+          </p>
+          <button type="button" className="small-button share-copy-button" onClick={copyShareLink} disabled={!shareUrl}>
+            {shareCopied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+            {shareCopied ? 'link copiado' : 'copiar link vivo'}
+          </button>
         </section>
 
             <section className="panel target-panel">
@@ -381,7 +301,7 @@ export default function Composer() {
 
               <FieldShell
                 label="URL do webhook"
-                hint="A URL e o rascunho ficam criptografados neste navegador."
+                hint="Entra no link vivo; compartilhe apenas com quem pode ver o token."
               >
                 <TextInput
                   value={message.webhookUrl}
