@@ -47,20 +47,19 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelP
         <div className="json-actions">
           <button type="button" className="small-button" onClick={copy}>
             {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-            {copied ? 'copiado' : 'copiar'}
+            {copied ? 'copiado' : format === 'json' ? 'Copiar JSON' : 'Copiar código'}
           </button>
           <button type="button" className="small-button" onClick={download}>
-            <IconDownload size={14} /> baixar
+            <IconDownload size={14} /> Baixar JSON
           </button>
         </div>
       </div>
-      <div className="code-format-tabs" role="tablist" aria-label="Formato de exportação">
+      <div className="code-format-tabs" role="group" aria-label="Formato de exportação">
         {(['json', ...codeFormats.map((item) => item.id)] as CodeFormat[]).map((item) => (
           <button
             key={item}
             type="button"
-            role="tab"
-            aria-selected={format === item}
+            aria-pressed={format === item}
             className={format === item ? 'active' : ''}
             onClick={() => {
               setFormat(item)
