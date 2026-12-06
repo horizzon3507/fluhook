@@ -7,8 +7,10 @@ The PNG is committed so builds and social crawlers need no renderer or fonts.
 With [librsvg](https://gitlab.gnome.org/GNOME/librsvg) installed, regenerate from the repository root:
 
 ```sh
-FONTCONFIG_FILE="$PWD/design/fonts.conf" rsvg-convert design/social-card.svg -o public/social-card.png
+(cd design && FONTCONFIG_FILE="$PWD/fonts.conf" rsvg-convert social-card.svg -o ../public/social-card.png)
 ```
 
-The Fontconfig file loads the bundled font for a consistent export. If the image
-changes, update its dimensions and alternative text in `index.html` as needed.
+The subshell aligns the working directory with the Fontconfig file, so older
+Fontconfig versions that ignore `prefix="relative"` also find the bundled font.
+If the image changes, update its dimensions and alternative text in `index.html`
+as needed.
