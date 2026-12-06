@@ -502,7 +502,10 @@ export default function Composer() {
             <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
               </nav>
             </details>
-            <button type="button" className="small-button" onClick={() => setExportOpen(true)}>Exportar</button>
+            <button type="button" className="small-button" onClick={(event) => {
+              event.currentTarget.focus()
+              setExportOpen(true)
+            }}>Exportar</button>
           </div>
         </header>
       <ResizableWorkspace>
