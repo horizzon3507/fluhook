@@ -2569,3 +2569,61 @@ button:disabled {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Composer chrome stays quieter than the message it surrounds. */
+.composer-toolbar,
+.composer-toolbar-actions,
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.composer-toolbar { margin-bottom: 24px; }
+.composer-title { min-width: 0; margin-inline-end: auto; }
+.composer-title > span { color: var(--text-muted); font-size: .78rem; }
+.composer-title h1 { margin: 4px 0 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+.composer-toolbar-actions { flex: none; }
+.composer-help { position: relative; color: var(--text-copy); font-size: .8rem; }
+.composer-help summary { cursor: pointer; }
+.composer-help nav {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 12px);
+  z-index: 40;
+  display: grid;
+  gap: 14px;
+  min-width: 170px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-1);
+}
+.composer-help a { color: var(--text-copy); }
+
+.composer-dialog {
+  width: min(780px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-0);
+  color: var(--text-copy);
+  overscroll-behavior: contain;
+}
+.composer-dialog[open] { display: flex; flex-direction: column; }
+.composer-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.dialog-heading { padding: 16px; border-bottom: 1px solid var(--border-subtle); }
+.dialog-heading h2 { margin: 0; font-size: 1rem; }
+.dialog-heading .icon-button { min-width: 44px; min-height: 44px; }
+.dialog-body { overflow: auto; padding: 16px; }
+.composer-dialog .json-actions { flex-wrap: wrap; }
+.composer-dialog .json-panel pre { max-height: 50dvh; }
+
+@media (max-width: 600px) {
+  .composer-toolbar { gap: 8px; }
+  .composer-toolbar-actions { gap: 12px; }
+  .composer-dialog .json-header { align-items: flex-start; flex-direction: column; }
+}

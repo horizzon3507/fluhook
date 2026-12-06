@@ -4,6 +4,7 @@
   "version": "1.2.0",
   "type": "module",
   "scripts": {
+    "test": "playwright test",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -23,6 +24,7 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "@tailwindcss/vite": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",

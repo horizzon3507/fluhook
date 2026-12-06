@@ -3,6 +3,7 @@ import { IconAlertTriangle, IconCheck, IconCircleCheck, IconCopy, IconEraser, Ic
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
+import { Dialog } from './components/Dialog'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
 import { Preview } from './components/Preview'
@@ -67,6 +68,7 @@ export default function Composer() {
     }
   })
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(() => initialSharedState?.previewTheme ?? 'dark')
+  const [exportOpen, setExportOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [shareCopied, setShareCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -425,19 +427,28 @@ export default function Composer() {
       />}
 
       <div className="composer-main">
-        <nav className="landing-nav app-nav" aria-label="Navegação principal">
-          <div className="composer-heading">
-            <button ref={sidebarToggle} type="button" className="icon-button" aria-label={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} title={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
-              {sidebarCollapsed ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
-            </button>
-            <h1>Composer</h1>
+        <header className="composer-toolbar">
+          <button ref={sidebarToggle} type="button" className="icon-button" aria-label={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} title={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
+            {sidebarCollapsed ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
+          </button>
+          <div className="composer-title">
+            <span>Composer</span>
+            <h1>Mensagem</h1>
           </div>
-          <div className="landing-nav-links">
+          <div className="composer-toolbar-actions">
+            <details className="composer-help">
+              <summary>Ajuda</summary>
+              <nav aria-label="Ajuda do composer">
             <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
             <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-            <a className="landing-nav-cta" href={shareUrl || window.location.href}>composer</a>
+              </nav>
+            </details>
+            <button type="button" className="small-button" onClick={(event) => {
+              event.currentTarget.focus()
+              setExportOpen(true)
+            }}>Exportar</button>
           </div>
-        </nav>
+        </header>
       <ResizableWorkspace>
         <div id="message-editor" className="editor-column">
           <section className="panel message-flow-panel" aria-label="Mensagem">
@@ -507,16 +518,10 @@ export default function Composer() {
 
         </div>
 
-        <aside id="message-preview" className="preview-column" aria-label="Prévia e payload">
+        <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
 
-          <JsonPanel
-            json={built.json}
-            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-            wait={message.wait}
-            hasAttachments={attachments.length > 0}
-          />
 
 
 
@@ -526,6 +531,15 @@ export default function Composer() {
           </div>
         </aside>
       </ResizableWorkspace>
+
+      <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Exportar mensagem">
+        <JsonPanel
+          json={built.json}
+          webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+          wait={message.wait}
+          hasAttachments={attachments.length > 0}
+        />
+      </Dialog>
 
       </div>
     </main>
