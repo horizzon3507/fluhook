@@ -649,6 +649,23 @@ button:disabled {
   display: none;
 }
 
+.embed-section {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.embed-section > summary::before {
+  content: '▸';
+  color: var(--text-muted);
+}
+
+.embed-section[open] > summary::before {
+  content: '▾';
+}
+
+.embed-section > :not(summary) {
+  margin-inline: 10px;
+}
+
 .embed-card > :not(summary) {
   margin-inline: 12px;
 }

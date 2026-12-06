@@ -315,7 +315,7 @@ export default function Composer() {
             <section className="panel target-panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Webhook</h2>
+                  <h2>Destino</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
                   <IconEraser size={14} /> limpar
@@ -334,7 +334,10 @@ export default function Composer() {
                   spellCheck={false}
                 />
               </FieldShell>
+            </section>
 
+            <details className="panel sidebar-section-disclosure">
+              <summary>Remetente{message.username || message.avatarUrl ? ' · personalizado' : ''}</summary>
               <div className="embed-grid">
                 <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
                   <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
@@ -343,10 +346,10 @@ export default function Composer() {
                   <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
                 </FieldShell>
               </div>
-            </section>
+            </details>
 
             <details className="panel message-options-panel sidebar-section-disclosure">
-              <summary>Mensagem</summary>
+              <summary>Opções de envio</summary>
 
               <div className="sidebar-option-group">
                 <h3>Menções que notificam</h3>
@@ -459,12 +462,6 @@ export default function Composer() {
                 </FieldShell>
               </div>
 
-              <div className="flow-insert">
-                <button type="button" onClick={() => insertEmbed(0)} disabled={message.embeds.length >= 10}>
-                  <IconPlus size={13} /> embed aqui
-                </button>
-              </div>
-
               {message.embeds.map((embed, index) => (
                 <div className="embed-flow-block" key={embed.id}>
                   <EmbedEditor
@@ -482,13 +479,13 @@ export default function Composer() {
                       update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
                     }}
                   />
-                  <div className="flow-insert">
-                    <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
-                      <IconPlus size={13} /> embed aqui
-                    </button>
-                  </div>
                 </div>
               ))}
+              <div className="flow-insert">
+                <button type="button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
+                  <IconPlus size={13} /> Adicionar embed <span>({message.embeds.length}/10)</span>
+                </button>
+              </div>
             </div>
 
             <div className="attachment-editor composer-attachments">
