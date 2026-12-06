@@ -29,6 +29,16 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.2.0-stable · 06/12/2026
+
+Live share links, richer message previews and a flexible composer layout. This version was made for Web with a stable release channel on 06/12/2026 (v1.2.0-stable).
+
+- Workspaces saem do composer e viram um link vivo em `#/composer/<dados>`, atualizado com URL do webhook, conteúdo, embeds, opções, tema da prévia e anexos.
+- Painel “Link vivo” copia o endereço completo para restaurar ou compartilhar o estado; rascunhos criptografados antigos são migrados uma vez para o link.
+- Prévia passa a renderizar links mascarados, URLs em angle brackets, emoji unicode por shortcode e emoji customizado do Fluxer pela CDN pública.
+- Sidebar do composer pode ser recolhida, editor e prévia podem ser redimensionados por arraste, teclado ou sliders, e as preferências ficam persistidas localmente.
+- Compartilhamento do app ganha social card próprio em PNG com metadados Open Graph e Twitter `summary_large_image`.
+
 ## v1.1.0-stable · 04/12/2026
 
 Fluxer-native markdown blocks and configurable chat preview themes. This version was made for Web with a stable release channel on 04/12/2026 (v1.1.0-stable).
