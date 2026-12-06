@@ -1,6 +1,6 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconCheck, IconCopy, IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
-import { get as getEmoji } from 'node-emoji'
+import { getUnicodeFromShortcode } from '@fluxerjs/util'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
 
 interface ListItemNode {
@@ -108,7 +108,7 @@ function parseUnicodeEmojiAt(text: string, start: number): InlineToken | null {
   if (end <= start + 1 || end - start > 64) return null
   const name = text.slice(start + 1, end)
   if (!/^[A-Za-z0-9_+-]+$/.test(name)) return null
-  const emoji = getEmoji(name)
+  const emoji = getUnicodeFromShortcode(name)
   if (!emoji) return null
   return { type: 'unicode-emoji', start, end: end + 1, emoji }
 }
