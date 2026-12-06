@@ -473,7 +473,7 @@ export default function Composer() {
                     canMoveDown={index < message.embeds.length - 1}
                     canMoveUp={index > 0}
                     open={openEmbedId === embed.id}
-                    onOpenChange={(open) => setOpenEmbedId(open ? embed.id : null)}
+                    onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
                     onRemove={() => {
                       if (openEmbedId === embed.id) setOpenEmbedId(null)
                       update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })

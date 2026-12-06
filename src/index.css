@@ -708,20 +708,6 @@ button:disabled {
   transform: rotate(-180deg);
 }
 
-.embed-card::details-content {
-  overflow: hidden;
-  interpolate-size: allow-keywords;
-  transition: block-size 240ms cubic-bezier(.2, 0, 0, 1);
-}
-
-.embed-card:not([open])::details-content {
-  block-size: 0;
-}
-
-.embed-card[open]::details-content {
-  block-size: auto;
-}
-
 .field-list-header {
   display: flex;
   align-items: center;
@@ -2245,7 +2231,7 @@ button:disabled {
 
 @media (prefers-reduced-motion: reduce) {
   .embed-chevron,
-  .embed-card::details-content {
+  .embed-card[open]::details-content {
     transition: none;
   }
 }
