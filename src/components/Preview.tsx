@@ -63,7 +63,7 @@ function parseBareUrlAt(text: string, start: number): InlineToken | null {
     const close = text.indexOf('>', start + 1)
     if (close > start + 1) {
       const wrapped = text.slice(start + 1, close)
-      if (/^https?:\/\/\S+$/.test(wrapped)) {
+      if (/^https?:\/\/[^\n<>]+$/.test(wrapped)) {
         return { type: 'url', start, end: close + 1, text: wrapped, href: wrapped }
       }
     }
@@ -73,7 +73,7 @@ function parseBareUrlAt(text: string, start: number): InlineToken | null {
   if (!protocolLength) return null
 
   let end = start
-  while (end < text.length && !/\s/.test(text[end])) end += 1
+  while (end < text.length && !/\s/.test(text[end]) && text[end] !== '<') end += 1
 
   const raw = text.slice(start, end)
   let linked = raw
