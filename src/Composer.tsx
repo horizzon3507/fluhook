@@ -271,10 +271,14 @@ export default function Composer() {
     } catch {
       // Recolher a sidebar não depende da disponibilidade do armazenamento.
     }
-    if (collapsed) sidebarToggle.current?.focus()
+    window.requestAnimationFrame(() => {
+      if (collapsed) sidebarToggle.current?.focus()
+      else sidebarClose.current?.focus()
+    })
   }
 
   const sidebarToggle = useRef<HTMLButtonElement>(null)
+  const sidebarClose = useRef<HTMLButtonElement>(null)
 
   return (
     <main className="app-shell" style={{ gridTemplateColumns: sidebarCollapsed ? 'minmax(0, 1fr)' : `${sidebarWidth}px minmax(0, 1fr)` }}>
@@ -288,7 +292,7 @@ export default function Composer() {
             <span className="brand-mark"><LogoMark /></span>
             <span>fluhook</span>
           </a>
-          <button type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
+          <button ref={sidebarClose} type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
             <IconLayoutSidebarLeftCollapse size={19} />
           </button>
         </div>
