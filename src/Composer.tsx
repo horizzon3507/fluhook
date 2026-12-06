@@ -271,10 +271,14 @@ export default function Composer() {
     } catch {
       // Recolher a sidebar não depende da disponibilidade do armazenamento.
     }
-    if (collapsed) sidebarToggle.current?.focus()
+    window.requestAnimationFrame(() => {
+      if (collapsed) sidebarToggle.current?.focus()
+      else sidebarClose.current?.focus()
+    })
   }
 
   const sidebarToggle = useRef<HTMLButtonElement>(null)
+  const sidebarClose = useRef<HTMLButtonElement>(null)
 
   return (
     <main className="app-shell" style={{ gridTemplateColumns: sidebarCollapsed ? 'minmax(0, 1fr)' : `${sidebarWidth}px minmax(0, 1fr)` }}>
@@ -288,13 +292,9 @@ export default function Composer() {
             <span className="brand-mark"><LogoMark /></span>
             <span>fluhook</span>
           </a>
-          <button type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
+          <button ref={sidebarClose} type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
             <IconLayoutSidebarLeftCollapse size={19} />
           </button>
-          <label className="sidebar-width-control">
-            <span>largura</span>
-            <input type="range" aria-label="Largura da sidebar" min={minSidebarWidth} max={maxSidebarWidth} value={sidebarWidth} onChange={(event) => commitSidebarWidth(Number(event.target.value))} />
-          </label>
         </div>
 
         <section className="panel share-panel">
@@ -315,7 +315,7 @@ export default function Composer() {
             <section className="panel target-panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Webhook</h2>
+                  <h2>Destino</h2>
                 </div>
                 <button type="button" className="small-button subtle" onClick={reset}>
                   <IconEraser size={14} /> limpar
@@ -334,7 +334,10 @@ export default function Composer() {
                   spellCheck={false}
                 />
               </FieldShell>
+            </section>
 
+            <details className="panel sidebar-section-disclosure">
+              <summary>Remetente{message.username || message.avatarUrl ? ' · personalizado' : ''}</summary>
               <div className="embed-grid">
                 <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
                   <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
@@ -343,10 +346,10 @@ export default function Composer() {
                   <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
                 </FieldShell>
               </div>
-            </section>
+            </details>
 
             <details className="panel message-options-panel sidebar-section-disclosure">
-              <summary>Mensagem</summary>
+              <summary>Opções de envio</summary>
 
               <div className="sidebar-option-group">
                 <h3>Menções que notificam</h3>
@@ -428,9 +431,11 @@ export default function Composer() {
 
       <div className="composer-main">
         <header className="composer-toolbar">
-          <button ref={sidebarToggle} type="button" className="icon-button" aria-label={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} title={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
-            {sidebarCollapsed ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
-          </button>
+          {sidebarCollapsed ? (
+            <button ref={sidebarToggle} type="button" className="icon-button" aria-label="Expandir sidebar" title="Expandir sidebar" aria-expanded="false" aria-controls="composer-sidebar" onClick={toggleSidebar}>
+              <IconLayoutSidebarLeftExpand size={19} />
+            </button>
+          ) : null}
           <div className="composer-title">
             <span>Composer</span>
             <h1>Mensagem</h1>
@@ -459,12 +464,6 @@ export default function Composer() {
                 </FieldShell>
               </div>
 
-              <div className="flow-insert">
-                <button type="button" onClick={() => insertEmbed(0)} disabled={message.embeds.length >= 10}>
-                  <IconPlus size={13} /> embed aqui
-                </button>
-              </div>
-
               {message.embeds.map((embed, index) => (
                 <div className="embed-flow-block" key={embed.id}>
                   <EmbedEditor
@@ -476,19 +475,19 @@ export default function Composer() {
                     canMoveDown={index < message.embeds.length - 1}
                     canMoveUp={index > 0}
                     open={openEmbedId === embed.id}
-                    onOpenChange={(open) => setOpenEmbedId(open ? embed.id : null)}
+                    onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
                     onRemove={() => {
                       if (openEmbedId === embed.id) setOpenEmbedId(null)
                       update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
                     }}
                   />
-                  <div className="flow-insert">
-                    <button type="button" onClick={() => insertEmbed(index + 1)} disabled={message.embeds.length >= 10}>
-                      <IconPlus size={13} /> embed aqui
-                    </button>
-                  </div>
                 </div>
               ))}
+              <div className="flow-insert">
+                <button type="button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
+                  <IconPlus size={13} /> Adicionar embed <span>({message.embeds.length}/10)</span>
+                </button>
+              </div>
             </div>
 
             <div className="attachment-editor composer-attachments">
@@ -521,13 +520,12 @@ export default function Composer() {
         <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
-
-
-
-
-
-
-
+            <JsonPanel
+              json={built.json}
+              webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+              wait={message.wait}
+              hasAttachments={attachments.length > 0}
+            />
           </div>
         </aside>
       </ResizableWorkspace>
