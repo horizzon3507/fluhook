@@ -15,7 +15,7 @@ import {
   webhookTargetIssue,
   withQuery,
 } from './lib/payload'
-import { composerHref, landingHref } from './lib/routes'
+import { landingHref } from './lib/routes'
 import { loadLegacySecureDraft, storedAttachmentToFile } from './lib/legacyDraft'
 import { absoluteShareUrl, decodeShareState, encodeShareState, shareHash } from './lib/shareLink'
 import type { AttachmentState, MentionParse, MessageState, PreviewTheme } from './types'
@@ -406,7 +406,7 @@ export default function Composer() {
           <div className="landing-nav-links">
             <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
             <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-            <a className="landing-nav-cta" href={composerHref()}>composer</a>
+            <a className="landing-nav-cta" href={shareUrl || window.location.href}>composer</a>
           </div>
         </nav>
       <header className="hero composer-hero">
