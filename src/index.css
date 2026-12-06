@@ -2646,7 +2646,7 @@ button:disabled {
     overflow: hidden;
     background: var(--surface-0);
   }
-  .mobile-workspace-nav a { padding: 12px; color: var(--text-copy); text-align: center; text-decoration: none; }
-  .mobile-workspace-nav a + a { border-left: 1px solid var(--border-subtle); }
+  .mobile-workspace-nav button { padding: 12px; color: var(--text-copy); text-align: center; text-decoration: none; }
+  .mobile-workspace-nav button + button { border-left: 1px solid var(--border-subtle); }
   .composer-main { padding-bottom: 72px; }
 }
