@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { IconAlertTriangle, IconCheck, IconCircleCheck, IconEraser, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash, IconX } from '@tabler/icons-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { IconAlertTriangle, IconCheck, IconCircleCheck, IconEraser, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconPaperclip, IconPencil, IconPlus, IconSend, IconTrash, IconX } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -7,6 +7,8 @@ import { Dialog } from './components/Dialog'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
 import { Preview } from './components/Preview'
+import { ResizeHandle } from './components/ResizeHandle'
+import { ResizableWorkspace } from './components/ResizableWorkspace'
 import {
   buildPayload,
   createEmbed,
@@ -58,6 +60,13 @@ export default function Composer() {
   const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth)
   const [savedSidebarWidth, setSavedSidebarWidth] = useState(defaultSidebarWidth)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('fluhook-sidebar-collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>('dark')
   const [exportOpen, setExportOpen] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -266,47 +275,38 @@ export default function Composer() {
     setSavedSidebarWidth(next)
   }
 
-  const startSidebarResize = (event: PointerEvent<HTMLButtonElement>) => {
-    if (window.innerWidth <= 900) return
-    event.preventDefault()
-    const startX = event.clientX
-    const startWidth = sidebarWidth
-    let width = startWidth
-
-    const move = (moveEvent: globalThis.PointerEvent) => {
-      width = clampSidebarWidth(startWidth + moveEvent.clientX - startX)
-      setSidebarWidth(width)
+  const toggleSidebar = () => {
+    const collapsed = !sidebarCollapsed
+    setSidebarCollapsed(collapsed)
+    try {
+      localStorage.setItem('fluhook-sidebar-collapsed', String(collapsed))
+    } catch {
+      // Recolher a sidebar não depende da disponibilidade do armazenamento.
     }
-    const stop = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', stop)
-      document.body.classList.remove('sidebar-resizing')
-      setSavedSidebarWidth(width)
-    }
-
-    document.body.classList.add('sidebar-resizing')
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', stop)
+    if (collapsed) sidebarToggle.current?.focus()
   }
 
-  const resizeSidebarWithKeyboard = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    event.preventDefault()
-    commitSidebarWidth(sidebarWidth + (event.key === 'ArrowRight' ? 16 : -16))
-  }
+  const sidebarToggle = useRef<HTMLButtonElement>(null)
 
   return (
-    <main className="app-shell" style={{ gridTemplateColumns: `${sidebarWidth}px minmax(0, 1fr)` }}>
+    <main className="app-shell" style={{ gridTemplateColumns: sidebarCollapsed ? 'minmax(0, 1fr)' : `${sidebarWidth}px minmax(0, 1fr)` }}>
 
 
 
 
-      <aside className="composer-sidebar" aria-label="Configurações do composer">
+      <aside id="composer-sidebar" className="composer-sidebar" aria-label="Configurações do composer" hidden={sidebarCollapsed}>
         <div className="sidebar-top">
           <a className="landing-brand" href={landingHref()} aria-label="fluhook">
             <span className="brand-mark"><LogoMark /></span>
             <span>fluhook</span>
           </a>
+          <button type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
+            <IconLayoutSidebarLeftCollapse size={19} />
+          </button>
+          <label className="sidebar-width-control">
+            <span>largura</span>
+            <input type="range" aria-label="Largura da sidebar" min={minSidebarWidth} max={maxSidebarWidth} value={sidebarWidth} onChange={(event) => commitSidebarWidth(Number(event.target.value))} />
+          </label>
         </div>
 
         <section className="panel workspace-panel">
@@ -471,20 +471,25 @@ export default function Composer() {
             </section>
       </aside>
 
-      <button
-        type="button"
+      {!sidebarCollapsed && <ResizeHandle
         className="sidebar-resize-handle"
-        style={{ left: sidebarWidth - 5 }}
-        aria-label="Redimensionar sidebar"
-        aria-valuemin={minSidebarWidth}
-        aria-valuemax={maxSidebarWidth}
-        aria-valuenow={sidebarWidth}
-        onPointerDown={startSidebarResize}
-        onKeyDown={resizeSidebarWithKeyboard}
-      />
+        style={{ left: sidebarWidth - 6 }}
+        label="Redimensionar sidebar"
+        controls="composer-sidebar"
+        value={sidebarWidth}
+        min={minSidebarWidth}
+        max={maxSidebarWidth}
+        step={16}
+        onChange={(width) => setSidebarWidth(clampSidebarWidth(width))}
+        onCommit={commitSidebarWidth}
+        onReset={() => commitSidebarWidth(defaultSidebarWidth)}
+      />}
 
       <div className="composer-main">
         <header className="composer-toolbar">
+          <button ref={sidebarToggle} type="button" className="icon-button" aria-label={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} title={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
+            {sidebarCollapsed ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
+          </button>
           <div className="composer-title">
             <span>Mensagem</span>
             <h1>{activeWorkspace.name}</h1>
@@ -500,9 +505,8 @@ export default function Composer() {
             <button type="button" className="small-button" onClick={() => setExportOpen(true)}>Exportar</button>
           </div>
         </header>
-
-      <section className="workspace">
-        <div className="editor-column">
+      <ResizableWorkspace>
+        <div id="message-editor" className="editor-column">
           <section className="panel message-flow-panel" aria-label="Mensagem">
             <div className="block-flow" aria-label="Blocos da mensagem">
               <div className="message-text-block">
@@ -570,7 +574,7 @@ export default function Composer() {
 
         </div>
 
-        <aside className="preview-column" aria-label="Prévia da mensagem">
+        <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
 
@@ -582,7 +586,7 @@ export default function Composer() {
 
           </div>
         </aside>
-      </section>
+      </ResizableWorkspace>
 
       <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Exportar mensagem">
         <JsonPanel
