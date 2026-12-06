@@ -536,6 +536,19 @@ button:disabled {
   min-width: 0;
 }
 
+.editor-column {
+  container: message-editor / inline-size;
+}
+
+@container message-editor (max-width: 720px) {
+  .embed-grid,
+  .embed-grid.three,
+  .embed-field-row,
+  .file-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .panel,
 .preview-panel,
 .json-panel,
