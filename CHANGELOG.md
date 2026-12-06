@@ -29,6 +29,16 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.3.0-stable · 06/12/2026
+
+Cleaner composer hierarchy with on-demand details and mobile navigation. This version was made for Web with a stable release channel on 06/12/2026 (v1.3.0-stable).
+
+- Composer prioriza mensagem e prévia com cabeçalho compacto e exportação sob demanda.
+- Payload JSON permanece visível na prévia, enquanto o diálogo de exportação oferece cópia e download com foco restaurado.
+- Remetente e opções avançadas ficam recolhidos; seções opcionais dos embeds mostram quando já têm dados configurados.
+- Nova navegação mobile alterna rapidamente entre Editar e Prévia sem percorrer todo o formulário.
+- Sidebar perde controles redundantes e mantém foco de teclado ao recolher ou expandir.
+
 ## v1.2.0-stable · 06/12/2026
 
 Live share links, richer message previews and a flexible composer layout. This version was made for Web with a stable release channel on 06/12/2026 (v1.2.0-stable).

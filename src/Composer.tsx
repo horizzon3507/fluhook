@@ -539,6 +539,11 @@ export default function Composer() {
         />
       </Dialog>
 
+      <nav className="mobile-workspace-nav" aria-label="Navegação do composer">
+        <a href="#message-editor">Editar</a>
+        <a href="#message-preview">Prévia</a>
+      </nav>
+
       </div>
     </main>
   )
