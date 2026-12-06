@@ -28,7 +28,7 @@ export function ResizeHandle({ className, label, controls, value, min, max, step
 
   const finish = () => {
     if (!drag.current) return
-    onCommit(drag.current.current)
+    if (drag.current.current !== drag.current.value) onCommit(drag.current.current)
     drag.current = null
     setDragging(false)
   }
