@@ -443,7 +443,7 @@ export default function Composer() {
           <section className="panel message-flow-panel" aria-label="Mensagem">
             <div className="block-flow" aria-label="Blocos da mensagem">
               <div className="message-text-block">
-                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown do Fluxer aparece na prévia: headings, listas, citações, subtexto e código.">
+                <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown do Fluxer aparece na prévia: links, emoji, headings, listas, citações, subtexto e código.">
                   <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
                 </FieldShell>
               </div>
