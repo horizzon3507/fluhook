@@ -30,13 +30,6 @@ export interface AttachmentState {
   description: string
 }
 
-export interface WorkspaceState {
-  id: string
-  name: string
-  message: MessageState
-  attachments: AttachmentState[]
-}
-
 export type MentionParse = 'users' | 'roles' | 'everyone'
 
 export type PreviewTheme = 'light' | 'dark' | 'dark-legacy' | 'midnight'
