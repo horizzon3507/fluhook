@@ -6,7 +6,6 @@ test('export preserves content, names the downloaded format and returns focus', 
   const text = page.getByLabel('Texto', { exact: false })
   await text.fill('Mensagem de teste **sem envio**')
   await expect(page.locator('.preview-column')).toContainText('Mensagem de teste')
-  await expect(page.locator('.json-panel')).not.toBeVisible()
   const trigger = page.getByRole('button', { name: 'Exportar', exact: true })
   await trigger.click()
   const dialog = page.getByRole('dialog', { name: 'Exportar mensagem' })

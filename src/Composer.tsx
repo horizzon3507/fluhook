@@ -291,10 +291,6 @@ export default function Composer() {
           <button type="button" className="icon-button" aria-label="Recolher sidebar" title="Recolher sidebar" aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
             <IconLayoutSidebarLeftCollapse size={19} />
           </button>
-          <label className="sidebar-width-control">
-            <span>largura</span>
-            <input type="range" aria-label="Largura da sidebar" min={minSidebarWidth} max={maxSidebarWidth} value={sidebarWidth} onChange={(event) => commitSidebarWidth(Number(event.target.value))} />
-          </label>
         </div>
 
         <section className="panel share-panel">
@@ -431,9 +427,11 @@ export default function Composer() {
 
       <div className="composer-main">
         <header className="composer-toolbar">
-          <button ref={sidebarToggle} type="button" className="icon-button" aria-label={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} title={sidebarCollapsed ? 'Expandir sidebar' : 'Recolher sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="composer-sidebar" onClick={toggleSidebar}>
-            {sidebarCollapsed ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
-          </button>
+          {sidebarCollapsed ? (
+            <button ref={sidebarToggle} type="button" className="icon-button" aria-label="Expandir sidebar" title="Expandir sidebar" aria-expanded="false" aria-controls="composer-sidebar" onClick={toggleSidebar}>
+              <IconLayoutSidebarLeftExpand size={19} />
+            </button>
+          ) : null}
           <div className="composer-title">
             <span>Composer</span>
             <h1>Mensagem</h1>
@@ -518,13 +516,12 @@ export default function Composer() {
         <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
           <div className="sticky-stack">
             <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
-
-
-
-
-
-
-
+            <JsonPanel
+              json={built.json}
+              webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+              wait={message.wait}
+              hasAttachments={attachments.length > 0}
+            />
           </div>
         </aside>
       </ResizableWorkspace>
