@@ -239,6 +239,7 @@ export default function Composer() {
               setExportOpen(true)
             }}>Exportar</button>
             <div className="send-area">
+              <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
               {issues.length ? (
                 <details className="send-feedback-details">
                   <summary className="send-feedback error">
