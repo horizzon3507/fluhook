@@ -240,12 +240,22 @@ export default function Composer() {
             }}>Exportar</button>
             <div className="send-area">
               {issues.length ? (
-                <span className="send-feedback error" role="status" title={issues.map((issue) => issue.message).join('\n')}>
-                  <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
-                </span>
+                <details className="send-feedback-details">
+                  <summary className="send-feedback error">
+                    <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
+                  </summary>
+                  <ul className="send-feedback-popover" aria-label="Validações do payload">
+                    {issues.map((issue) => <li key={`${issue.path}-${issue.message}`}>{issue.message}</li>)}
+                  </ul>
+                </details>
               ) : null}
-              {sendState.kind === 'success' ? <span className="send-feedback success" role="status" title={sendState.detail}>{sendState.detail}</span> : null}
-              {sendState.kind === 'error' ? <span className="send-feedback error" role="alert" title={sendState.detail}>falha ao enviar</span> : null}
+              {sendState.kind === 'success' ? <span className="send-feedback success" role="status">{sendState.detail}</span> : null}
+              {sendState.kind === 'error' ? (
+                <details className="send-feedback-details">
+                  <summary className="send-feedback error" role="alert">falha ao enviar</summary>
+                  <div className="send-feedback-popover" role="alert">{sendState.detail}</div>
+                </details>
+              ) : null}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
                 <IconSend size={16} />
