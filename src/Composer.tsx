@@ -281,7 +281,15 @@ export default function Composer() {
                   </FieldShell>
                 </div>
 
-                <DndContext sensors={embedSensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={reorderEmbeds}>
+                <DndContext
+                    sensors={embedSensors}
+                    collisionDetection={closestCenter}
+                    modifiers={[restrictToVerticalAxis]}
+                    onDragEnd={reorderEmbeds}
+                    screenReaderInstructions={{
+                      draggable: 'Para reordenar com o teclado, use as setas para cima ou para baixo. Com o mouse, arraste o item.',
+                    }}
+                  >
                   <SortableContext items={message.embeds.map((embed) => embed.id)} strategy={verticalListSortingStrategy}>
                     {message.embeds.map((embed, index) => (
                       <div className="embed-flow-block" key={embed.id}>
