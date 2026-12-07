@@ -29,6 +29,17 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.3.0-stable · 07/12/2026
+
+Single-column composer, draggable embeds and a polished chat preview. This version was made for Web with a stable release channel on 07/12/2026 (v1.3.0-stable).
+
+- Composer abandona a sidebar e vira coluna única: Destino (URL do webhook, nome e avatar por mensagem, copiar link vivo), payload JSON e Opções de envio ficam na coluna da prévia, e os links de ajuda moram no fim dela.
+- Envio de webhook sobe para a navbar com validação e status expansíveis, anunciados também para leitores de tela.
+- Embeds passam a ser reordenados arrastando pelo grip, com mouse ou pelas setas do teclado; os botões de subir/descer saem de cena.
+- Seletor de tema da prévia vira dropdown customizado acessível, sem rótulo "tema" e sem cortar opções em prévias curtas.
+- Prévia fica mais compacta: badge `BOT` sem ícone, altura do chat acompanha o conteúdo e o texto "prévia aproximada" sai do topo.
+- Various other UI polish.
+
 ## v1.2.0-stable · 06/12/2026
 
 Live share links, richer message previews and a flexible composer layout. This version was made for Web with a stable release channel on 06/12/2026 (v1.2.0-stable).
