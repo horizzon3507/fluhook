@@ -74,7 +74,7 @@ export function Dropdown<T extends string>({ value, options, onChange, ariaLabel
         className="dropdown-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel}
+        aria-label={`${ariaLabel}: ${selected?.label ?? ''}`}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={onButtonKeyDown}
       >
