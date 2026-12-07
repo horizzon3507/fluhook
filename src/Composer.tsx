@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable' 
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
@@ -156,10 +156,13 @@ export default function Composer() {
     update({ embeds })
   }
 
-  const embedSensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+
+  const moveEmbed = (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= message.embeds.length) return
+    update({ embeds: arrayMove(message.embeds, index, target) })
+  }
 
   const reorderEmbeds = (event: DragEndEvent) => {
     const { active, over } = event
@@ -286,6 +289,7 @@ export default function Composer() {
                           embed={embed}
                           index={index}
                           onChange={(next) => updateEmbed(embed.id, next)}
+                          onMoveBy={(direction) => moveEmbed(index, direction)}
                           open={openEmbedId === embed.id}
                           onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
                           onRemove={() => {

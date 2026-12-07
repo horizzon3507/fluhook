@@ -812,7 +812,7 @@ button:disabled {
 }
 
 .preview-panel {
-  overflow: clip;
+  overflow: visible;
   --pv-brand: hsl(242, 70%, 55%);
   --pv-interactive-muted: color-mix(in oklab, hsl(228, 10%, 35%) 100%, hsl(245, 100%, 80%) 40%);
   --pv-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -906,6 +906,7 @@ button:disabled {
 }
 
 .preview-topbar {
+  border-radius: 17px 17px 0 0;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -987,6 +988,7 @@ button:disabled {
 }
 
 .chat-canvas {
+  border-radius: 0 0 17px 17px;
   max-height: 520px;
   overflow-y: auto;
   overscroll-behavior: contain;

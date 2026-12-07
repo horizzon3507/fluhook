@@ -15,6 +15,7 @@ interface EmbedEditorProps {
   index: number
   onChange: (embed: EmbedState) => void
   onRemove: () => void
+  onMoveBy: (direction: -1 | 1) => void
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -57,7 +58,7 @@ function SortableFieldRow({ field, fieldIndex, onPatch, onRemove }: SortableFiel
   )
 }
 
-export function EmbedEditor({ embed, index, onChange, onRemove, open, onOpenChange }: EmbedEditorProps) {
+export function EmbedEditor({ embed, index, onChange, onRemove, onMoveBy, open, onOpenChange }: EmbedEditorProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: embed.id })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -98,8 +99,14 @@ export function EmbedEditor({ embed, index, onChange, onRemove, open, onOpenChan
             event.preventDefault()
             event.stopPropagation()
           }}
-          aria-label={`Arrastar embed ${index + 1} para reordenar`}
-          title="Arrastar para reordenar"
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveBy(event.key === 'ArrowUp' ? -1 : 1)
+          }}
+          aria-label={`Arrastar embed ${index + 1} para reordenar, ou use as setas`}
+          title="Arrastar para reordenar, ou use as setas"
         >
           <IconGripVertical size={15} />
         </button>
