@@ -286,8 +286,10 @@ export default function Composer() {
                     collisionDetection={closestCenter}
                     modifiers={[restrictToVerticalAxis]}
                     onDragEnd={reorderEmbeds}
-                    screenReaderInstructions={{
-                      draggable: 'Para reordenar com o teclado, use as setas para cima ou para baixo. Com o mouse, arraste o item.',
+                    accessibility={{
+                      screenReaderInstructions: {
+                        draggable: 'Para reordenar com o teclado, use as setas para cima ou para baixo. Com o mouse, arraste o item.',
+                      },
                     }}
                   >
                   <SortableContext items={message.embeds.map((embed) => embed.id)} strategy={verticalListSortingStrategy}>
