@@ -2,6 +2,7 @@ import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconCheck, IconCopy, IconHash, IconMessageChatbot, IconPaperclip } from '@tabler/icons-react'
 import { getUnicodeFromShortcode } from '@fluxerjs/util'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
+import { Dropdown } from './Dropdown'
 
 interface ListItemNode {
   ordered: boolean
@@ -539,12 +540,7 @@ export function Preview({ message, attachments, theme, onThemeChange }: PreviewP
         <IconHash size={17} />
         <span>geral</span>
         <small>prévia aproximada do Fluxer</small>
-        <label className="preview-theme-picker">
-          <span>tema</span>
-          <select value={theme} onChange={(event) => onThemeChange(event.target.value as PreviewTheme)}>
-            {themeOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
-          </select>
-        </label>
+        <Dropdown value={theme} options={themeOptions} onChange={onThemeChange} ariaLabel="Tema da prévia" />
       </div>
 
       <div className="chat-canvas">
