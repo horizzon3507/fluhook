@@ -547,14 +547,6 @@ button:disabled {
   padding-bottom: 12px;
 }
 
-.embed-color-dot {
-  width: 10px;
-  height: 22px;
-  flex: none;
-  border-radius: 5px;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .24);
-}
-
 .embed-summary-title {
   flex: 1;
   overflow: hidden;
@@ -605,6 +597,7 @@ button:disabled {
   opacity: .72;
 }
 
+.embed-drag-handle,
 .field-drag-handle {
   position: relative;
   display: grid;
@@ -620,23 +613,27 @@ button:disabled {
   touch-action: none;
 }
 
+.embed-drag-handle::before ,
 .field-drag-handle::before {
   position: absolute;
   inset: -7px -9px;
   content: '';
 }
 
+.embed-drag-handle:active ,
 .field-drag-handle:active {
   cursor: grabbing;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .field-drag-handle:hover {
+  .embed-drag-handle:hover ,
+.field-drag-handle:hover {
     color: var(--text-copy);
     background: color-mix(in oklch, var(--surface-2), transparent 20%);
   }
 }
 
+.embed-drag-handle:focus-visible ,
 .field-drag-handle:focus-visible {
   outline: 2px solid var(--indigo-5);
   outline-offset: 2px;
@@ -934,7 +931,7 @@ button:disabled {
 
 .preview-topbar .dropdown {
   position: relative;
-  margin-inline-start: 8px;
+  margin-inline-start: auto;
 }
 
 .dropdown-trigger {
@@ -990,7 +987,6 @@ button:disabled {
 }
 
 .chat-canvas {
-  min-height: 340px;
   max-height: 520px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2202,16 +2198,7 @@ button:disabled {
   gap: 5px;
 }
 
-.embed-block-actions {
-  display: inline-flex;
-  flex: none;
-  gap: 3px;
-}
 
-.embed-block-actions .icon-button {
-  min-width: 26px;
-  min-height: 26px;
-}
 
 .composer-attachments {
   margin-top: 14px;
@@ -2449,6 +2436,11 @@ button:disabled {
 
 .composer-toolbar-links a:hover {
   color: var(--text-strong);
+}
+
+.composer-links-footer {
+  justify-content: center;
+  padding: 2px 0 6px;
 }
 
 .send-area {

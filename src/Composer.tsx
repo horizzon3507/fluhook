@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable' 
 import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
@@ -144,15 +147,6 @@ export default function Composer() {
     }
   }
 
-  const moveEmbed = (index: number, direction: -1 | 1) => {
-    const target = index + direction
-    if (target < 0 || target >= message.embeds.length) return
-    const embeds = [...message.embeds]
-    const [embed] = embeds.splice(index, 1)
-    embeds.splice(target, 0, embed)
-    update({ embeds })
-  }
-
   const insertEmbed = (index: number) => {
     if (message.embeds.length >= 10) return
     const embed = createEmbed()
@@ -160,6 +154,20 @@ export default function Composer() {
     embeds.splice(index, 0, embed)
     setOpenEmbedId(embed.id)
     update({ embeds })
+  }
+
+  const embedSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const reorderEmbeds = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const fromIndex = message.embeds.findIndex((embed) => embed.id === active.id)
+    const targetIndex = message.embeds.findIndex((embed) => embed.id === over.id)
+    if (fromIndex < 0 || targetIndex < 0) return
+    update({ embeds: arrayMove(message.embeds, fromIndex, targetIndex) })
   }
 
   const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
@@ -230,14 +238,6 @@ export default function Composer() {
           </a>
           <h1 className="sr-only">Composer de mensagem</h1>
           <div className="composer-toolbar-actions">
-            <nav className="composer-toolbar-links" aria-label="Ajuda do composer">
-              <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-              <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-            </nav>
-            <button type="button" className="small-button" onClick={(event) => {
-              event.currentTarget.focus()
-              setExportOpen(true)
-            }}>Exportar</button>
             <div className="send-area">
               <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
               {issues.length ? (
@@ -262,6 +262,10 @@ export default function Composer() {
                 <IconSend size={16} />
               </button>
             </div>
+            <button type="button" className="small-button" onClick={(event) => {
+              event.currentTarget.focus()
+              setExportOpen(true)
+            }}>Exportar</button>
           </div>
         </header>
         <ResizableWorkspace>
@@ -274,25 +278,25 @@ export default function Composer() {
                   </FieldShell>
                 </div>
 
-                {message.embeds.map((embed, index) => (
-                  <div className="embed-flow-block" key={embed.id}>
-                    <EmbedEditor
-                      embed={embed}
-                      index={index}
-                      onChange={(next) => updateEmbed(embed.id, next)}
-                      onMoveDown={() => moveEmbed(index, 1)}
-                      onMoveUp={() => moveEmbed(index, -1)}
-                      canMoveDown={index < message.embeds.length - 1}
-                      canMoveUp={index > 0}
-                      open={openEmbedId === embed.id}
-                      onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
-                      onRemove={() => {
-                        if (openEmbedId === embed.id) setOpenEmbedId(null)
-                        update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
-                      }}
-                    />
-                  </div>
-                ))}
+                <DndContext sensors={embedSensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={reorderEmbeds}>
+                  <SortableContext items={message.embeds.map((embed) => embed.id)} strategy={verticalListSortingStrategy}>
+                    {message.embeds.map((embed, index) => (
+                      <div className="embed-flow-block" key={embed.id}>
+                        <EmbedEditor
+                          embed={embed}
+                          index={index}
+                          onChange={(next) => updateEmbed(embed.id, next)}
+                          open={openEmbedId === embed.id}
+                          onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
+                          onRemove={() => {
+                            if (openEmbedId === embed.id) setOpenEmbedId(null)
+                            update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </SortableContext>
+                </DndContext>
                 <div className="flow-insert">
                   <button type="button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
                     <IconPlus size={13} /> Adicionar embed <span>({message.embeds.length}/10)</span>
@@ -351,6 +355,15 @@ export default function Composer() {
                   />
                 </FieldShell>
 
+                <div className="embed-grid">
+                  <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
+                    <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
+                  </FieldShell>
+                  <FieldShell label="Avatar por mensagem">
+                    <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
+                  </FieldShell>
+                </div>
+
                 <button type="button" className="small-button share-copy-button" onClick={copyShareLink} disabled={!shareUrl}>
                   {shareCopied ? <IconCheck size={14} /> : <IconCopy size={14} />}
                   {shareCopied ? 'link copiado' : 'copiar link vivo'}
@@ -363,18 +376,6 @@ export default function Composer() {
                 wait={message.wait}
                 hasAttachments={attachments.length > 0}
               />
-
-              <details className="panel sidebar-section-disclosure">
-                <summary>Remetente{message.username || message.avatarUrl ? ' · personalizado' : ''}</summary>
-                <div className="embed-grid">
-                  <FieldShell label="Nome por mensagem" count={message.username.length} max={80}>
-                    <TextInput value={message.username} onChange={(event) => update({ username: event.target.value })} placeholder="Nome exibido" />
-                  </FieldShell>
-                  <FieldShell label="Avatar por mensagem">
-                    <TextInput value={message.avatarUrl} onChange={(event) => update({ avatarUrl: event.target.value })} placeholder="https://…" inputMode="url" />
-                  </FieldShell>
-                </div>
-              </details>
 
               <details className="panel message-options-panel sidebar-section-disclosure">
                 <summary>Opções de envio</summary>
@@ -421,6 +422,10 @@ export default function Composer() {
                 </details>
               </details>
 
+              <nav className="composer-toolbar-links composer-links-footer" aria-label="Ajuda do composer">
+                <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+                <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+              </nav>
             </div>
           </aside>
         </ResizableWorkspace>
