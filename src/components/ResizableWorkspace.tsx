@@ -1,5 +1,4 @@
 import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { IconArrowBackUp } from '@tabler/icons-react'
 import { ResizeHandle } from './ResizeHandle'
 
 const storageKey = 'fluhook-editor-share'
@@ -46,29 +45,6 @@ export function ResizableWorkspace({ children }: { children: ReactNode }) {
 
   return (
     <section className="workspace-layout" aria-label="Editor e prévia">
-      <div className="workspace-layout-tools">
-        <label>
-          <span>editor</span>
-          <input
-            type="range"
-            aria-label="Largura do editor"
-            aria-controls="message-editor message-preview"
-            aria-valuetext={`Editor ${Math.round(share)}%, prévia ${Math.round(100 - share)}%`}
-            min={Math.ceil(minShare)}
-            max={Math.floor(maxShare)}
-            value={Math.round(share)}
-            onChange={(event) => {
-              const value = Number(event.target.value)
-              resize(value)
-              saveShare(value)
-            }}
-          />
-          <span>prévia</span>
-        </label>
-        <button type="button" className="icon-button" aria-label="Restaurar divisão dos painéis" title="Restaurar divisão dos painéis" onClick={reset}>
-          <IconArrowBackUp size={15} />
-        </button>
-      </div>
       <div ref={workspace} className="workspace" style={{ '--editor-share': `${share}fr`, '--preview-share': `${100 - share}fr` } as CSSProperties}>
         {editor}
         <ResizeHandle

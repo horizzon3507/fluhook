@@ -39,6 +39,11 @@ export function ResizeHandle({ className, label, controls, value, min, max, step
     else if (event.key === 'ArrowRight') next = value + step
     else if (event.key === 'Home') next = min
     else if (event.key === 'End') next = max
+    else if (event.key === 'Enter') {
+      event.preventDefault()
+      onReset()
+      return
+    }
     else return
     event.preventDefault()
     onChange(clamp(next))
@@ -57,7 +62,7 @@ export function ResizeHandle({ className, label, controls, value, min, max, step
       aria-valuenow={Math.round(value)}
       className={`resize-handle ${className}${dragging ? ' is-resizing' : ''}`}
       style={style}
-      title="Arraste ou use as setas para ajustar. Clique duas vezes para restaurar."
+      title="Arraste ou use as setas para ajustar. Enter ou clique duplo restaura."
       onKeyDown={onKeyDown}
       onDoubleClick={onReset}
       onPointerDown={(event) => {

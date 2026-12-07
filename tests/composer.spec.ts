@@ -29,10 +29,7 @@ test('export preserves content, names the downloaded format and returns focus', 
 
 test('collapsed settings and embed details retain payload and ordering', async ({ page }) => {
   await page.goto('/app')
-  const sender = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Remetente/ }) }).first()
-  await sender.locator(':scope > summary').click()
-  await sender.getByLabel('Nome por mensagem', { exact: false }).fill('Equipe')
-  await sender.locator(':scope > summary').click()
+  await page.getByLabel('Nome por mensagem', { exact: false }).fill('Equipe')
 
   const first = page.locator('.embed-card').first()
   await first.locator(':scope > summary').click()
@@ -48,7 +45,11 @@ test('collapsed settings and embed details retain payload and ordering', async (
   await page.getByRole('button', { name: /Adicionar embed/ }).click()
   const added = page.locator('.embed-card').last()
   await added.getByLabel(/^Título/).fill('Segundo embed')
-  await added.getByRole('button', { name: 'Mover embed para cima' }).click()
+  await added.locator(':scope > summary').click()
+  const grip = added.getByRole('button', { name: /Arrastar embed \d+ para reordenar/ })
+  await grip.focus()
+  await page.keyboard.press('ArrowUp')
+  await page.waitForTimeout(200)
   await page.getByRole('button', { name: 'Exportar', exact: true }).click()
   const payload = JSON.parse((await page.getByRole('dialog').locator('pre').textContent())!)
   expect(payload.username).toBe('Equipe')

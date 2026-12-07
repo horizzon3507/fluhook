@@ -2,7 +2,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { IconArrowDown, IconArrowUp, IconChevronDown, IconGripVertical, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconChevronDown, IconGripVertical, IconPlus, IconTrash } from '@tabler/icons-react'
 import type { EmbedState } from '../types'
 import { createField } from '../lib/payload'
 import { Checkbox } from './Checkbox'
@@ -15,10 +15,7 @@ interface EmbedEditorProps {
   index: number
   onChange: (embed: EmbedState) => void
   onRemove: () => void
-  onMoveUp: () => void
-  onMoveDown: () => void
-  canMoveUp: boolean
-  canMoveDown: boolean
+  onMoveBy: (direction: -1 | 1) => void
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -61,7 +58,8 @@ function SortableFieldRow({ field, fieldIndex, onPatch, onRemove }: SortableFiel
   )
 }
 
-export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMoveDown, canMoveUp, canMoveDown, open, onOpenChange }: EmbedEditorProps) {
+export function EmbedEditor({ embed, index, onChange, onRemove, onMoveBy, open, onOpenChange }: EmbedEditorProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: embed.id })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -84,26 +82,35 @@ export function EmbedEditor({ embed, index, onChange, onRemove, onMoveUp, onMove
   }
 
   return (
-    <details className="embed-card" open={open} onToggle={(event) => onOpenChange(event.currentTarget.open)}>
+    <details
+      ref={setNodeRef}
+      className={isDragging ? 'embed-card dragging' : 'embed-card'}
+      style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 3 : undefined }}
+      open={open}
+      onToggle={(event) => onOpenChange(event.currentTarget.open)}
+    >
       <summary>
-        <span className="embed-color-dot" style={{ backgroundColor: embed.color || '#6777f2' }} />
+        <button
+          type="button"
+          className="embed-drag-handle"
+          {...attributes}
+          {...listeners}
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveBy(event.key === 'ArrowUp' ? -1 : 1)
+          }}
+          aria-label={`Arrastar embed ${index + 1} para reordenar, ou use as setas`}
+          title="Arrastar para reordenar, ou use as setas"
+        >
+          <IconGripVertical size={15} />
+        </button>
         <span className="embed-summary-title">{embed.title.trim() || `Embed ${index + 1}`}</span>
-        <span className="embed-block-actions">
-          <button type="button" className="icon-button" disabled={!canMoveUp} onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            onMoveUp()
-          }} aria-label="Mover embed para cima">
-            <IconArrowUp size={15} />
-          </button>
-          <button type="button" className="icon-button" disabled={!canMoveDown} onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            onMoveDown()
-          }} aria-label="Mover embed para baixo">
-            <IconArrowDown size={15} />
-          </button>
-        </span>
         <span className="embed-chevron" aria-hidden="true"><IconChevronDown size={15} /></span>
         <button type="button" className="icon-button danger" onClick={(event) => {
           event.preventDefault()
