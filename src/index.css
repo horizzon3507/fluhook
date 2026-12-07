@@ -341,8 +341,7 @@ button:disabled {
 
 .panel,
 .preview-panel,
-.json-panel,
-.send-panel {
+.json-panel {
   border: 1px solid transparent;
   border-radius: 18px;
   background: linear-gradient(180deg, var(--surface-1), color-mix(in oklch, var(--surface-1), black 4%));
@@ -1517,52 +1516,6 @@ button:disabled {
   line-height: 1.5;
 }
 
-.send-panel {
-  display: grid;
-  gap: 10px;
-  padding: 13px;
-}
-
-.issue-list {
-  display: grid;
-  gap: 6px;
-}
-
-.issue,
-.ready-line,
-.send-status {
-  display: flex;
-  align-items: start;
-  gap: 7px;
-  font-size: .78rem;
-  line-height: 1.35;
-}
-
-.issue,
-.send-status.error {
-  color: var(--danger-text);
-}
-
-.ready-line {
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in oklch, var(--success-text), transparent 70%);
-  border-radius: 8px;
-  color: color-mix(in oklch, var(--success-text), white 8%);
-  background: linear-gradient(180deg, color-mix(in oklch, var(--success-text), transparent 91%), color-mix(in oklch, var(--success-text), transparent 95%));
-  font-weight: 650;
-}
-
-.ready-line svg {
-  flex: 0 0 auto;
-  color: var(--success-text);
-}
-
-.send-status.success {
-  color: var(--success-text);
-}
-
 .send-button {
   min-height: 43px;
   justify-content: space-between;
@@ -2471,26 +2424,60 @@ button:disabled {
 }
 
 .composer-toolbar { margin-bottom: 24px; }
-.composer-title { min-width: 0; margin-inline-end: auto; }
-.composer-title > span { color: var(--text-muted); font-size: .78rem; }
-.composer-title h1 { margin: 4px 0 0; font-size: 1.4rem; overflow-wrap: anywhere; }
-.composer-toolbar-actions { flex: none; }
-.composer-help { position: relative; color: var(--text-copy); font-size: .8rem; }
-.composer-help summary { cursor: pointer; }
-.composer-help nav {
+
+.sr-only {
   position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + 12px);
-  z-index: 40;
-  display: grid;
-  gap: 14px;
-  min-width: 170px;
-  padding: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: var(--surface-1);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-.composer-help a { color: var(--text-copy); }
+
+.composer-toolbar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.composer-toolbar-links a {
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.composer-toolbar-links a:hover {
+  color: var(--text-strong);
+}
+
+.send-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.send-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 260px;
+  overflow: hidden;
+  font-size: .74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send-feedback.error { color: var(--danger-text); }
+.send-feedback.success { color: var(--success-text); }
+
+.send-area .send-button {
+  min-height: 34px;
+  padding: 6px 11px 6px 13px;
+  font-size: .82rem;
+}
+.composer-toolbar-actions { flex: none; }
 
 .composer-dialog {
   width: min(780px, calc(100vw - 32px));

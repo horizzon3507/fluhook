@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { IconAlertTriangle, IconCheck, IconCircleCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
 import { EmbedEditor } from './components/EmbedEditor'
 import { FieldShell, TextArea, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
@@ -228,22 +228,29 @@ export default function Composer() {
             <span className="brand-mark"><LogoMark /></span>
             <span>fluhook</span>
           </a>
-          <div className="composer-title">
-            <span>Composer</span>
-            <h1>Mensagem</h1>
-          </div>
+          <h1 className="sr-only">Composer de mensagem</h1>
           <div className="composer-toolbar-actions">
-            <details className="composer-help">
-              <summary>Ajuda</summary>
-              <nav aria-label="Ajuda do composer">
-                <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-                <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-              </nav>
-            </details>
+            <nav className="composer-toolbar-links" aria-label="Ajuda do composer">
+              <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
+              <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
+            </nav>
             <button type="button" className="small-button" onClick={(event) => {
               event.currentTarget.focus()
               setExportOpen(true)
             }}>Exportar</button>
+            <div className="send-area">
+              {issues.length ? (
+                <span className="send-feedback error" role="status" title={issues.map((issue) => issue.message).join('\n')}>
+                  <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
+                </span>
+              ) : null}
+              {sendState.kind === 'success' ? <span className="send-feedback success" role="status" title={sendState.detail}>{sendState.detail}</span> : null}
+              {sendState.kind === 'error' ? <span className="send-feedback error" role="alert" title={sendState.detail}>falha ao enviar</span> : null}
+              <button type="button" className="send-button" onClick={send} disabled={!canSend}>
+                {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
+                <IconSend size={16} />
+              </button>
+            </div>
           </div>
         </header>
         <ResizableWorkspace>
@@ -310,13 +317,6 @@ export default function Composer() {
           <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
             <div className="sticky-stack">
               <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
-              <JsonPanel
-                json={built.json}
-                webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-                wait={message.wait}
-                hasAttachments={attachments.length > 0}
-              />
-
               <section className="panel target-panel">
                 <div className="panel-heading">
                   <div>
@@ -345,6 +345,13 @@ export default function Composer() {
                   {shareCopied ? 'link copiado' : 'copiar link vivo'}
                 </button>
               </section>
+
+              <JsonPanel
+                json={built.json}
+                webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
+                wait={message.wait}
+                hasAttachments={attachments.length > 0}
+              />
 
               <details className="panel sidebar-section-disclosure">
                 <summary>Remetente{message.username || message.avatarUrl ? ' · personalizado' : ''}</summary>
@@ -403,26 +410,6 @@ export default function Composer() {
                 </details>
               </details>
 
-              <section className="send-panel">
-                {issues.length ? (
-                  <div className="issue-list" aria-live="polite">
-                    {issues.slice(0, 5).map((issue) => (
-                      <div className="issue" key={`${issue.path}-${issue.message}`}>
-                        <IconAlertTriangle size={14} /> {issue.message}
-                      </div>
-                    ))}
-                    {issues.length > 5 ? <span className="empty-note">+{issues.length - 5} validações</span> : null}
-                  </div>
-                ) : (
-                  <div className="ready-line"><IconCircleCheck size={16} /> <span>payload válido</span></div>
-                )}
-                <button type="button" className="send-button" onClick={send} disabled={!canSend}>
-                  {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
-                  <IconSend size={17} />
-                </button>
-                {sendState.kind === 'success' ? <p className="send-status success">{sendState.detail} · HTTP {sendState.status}</p> : null}
-                {sendState.kind === 'error' ? <p className="send-status error">{sendState.detail}</p> : null}
-              </section>
             </div>
           </aside>
         </ResizableWorkspace>
