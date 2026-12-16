@@ -231,7 +231,17 @@ export default function Composer() {
 
   const loadExample = () => {
     const example = initialMessage()
-    setMessage((current) => ({ ...example, webhookUrl: current.webhookUrl }))
+    setMessage((current) => ({
+      ...example,
+      webhookUrl: current.webhookUrl,
+      username: current.username,
+      avatarUrl: current.avatarUrl,
+      wait: current.wait,
+      mentions: current.mentions,
+      threadId: current.threadId,
+      threadName: current.threadName,
+      appliedTags: current.appliedTags,
+    }))
     setAttachments([])
     setSendState({ kind: 'idle' })
   }
