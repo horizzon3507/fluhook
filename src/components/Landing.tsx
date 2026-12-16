@@ -7,8 +7,8 @@ const features = [
   {
     category: 'composição',
     icon: IconEye,
-    title: 'Preview antes do envio',
-    text: 'Veja texto, embeds, menções e anexos em uma prévia próxima do chat antes de publicar.',
+    title: 'Canvas antes do envio',
+    text: 'Edite texto, embeds, campos e anexos diretamente em um canvas próximo do chat antes de publicar.',
   },
   {
     category: 'validação',
@@ -33,7 +33,7 @@ const steps = [
   {
     number: '02',
     title: 'Compor',
-    text: 'Monte a mensagem, anexe arquivos e confira o preview junto do payload.',
+    text: 'Monte a mensagem no canvas, anexe arquivos e confira o payload reagindo a cada edição.',
   },
   {
     number: '03',
@@ -61,7 +61,7 @@ export default function Landing() {
         <div className="landing-copy">
           <h1>Webhooks claros antes mesmo de chegar ao Fluxer.</h1>
           <p>
-            Componha mensagens, embeds e anexos com preview fiel, valide o payload localmente e envie direto para a instância — sem backend e sem adivinhação.
+            Componha mensagens, embeds e anexos em um canvas editável, valide o payload localmente e envie direto para a instância — sem backend e sem adivinhação.
           </p>
           <div className="landing-actions">
             <a className="landing-primary" href={composerHref()}>
@@ -80,7 +80,7 @@ export default function Landing() {
         <div className="landing-preview" aria-label="Exemplo visual de mensagem">
           <div className="landing-preview-topbar">
             <span>#deploys</span>
-            <small>preview ao vivo</small>
+            <small>canvas ao vivo</small>
           </div>
           <div className="landing-message-card">
             <div className="landing-avatar">f</div>
