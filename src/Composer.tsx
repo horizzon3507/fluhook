@@ -1,20 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
-import { EmbedEditor } from './components/EmbedEditor'
-import { FieldShell, TextArea, TextInput } from './components/Field'
+import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconSend } from '@tabler/icons-react'
+import { FieldShell, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
-import { Dialog } from './components/Dialog'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
-import { Preview } from './components/Preview'
+import { MessageCanvas } from './components/MessageCanvas'
 import { ResizableWorkspace } from './components/ResizableWorkspace'
 import {
   buildPayload,
   createEmbed,
   createSendBody,
+  emptyMessage,
   initialMessage,
   normalizeWebhookUrl,
   webhookTargetIssue,
@@ -23,7 +19,7 @@ import {
 import { landingHref } from './lib/routes'
 import { loadLegacySecureDraft, storedAttachmentToFile } from './lib/legacyDraft'
 import { absoluteShareUrl, decodeShareState, encodeShareState, shareHash } from './lib/shareLink'
-import type { AttachmentState, MentionParse, MessageState, PreviewTheme } from './types'
+import type { AttachmentState, EmbedState, MentionParse, MessageState, PreviewTheme } from './types'
 
 type SendState =
   | { kind: 'idle' }
@@ -46,9 +42,7 @@ export default function Composer() {
   const [attachments, setAttachmentsState] = useState<AttachmentState[]>(() => initialSharedState?.attachments ?? [])
   const [stateReady, setStateReady] = useState(() => Boolean(initialSharedState))
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
-  const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(() => initialSharedState?.previewTheme ?? 'dark')
-  const [exportOpen, setExportOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [shareCopied, setShareCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -63,6 +57,7 @@ export default function Composer() {
     ...(targetIssue ? [{ path: 'webhook_url', message: targetIssue }] : []),
     ...built.issues,
   ]
+  const canvasIssues = built.issues
   const canSend = issues.length === 0 && sendState.kind !== 'sending'
 
   useEffect(() => {
@@ -152,29 +147,23 @@ export default function Composer() {
     const embed = createEmbed()
     const embeds = [...message.embeds]
     embeds.splice(index, 0, embed)
-    setOpenEmbedId(embed.id)
     update({ embeds })
   }
 
-  const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
-
-  const moveEmbed = (index: number, direction: -1 | 1) => {
-    const target = index + direction
-    if (target < 0 || target >= message.embeds.length) return
-    update({ embeds: arrayMove(message.embeds, index, target) })
-  }
-
-  const reorderEmbeds = (event: DragEndEvent) => {
-    const { active, over } = event
-    if (!over || active.id === over.id) return
-    const fromIndex = message.embeds.findIndex((embed) => embed.id === active.id)
-    const targetIndex = message.embeds.findIndex((embed) => embed.id === over.id)
-    if (fromIndex < 0 || targetIndex < 0) return
-    update({ embeds: arrayMove(message.embeds, fromIndex, targetIndex) })
-  }
-
-  const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
+  const updateEmbed = (embedId: string, embed: EmbedState) => {
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
+  }
+
+  const removeEmbed = (embedId: string) => {
+    update({ embeds: message.embeds.filter((item) => item.id !== embedId) })
+  }
+
+  const patchAttachment = (id: string, patch: Partial<AttachmentState>) => {
+    setAttachments((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item))
+  }
+
+  const removeAttachment = (id: string) => {
+    setAttachments((current) => current.filter((item) => item.id !== id))
   }
 
   const openFilePicker = () => {
@@ -224,16 +213,33 @@ export default function Composer() {
     }
   }
 
-  const reset = () => {
-    setMessage(initialMessage())
+  const clearCanvas = () => {
+    setMessage((current) => ({
+      ...emptyMessage(),
+      webhookUrl: current.webhookUrl,
+      username: current.username,
+      avatarUrl: current.avatarUrl,
+      wait: current.wait,
+      mentions: current.mentions,
+      threadId: current.threadId,
+      threadName: current.threadName,
+      appliedTags: current.appliedTags,
+    }))
     setAttachments([])
     setSendState({ kind: 'idle' })
-    setOpenEmbedId(null)
+  }
+
+  const loadExample = () => {
+    const example = initialMessage()
+    setMessage((current) => ({ ...example, webhookUrl: current.webhookUrl }))
+    setAttachments([])
+    setSendState({ kind: 'idle' })
   }
 
   return (
     <main className="app-shell">
-      <div className="composer-main">
+      <div className="composer-main canvas-composer">
+        <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
         <header className="composer-toolbar">
           <a className="landing-brand" href={landingHref()} aria-label="fluhook">
             <span className="brand-mark"><LogoMark /></span>
@@ -241,6 +247,10 @@ export default function Composer() {
           </a>
           <h1 className="sr-only">Composer de mensagem</h1>
           <div className="composer-toolbar-actions">
+            <button type="button" className="small-button subtle" onClick={loadExample}>exemplo</button>
+            <button type="button" className="small-button subtle" onClick={clearCanvas}>
+              <IconEraser size={14} /> limpar
+            </button>
             <div className="send-area">
               <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
               {issues.length ? (
@@ -265,94 +275,37 @@ export default function Composer() {
                 <IconSend size={16} />
               </button>
             </div>
-            <button type="button" className="small-button" onClick={(event) => {
-              event.currentTarget.focus()
-              setExportOpen(true)
-            }}>Exportar</button>
           </div>
         </header>
+
         <ResizableWorkspace>
-          <div id="message-editor" className="editor-column">
-            <section className="panel message-flow-panel" aria-label="Mensagem">
-              <div className="block-flow" aria-label="Blocos da mensagem">
-                <div className="message-text-block">
-                  <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown do Fluxer aparece na prévia: links, emoji, headings, listas, citações, subtexto e código.">
-                    <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
-                  </FieldShell>
-                </div>
-
-                <DndContext
-                    sensors={embedSensors}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis]}
-                    onDragEnd={reorderEmbeds}
-                    accessibility={{
-                      screenReaderInstructions: {
-                        draggable: 'Para reordenar com o teclado, use as setas para cima ou para baixo. Com o mouse, arraste o item.',
-                      },
-                    }}
-                  >
-                  <SortableContext items={message.embeds.map((embed) => embed.id)} strategy={verticalListSortingStrategy}>
-                    {message.embeds.map((embed, index) => (
-                      <div className="embed-flow-block" key={embed.id}>
-                        <EmbedEditor
-                          embed={embed}
-                          index={index}
-                          onChange={(next) => updateEmbed(embed.id, next)}
-                          onMoveBy={(direction) => moveEmbed(index, direction)}
-                          open={openEmbedId === embed.id}
-                          onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
-                          onRemove={() => {
-                            if (openEmbedId === embed.id) setOpenEmbedId(null)
-                            update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </SortableContext>
-                </DndContext>
-                <div className="flow-insert">
-                  <button type="button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
-                    <IconPlus size={13} /> Adicionar embed <span>({message.embeds.length}/10)</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="attachment-editor composer-attachments">
-                <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-                <div className="attachment-toolbar">
-                  <button type="button" className="small-button" onClick={openFilePicker}>
-                    <IconPaperclip size={14} /> anexar arquivos
-                  </button>
-                  <span>{attachments.length ? `${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : 'opcionais'}</span>
-                </div>
-                {attachments.map((attachment) => (
-                  <div className="file-row" key={attachment.id}>
-                    <span>{attachment.file.name}</span>
-                    <TextInput
-                      value={attachment.description}
-                      onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
-                      placeholder="texto alternativo"
-                    />
-                    <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
-                      remover
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
+          <div id="message-editor" className="editor-column canvas-editor-column">
+            <MessageCanvas
+              message={message}
+              attachments={attachments}
+              issues={canvasIssues}
+              theme={previewTheme}
+              onThemeChange={setPreviewTheme}
+              onMessagePatch={update}
+              onEmbedsChange={(embeds) => update({ embeds })}
+              onEmbedChange={updateEmbed}
+              onEmbedRemove={removeEmbed}
+              onInsertEmbed={insertEmbed}
+              onPickFiles={openFilePicker}
+              onAttachmentPatch={patchAttachment}
+              onAttachmentRemove={removeAttachment}
+            />
           </div>
 
-          <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
+          <aside id="message-preview" className="preview-column utility-column" aria-label="Ferramentas do webhook">
             <div className="sticky-stack">
-              <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
               <section className="panel target-panel">
                 <div className="panel-heading">
                   <div>
                     <h2>Destino</h2>
                   </div>
-                  <button type="button" className="small-button subtle" onClick={reset}>
-                    <IconEraser size={14} /> limpar
+                  <button type="button" className="small-button subtle" onClick={openFilePicker}>
+                    <IconPaperclip size={14} /> anexar
                   </button>
                 </div>
 
@@ -443,15 +396,6 @@ export default function Composer() {
             </div>
           </aside>
         </ResizableWorkspace>
-
-        <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Exportar mensagem">
-          <JsonPanel
-            json={built.json}
-            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-            wait={message.wait}
-            hasAttachments={attachments.length > 0}
-          />
-        </Dialog>
       </div>
     </main>
   )
