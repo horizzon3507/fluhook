@@ -2799,7 +2799,10 @@ button:disabled {
 .visual-field {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: auto minmax(72px, .72fr) minmax(120px, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'grip name inline remove'
+    'grip value value value';
   align-items: start;
   gap: 4px;
   min-width: 0;
@@ -2813,6 +2816,7 @@ button:disabled {
 }
 
 .visual-field input {
+  grid-area: name;
   border-radius: 5px;
   padding: 3px 4px;
   color: var(--pv-text-primary);
@@ -2821,6 +2825,7 @@ button:disabled {
 }
 
 .visual-field textarea {
+  grid-area: value;
   min-height: 25px;
   border-radius: 5px;
   padding: 3px 4px;
@@ -2829,12 +2834,18 @@ button:disabled {
   resize: vertical;
 }
 
+.visual-field > .canvas-icon-button {
+  grid-area: remove;
+}
+
 .field-grip {
+  grid-area: grip;
   width: 18px;
   height: 22px;
 }
 
 .inline-toggle {
+  grid-area: inline;
   min-height: 22px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -2999,7 +3010,7 @@ button:disabled {
   }
 }
 
-@container message-editor (max-width: 680px) {
+@container message-editor (max-width: 520px) {
   .visual-fields,
   .context-grid.three {
     grid-template-columns: minmax(0, 1fr);
