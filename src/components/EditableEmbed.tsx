@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { restrictToParentElement } from '@dnd-kit/modifiers'
+import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
   IconChevronDown,
@@ -243,8 +243,8 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
         <InlineIssues issues={descriptionIssues} />
 
         {embed.fields.length ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={reorderFields}>
-            <SortableContext items={embed.fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToParentElement]} onDragEnd={reorderFields}>
+            <SortableContext items={embed.fields.map((field) => field.id)} strategy={rectSortingStrategy}>
               <div className="visual-fields">
                 {embed.fields.map((field, fieldIndex) => (
                   <SortableVisualField
