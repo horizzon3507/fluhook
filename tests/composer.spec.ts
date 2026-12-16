@@ -66,3 +66,41 @@ test('clear keeps the webhook target and example restores the guided content', a
   await expect(page.getByLabel('Texto da mensagem')).toContainText('olá do fluhook')
   await expect(page.locator('.canvas-embed')).toHaveCount(1)
 })
+
+test('blank markdown keeps focus, inline fields drag horizontally and bottom popover fits', async ({ page }) => {
+  await page.goto('/app')
+  await page.getByRole('button', { name: /limpar/ }).click()
+  const text = page.getByLabel('Texto da mensagem')
+  await text.click()
+  await text.pressSequentially('abc')
+  await expect(text).toHaveValue('abc')
+
+  await page.getByRole('button', { name: 'exemplo', exact: true }).click()
+  const first = page.locator('.canvas-embed').first()
+  const firstField = first.locator('.visual-field').nth(0)
+  const secondField = first.locator('.visual-field').nth(1)
+  const grip = firstField.getByRole('button', { name: /Arrastar campo 1/ })
+  const gripBox = (await grip.boundingBox())!
+  const targetBox = (await secondField.boundingBox())!
+  await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 14 })
+  await page.mouse.up()
+  await page.waitForTimeout(150)
+
+  const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].fields.map((field: { name: string }) => field.name)).toEqual(['Duração', 'Ambiente'])
+
+  for (let index = 0; index < 5; index += 1) {
+    await page.locator('.canvas-insert-row button').filter({ hasText: 'embed' }).last().click()
+  }
+  const bottomEmbed = page.locator('.canvas-embed').last()
+  await bottomEmbed.scrollIntoViewIfNeeded()
+  await bottomEmbed.getByRole('button', { name: /Configurar embed 6/ }).click()
+  const menu = bottomEmbed.locator('.embed-context-menu')
+  await expect(menu).toBeVisible()
+  const menuBox = (await menu.boundingBox())!
+  const canvasBox = (await page.locator('.chat-canvas').boundingBox())!
+  expect(menuBox.y).toBeGreaterThanOrEqual(canvasBox.y)
+  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(canvasBox.y + canvasBox.height)
+})
