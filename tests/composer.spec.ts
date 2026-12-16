@@ -19,6 +19,9 @@ test('canvas edits update payload and downloaded JSON', async ({ page }) => {
   const payload = JSON.parse(await readFile((await file.path())!, 'utf8'))
   expect(payload.content).toBe('Mensagem de teste **sem envio**')
   await expect(text).toHaveValue('Mensagem de teste **sem envio**')
+
+  await page.getByLabel(/Título do embed 1/).fill('t'.repeat(257))
+  await expect(page.locator('.canvas-embed').first().locator('.inline-issues')).toContainText('Título do embed passa de 256 caracteres')
 })
 
 test('contextual embed settings, insertion and ordering update the payload', async ({ page }) => {
