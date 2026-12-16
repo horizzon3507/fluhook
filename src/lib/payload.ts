@@ -38,16 +38,23 @@ export const createField = () => ({
   inline: false,
 })
 
-export const initialMessage = (): MessageState => ({
+export const emptyMessage = (): MessageState => ({
   webhookUrl: '',
-  content: 'olá do **fluhook**',
-  username: 'fluhook',
+  content: '',
+  username: '',
   avatarUrl: '',
   threadId: '',
   threadName: '',
   appliedTags: '',
   wait: true,
   mentions: [],
+  embeds: [],
+})
+
+export const initialMessage = (): MessageState => ({
+  ...emptyMessage(),
+  content: 'olá do **fluhook**',
+  username: 'fluhook',
   embeds: [
     {
       ...createEmbed(),
