@@ -13,6 +13,8 @@ interface SharedAttachment {
   lastModified: number
   description: string
   data: string
+  embedId?: string
+  mediaKey?: 'imageUrl' | 'thumbnailUrl'
 }
 
 interface SharedState {
@@ -120,6 +122,8 @@ const serializeAttachment = async (attachment: AttachmentState): Promise<SharedA
     lastModified: attachment.file.lastModified,
     description: attachment.description,
     data: cached.data,
+    ...(attachment.embedId ? { embedId: attachment.embedId } : {}),
+    ...(attachment.mediaKey ? { mediaKey: attachment.mediaKey } : {}),
   }
 }
 
@@ -161,6 +165,8 @@ export function decodeShareState(hash = window.location.hash): DecodedShareState
           type: typeof attachment.type === 'string' ? attachment.type : '',
           lastModified: typeof attachment.lastModified === 'number' ? attachment.lastModified : Date.now(),
         }),
+        ...(typeof attachment.embedId === 'string' ? { embedId: attachment.embedId } : {}),
+        ...(attachment.mediaKey === 'imageUrl' || attachment.mediaKey === 'thumbnailUrl' ? { mediaKey: attachment.mediaKey } : {}),
       }))
 
     return {

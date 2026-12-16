@@ -33,6 +33,7 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
   { value: 'everyone', label: '@everyone/@here' },
 ]
 
+const mediaKeys: Array<'imageUrl' | 'thumbnailUrl'> = ['imageUrl', 'thumbnailUrl']
 const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
 const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
@@ -162,11 +163,24 @@ export default function Composer() {
     update({ embeds })
   }
 
+  const removeAutoMediaAttachments = (embedId: string, keys: Array<'imageUrl' | 'thumbnailUrl'> = mediaKeys) => {
+    setAttachments((current) => current.filter((item) => !(
+      item.embedId === embedId
+      && (item.mediaKey === 'imageUrl' || item.mediaKey === 'thumbnailUrl')
+      && keys.includes(item.mediaKey)
+    )))
+  }
+
   const updateEmbed = (embedId: string, embed: EmbedState) => {
+    const previous = message.embeds.find((item) => item.id === embedId)
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
+    if (!previous) return
+    const detachedKeys = mediaKeys.filter((key) => previous[key] !== embed[key] && previous[key].trim().startsWith('attachment://'))
+    if (detachedKeys.length) removeAutoMediaAttachments(embedId, detachedKeys)
   }
 
   const removeEmbed = (embedId: string) => {
+    removeAutoMediaAttachments(embedId)
     update({ embeds: message.embeds.filter((item) => item.id !== embedId) })
   }
 
@@ -175,7 +189,18 @@ export default function Composer() {
   }
 
   const removeAttachment = (id: string) => {
+    const attachment = attachments.find((item) => item.id === id)
     setAttachments((current) => current.filter((item) => item.id !== id))
+    if (!attachment) return
+    const reference = `attachment://${attachment.file.name}`
+    setMessage((current) => ({
+      ...current,
+      embeds: current.embeds.map((embed) => ({
+        ...embed,
+        imageUrl: embed.imageUrl.trim() === reference ? '' : embed.imageUrl,
+        thumbnailUrl: embed.thumbnailUrl.trim() === reference ? '' : embed.thumbnailUrl,
+      })),
+    }))
   }
 
   const openFilePicker = () => {
@@ -202,7 +227,10 @@ export default function Composer() {
 
     if (target) {
       const file = files[0]
-      setAttachments((current) => [...current, { id: crypto.randomUUID(), file, description: '' }])
+      setAttachments((current) => [
+        ...current.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key)),
+        { id: crypto.randomUUID(), file, description: '', embedId: target.embedId, mediaKey: target.key },
+      ])
       setMessage((current) => ({
         ...current,
         embeds: current.embeds.map((embed) => {
