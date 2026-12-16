@@ -53,7 +53,7 @@ function SortableVisualField({ field, fieldIndex, onPatch, onRemove }: SortableV
   return (
     <div
       ref={setNodeRef}
-      className={isDragging ? 'visual-field dragging' : field.inline ? 'visual-field inline' : 'visual-field'}
+      className={`visual-field${field.inline ? ' inline' : ''}${isDragging ? ' dragging' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 3 : undefined }}
     >
       <button
