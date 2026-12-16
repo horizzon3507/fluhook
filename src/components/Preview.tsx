@@ -462,12 +462,12 @@ function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
   })
 }
 
-function renderMarkdown(text: string) {
+export function renderMarkdown(text: string) {
   if (!text.trim()) return null
   return renderBlocks(parseMarkdownBlocks(text.split('\n')), 'md')
 }
 
-function EmbedPreview({ embed }: { embed: EmbedState }) {
+export function EmbedPreview({ embed }: { embed: EmbedState }) {
   const fields = embed.fields.filter((field) => field.name.trim() || field.value.trim())
   const hasContent = embed.title.trim() || embed.description.trim() || embed.footerText.trim() || fields.length || embed.imageUrl.trim()
   if (!hasContent) return null
