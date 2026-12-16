@@ -1,4 +1,4 @@
-import { createEmbed, createField, initialMessage } from './payload'
+import { attachmentUploadName, createEmbed, createField, initialMessage } from './payload'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
 
 const encoder = new TextEncoder()
@@ -13,6 +13,7 @@ interface SharedAttachment {
   lastModified: number
   description: string
   data: string
+  uploadName?: string
   embedId?: string
   mediaKey?: 'imageUrl' | 'thumbnailUrl'
 }
@@ -122,6 +123,7 @@ const serializeAttachment = async (attachment: AttachmentState): Promise<SharedA
     lastModified: attachment.file.lastModified,
     description: attachment.description,
     data: cached.data,
+    uploadName: attachmentUploadName(attachment),
     ...(attachment.embedId ? { embedId: attachment.embedId } : {}),
     ...(attachment.mediaKey ? { mediaKey: attachment.mediaKey } : {}),
   }
@@ -165,6 +167,7 @@ export function decodeShareState(hash = window.location.hash): DecodedShareState
           type: typeof attachment.type === 'string' ? attachment.type : '',
           lastModified: typeof attachment.lastModified === 'number' ? attachment.lastModified : Date.now(),
         }),
+        ...(typeof attachment.uploadName === 'string' ? { uploadName: attachment.uploadName } : {}),
         ...(typeof attachment.embedId === 'string' ? { embedId: attachment.embedId } : {}),
         ...(attachment.mediaKey === 'imageUrl' || attachment.mediaKey === 'thumbnailUrl' ? { mediaKey: attachment.mediaKey } : {}),
       }))

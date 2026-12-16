@@ -3,6 +3,7 @@ import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type D
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { IconHash, IconPaperclip, IconPlus, IconTrash } from '@tabler/icons-react'
+import { attachmentUploadName } from '../lib/payload'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme, ValidationIssue } from '../types'
 import { Dropdown } from './Dropdown'
 import { EditableEmbed } from './EditableEmbed'
@@ -82,7 +83,7 @@ export function MessageCanvas({
 }: MessageCanvasProps) {
   const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
   const attachmentPreviewUrls = useMemo(
-    () => new Map<string, string>(attachments.map((attachment) => [`attachment://${attachment.file.name}`, URL.createObjectURL(attachment.file)])),
+    () => new Map<string, string>(attachments.map((attachment) => [`attachment://${attachmentUploadName(attachment)}`, URL.createObjectURL(attachment.file)])),
     [attachments]
   )
   useEffect(() => () => {
@@ -149,7 +150,7 @@ export function MessageCanvas({
                   <div className="canvas-attachment" key={attachment.id}>
                     <div className="attachment-file-chip">
                       <IconPaperclip size={14} />
-                      <span>{attachment.file.name}</span>
+                      <span>{attachmentUploadName(attachment)}</span>
                       <small>{Math.max(1, Math.ceil(attachment.file.size / 1024))} KB</small>
                     </div>
                     <input
@@ -158,7 +159,7 @@ export function MessageCanvas({
                       placeholder="texto alternativo"
                       aria-label={`Texto alternativo do anexo ${index + 1}`}
                     />
-                    <button type="button" className="canvas-icon-button danger" onClick={() => onAttachmentRemove(attachment.id)} aria-label={`Remover ${attachment.file.name}`}>
+                    <button type="button" className="canvas-icon-button danger" onClick={() => onAttachmentRemove(attachment.id)} aria-label={`Remover ${attachmentUploadName(attachment)}`}>
                       <IconTrash size={14} />
                     </button>
                   </div>

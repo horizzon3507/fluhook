@@ -7,6 +7,7 @@ interface JsonPanelProps {
   webhookUrl: string
   wait: boolean
   hasAttachments: boolean
+  attachmentSources: Record<string, string>
 }
 
 const formatLabels: Record<CodeFormat, string> = {
@@ -16,12 +17,12 @@ const formatLabels: Record<CodeFormat, string> = {
   fluxerpy: 'fluxer.py',
 }
 
-export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelProps) {
+export function JsonPanel({ json, webhookUrl, wait, hasAttachments, attachmentSources }: JsonPanelProps) {
   const [copied, setCopied] = useState(false)
   const [format, setFormat] = useState<CodeFormat>('json')
   const output = useMemo(
-    () => generateCode({ format, json, webhookUrl, wait, hasAttachments }),
-    [format, hasAttachments, json, wait, webhookUrl],
+    () => generateCode({ format, json, webhookUrl, wait, hasAttachments, attachmentSources }),
+    [attachmentSources, format, hasAttachments, json, wait, webhookUrl],
   )
 
   const copy = async () => {

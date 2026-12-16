@@ -6,6 +6,7 @@ interface GenerateCodeOptions {
   webhookUrl: string
   wait: boolean
   hasAttachments: boolean
+  attachmentSources?: Record<string, string>
 }
 
 type Payload = Record<string, any>
@@ -90,7 +91,7 @@ const unsupportedNotes = (payload: Payload, sdk: 'js' | 'py') => {
   return notes.length ? `${notes.join('\n')}\n` : ''
 }
 
-function generateJsLike(payload: Payload, webhookUrl: string, wait: boolean, sdkImport: string) {
+function generateJsLike(payload: Payload, webhookUrl: string, wait: boolean, sdkImport: string, attachmentSources: Record<string, string>) {
   const { id, token } = webhookParts(webhookUrl)
   const hasEmbeds = Array.isArray(payload.embeds) && payload.embeds.length > 0
   const attachments = Array.isArray(payload.attachments) ? payload.attachments : []
@@ -101,7 +102,10 @@ function generateJsLike(payload: Payload, webhookUrl: string, wait: boolean, sdk
     ? `const embedData = ${jsValue(payload.embeds)}\nconst embeds = embedData.map((embed) => EmbedBuilder.from(embed))\n\n`
     : ''
   const fileSetup = hasFiles
-    ? `const files = [\n${attachments.map((attachment: Payload) => `  {\n    name: ${JSON.stringify(attachment.filename)},\n    data: readFileSync(${JSON.stringify(attachment.filename)}),\n    filename: ${JSON.stringify(attachment.filename)},\n  }`).join(',\n')},\n]\n\n`
+    ? `const files = [\n${attachments.map((attachment: Payload) => {
+      const source = attachmentSources[attachment.filename] ?? attachment.filename
+      return `  {\n    name: ${JSON.stringify(attachment.filename)},\n    data: readFileSync(${JSON.stringify(source)}),\n    filename: ${JSON.stringify(attachment.filename)},\n  }`
+    }).join(',\n')},\n]\n\n`
     : ''
   return `${unsupportedNotes(payload, 'js')}${fsImport}import { ${coreImports} } from '${sdkImport}'
 
@@ -116,7 +120,7 @@ await webhook.send(message, ${wait ? 'true' : 'false'})
 `
 }
 
-function generatePython(payload: Payload, webhookUrl: string, wait: boolean) {
+function generatePython(payload: Payload, webhookUrl: string, wait: boolean, attachmentSources: Record<string, string>) {
   const { id, token, apiBase } = webhookParts(webhookUrl)
   const attachments = Array.isArray(payload.attachments) ? payload.attachments : []
   const args: string[] = []
@@ -127,7 +131,10 @@ function generatePython(payload: Payload, webhookUrl: string, wait: boolean) {
   if (attachments.length) args.push('            files=files,')
   args.push(`            wait=${wait ? 'True' : 'False'},`)
   const fileSetup = attachments.length
-    ? `files = []\nfor attachment in ${pyValue(attachments.map((attachment: Payload) => attachment.filename), 0)}:\n    with open(attachment, 'rb') as file:\n        files.append({'filename': attachment, 'data': file.read()})\n\n`
+    ? `files = []\nfor item in ${pyValue(attachments.map((attachment: Payload) => ({
+      filename: attachment.filename,
+      source: attachmentSources[attachment.filename] ?? attachment.filename,
+    })), 0)}:\n    with open(item['source'], 'rb') as file:\n        files.append({'filename': item['filename'], 'data': file.read()})\n\n`
     : ''
 
   return `${unsupportedNotes(payload, 'py')}import asyncio
@@ -158,12 +165,12 @@ asyncio.run(main())
 `
 }
 
-export function generateCode({ format, json, webhookUrl, wait }: GenerateCodeOptions) {
+export function generateCode({ format, json, webhookUrl, wait, attachmentSources = {} }: GenerateCodeOptions) {
   if (format === 'json') return json
   const payload = parsePayload(json)
-  if (format === 'yuzuha') return generateJsLike(payload, webhookUrl, wait, 'yuzuha/sdk')
-  if (format === 'fluxerjs') return generateJsLike(payload, webhookUrl, wait, '@fluxerjs/core')
-  return generatePython(payload, webhookUrl, wait)
+  if (format === 'yuzuha') return generateJsLike(payload, webhookUrl, wait, 'yuzuha/sdk', attachmentSources)
+  if (format === 'fluxerjs') return generateJsLike(payload, webhookUrl, wait, '@fluxerjs/core', attachmentSources)
+  return generatePython(payload, webhookUrl, wait, attachmentSources)
 }
 
 export const codeFormats: Array<{ id: Exclude<CodeFormat, 'json'>; label: string; language: string }> = [

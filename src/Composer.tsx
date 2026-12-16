@@ -7,6 +7,7 @@ import LogoMark from './components/LogoMark'
 import { MessageCanvas } from './components/MessageCanvas'
 import { ResizableWorkspace } from './components/ResizableWorkspace'
 import {
+  attachmentUploadName,
   buildPayload,
   createEmbed,
   createSendBody,
@@ -47,12 +48,12 @@ const availableFileName = (name: string, taken: Set<string>) => {
   return `${base}-${suffix}${extension}`
 }
 
-const uniqueFileCopies = (files: File[], attachments: AttachmentState[]) => {
-  const taken = new Set(attachments.map((attachment) => attachment.file.name))
+const uniqueUploads = (files: File[], attachments: AttachmentState[]) => {
+  const taken = new Set(attachments.map(attachmentUploadName))
   return files.map((file) => {
-    const name = availableFileName(file.name, taken)
-    taken.add(name)
-    return name === file.name ? file : new File([file], name, { type: file.type, lastModified: file.lastModified })
+    const uploadName = availableFileName(file.name, taken)
+    taken.add(uploadName)
+    return { file, uploadName }
   })
 }
 
@@ -99,6 +100,10 @@ export default function Composer() {
   }, [])
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
+  const attachmentSources = useMemo(
+    () => Object.fromEntries(attachments.map((attachment) => [attachmentUploadName(attachment), attachment.file.name])),
+    [attachments]
+  )
   const targetIssue = webhookTargetIssue(normalizeWebhookUrl(message.webhookUrl))
   const issues = [
     ...(targetIssue ? [{ path: 'webhook_url', message: targetIssue }] : []),
@@ -206,7 +211,7 @@ export default function Composer() {
     const references = embedMediaReferences(embeds)
     setAttachments((current) => current.filter((item) => {
       if (!(item.embedId === embedId && (item.mediaKey === 'imageUrl' || item.mediaKey === 'thumbnailUrl'))) return true
-      return references.has(`attachment://${item.file.name}`)
+      return references.has(`attachment://${attachmentUploadName(item)}`)
     }))
     update({ embeds })
   }
@@ -219,7 +224,7 @@ export default function Composer() {
     const attachment = attachments.find((item) => item.id === id)
     setAttachments((current) => current.filter((item) => item.id !== id))
     if (!attachment) return
-    const reference = `attachment://${attachment.file.name}`
+    const reference = `attachment://${attachmentUploadName(attachment)}`
     setMessage((current) => ({
       ...current,
       embeds: current.embeds.map((embed) => ({
@@ -257,36 +262,37 @@ export default function Composer() {
       fileInput.current.multiple = true
     }
 
-    const selectedFiles = uniqueFileCopies(Array.from(files), attachments)
+    const selectedUploads = uniqueUploads(Array.from(files), attachments)
 
     if (target) {
-      const file = selectedFiles[0]
+      const mediaUpload = selectedUploads[0]
+      const file = mediaUpload.file
       if (!supportedEmbedMedia(file)) {
         setSendState({ kind: 'error', detail: 'Imagem do embed precisa ser PNG, JPG, JPEG, WebP ou GIF.' })
         if (fileInput.current) fileInput.current.value = ''
         return
       }
-      const extraFiles = selectedFiles.slice(1)
+      const extraUploads = selectedUploads.slice(1)
       const embeds = message.embeds.map((embed) => {
         if (embed.id !== target.embedId) return embed
         return target.key === 'imageUrl'
-          ? { ...embed, imageUrl: `attachment://${file.name}` }
-          : { ...embed, thumbnailUrl: `attachment://${file.name}` }
+          ? { ...embed, imageUrl: `attachment://${mediaUpload.uploadName}` }
+          : { ...embed, thumbnailUrl: `attachment://${mediaUpload.uploadName}` }
       })
       const references = embedMediaReferences(embeds)
       setAttachments((current) => [
         ...current.filter((item) => {
           if (!(item.embedId === target.embedId && item.mediaKey === target.key)) return true
-          return references.has(`attachment://${item.file.name}`)
+          return references.has(`attachment://${attachmentUploadName(item)}`)
         }),
-        { id: crypto.randomUUID(), file, description: '', embedId: target.embedId, mediaKey: target.key },
-        ...extraFiles.map((extraFile) => ({ id: crypto.randomUUID(), file: extraFile, description: '' })),
+        { id: crypto.randomUUID(), file, uploadName: mediaUpload.uploadName, description: '', embedId: target.embedId, mediaKey: target.key },
+        ...extraUploads.map((upload) => ({ id: crypto.randomUUID(), file: upload.file, uploadName: upload.uploadName, description: '' })),
       ])
       setMessage((current) => ({ ...current, embeds }))
     } else {
       setAttachments((current) => [
         ...current,
-        ...selectedFiles.map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
+        ...selectedUploads.map((upload) => ({ id: crypto.randomUUID(), file: upload.file, uploadName: upload.uploadName, description: '' })),
       ])
     }
     if (fileInput.current) fileInput.current.value = ''
@@ -470,6 +476,7 @@ export default function Composer() {
                 webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
                 wait={message.wait}
                 hasAttachments={attachments.length > 0}
+                attachmentSources={attachmentSources}
               />
 
               <details className="panel message-options-panel sidebar-section-disclosure">

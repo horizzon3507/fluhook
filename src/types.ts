@@ -28,6 +28,7 @@ export interface AttachmentState {
   id: string
   file: File
   description: string
+  uploadName?: string
   embedId?: string
   mediaKey?: 'imageUrl' | 'thumbnailUrl'
 }

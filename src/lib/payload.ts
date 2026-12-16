@@ -8,6 +8,8 @@ import type {
 
 export const DEFAULT_WEBHOOK_BASE = 'https://fluxer.com/api/v1/webhooks'
 
+export const attachmentUploadName = (attachment: AttachmentState) => attachment.uploadName ?? attachment.file.name
+
 const emptyEmbed: Omit<EmbedState, 'id'> = {
   title: '',
   url: '',
@@ -283,8 +285,8 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
       .map((value) => value.slice('attachment://'.length))
   )
   const hasDuplicateReferencedAttachmentNames = attachments.some((attachment, index, all) =>
-    referencedAttachmentNames.has(attachment.file.name)
-    && all.findIndex((item) => item.file.name === attachment.file.name) !== index
+    referencedAttachmentNames.has(attachmentUploadName(attachment))
+    && all.findIndex((item) => attachmentUploadName(item) === attachmentUploadName(attachment)) !== index
   )
   if (hasDuplicateReferencedAttachmentNames) {
     issues.push({ path: 'attachments', message: 'Anexos referenciados por embeds precisam ter nomes únicos.' })
@@ -293,7 +295,7 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
   if (attachments.length) {
     payload.attachments = attachments.map((attachment, index) => ({
       id: index,
-      filename: attachment.file.name,
+      filename: attachmentUploadName(attachment),
       content_type: attachment.file.type || 'application/octet-stream',
       ...(attachment.description.trim() ? { description: attachment.description.trim() } : {}),
     }))
@@ -351,7 +353,7 @@ export function createSendBody(payload: Record<string, unknown>, attachments: At
   const form = new FormData()
   form.set('payload_json', JSON.stringify(payload))
   attachments.forEach((attachment, index) => {
-    form.set(`files[${index}]`, attachment.file, attachment.file.name)
+    form.set(`files[${index}]`, attachment.file, attachmentUploadName(attachment))
   })
   return { body: form, headers: undefined }
 }
