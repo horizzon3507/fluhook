@@ -187,6 +187,10 @@ test('media picker rejects unsupported images and attachment names stay unique',
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image).toBeUndefined()
   expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['mesmo.png', 'mesmo-2.png'])
+
+  await page.getByRole('button', { name: 'fluxer.js', exact: true }).click()
+  await expect(page.locator('.json-panel pre')).toContainText('readFileSync("mesmo.png")')
+  await expect(page.locator('.json-panel pre')).toContainText('readFileSync("mesmo-2.png")')
 })
 
 test('same-name media replacement keeps the original path in exported code', async ({ page }) => {
