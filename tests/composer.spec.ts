@@ -151,3 +151,29 @@ test('replacing or deleting embed media keeps attachments in sync', async ({ pag
   expect(payload.embeds[0].image).toBeUndefined()
   expect(payload.attachments).toBeUndefined()
 })
+
+test('media picker rejects unsupported images and attachment names stay unique', async ({ page }) => {
+  await page.goto('/app')
+  const first = page.locator('.canvas-embed').first()
+  const bytes = Buffer.from('teste')
+
+  const mediaChooser = page.waitForEvent('filechooser')
+  await first.getByRole('button', { name: 'imagem', exact: true }).click()
+  const mediaPicker = await mediaChooser
+  expect(await mediaPicker.element().getAttribute('accept')).toContain('.png')
+  expect(await mediaPicker.element().evaluate((input) => (input as HTMLInputElement).multiple)).toBe(false)
+  await mediaPicker.setFiles({ name: 'vetor.svg', mimeType: 'image/svg+xml', buffer: bytes })
+  await page.getByRole('alert', { name: 'falha ao enviar' }).click()
+  await expect(page.locator('.send-feedback-popover').filter({ hasText: 'PNG, JPG, JPEG, WebP ou GIF' })).toBeVisible()
+
+  const attachmentChooser = page.waitForEvent('filechooser')
+  await page.locator('.canvas-insert-row button').filter({ hasText: 'anexo' }).click()
+  await (await attachmentChooser).setFiles([
+    { name: 'mesmo.png', mimeType: 'image/png', buffer: bytes },
+    { name: 'mesmo.png', mimeType: 'image/png', buffer: bytes },
+  ])
+
+  const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].image).toBeUndefined()
+  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['mesmo.png', 'mesmo-2.png'])
+})
