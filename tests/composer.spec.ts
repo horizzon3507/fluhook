@@ -189,6 +189,30 @@ test('media picker rejects unsupported images and attachment names stay unique',
   expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['mesmo.png', 'mesmo-2.png'])
 })
 
+test('same-name media replacement keeps the original path in exported code', async ({ page }) => {
+  await page.goto('/app')
+  const first = page.locator('.canvas-embed').first()
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+
+  for (let index = 0; index < 2; index += 1) {
+    const chooser = page.waitForEvent('filechooser')
+    await first.getByRole('button', { name: 'imagem', exact: true }).click()
+    await (await chooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+  }
+
+  const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].image.url).toBe('attachment://capa-2.png')
+  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['capa-2.png'])
+
+  await page.getByRole('button', { name: 'fluxer.js', exact: true }).click()
+  await expect(page.locator('.json-panel pre')).toContainText('readFileSync("capa.png")')
+  await expect(page.locator('.json-panel pre')).toContainText('filename: "capa-2.png"')
+
+  await page.getByRole('button', { name: 'fluxer.py', exact: true }).click()
+  await expect(page.locator('.json-panel pre')).toContainText('"source": "capa.png"')
+  await expect(page.locator('.json-panel pre')).toContainText('"filename": "capa-2.png"')
+})
+
 test('restored duplicate attachment names do not block sending without embed references', async ({ page }) => {
   const data = Buffer.from('teste').toString('base64url')
   const shared = {
