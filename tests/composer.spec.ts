@@ -128,3 +128,26 @@ test('embed media buttons attach local image and thumbnail', async ({ page }) =>
   expect(payload.embeds[0].thumbnail.url).toBe('attachment://mini.png')
   expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['capa.png', 'mini.png'])
 })
+
+test('replacing or deleting embed media keeps attachments in sync', async ({ page }) => {
+  await page.goto('/app')
+  const first = page.locator('.canvas-embed').first()
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+
+  let chooser = page.waitForEvent('filechooser')
+  await first.getByRole('button', { name: 'imagem', exact: true }).click()
+  await (await chooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+
+  chooser = page.waitForEvent('filechooser')
+  await first.getByRole('button', { name: 'imagem', exact: true }).click()
+  await (await chooser).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
+
+  let payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].image.url).toBe('attachment://nova.png')
+  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['nova.png'])
+
+  await page.getByRole('button', { name: 'Remover nova.png', exact: true }).click()
+  payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].image).toBeUndefined()
+  expect(payload.attachments).toBeUndefined()
+})
