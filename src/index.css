@@ -2915,7 +2915,7 @@ button:disabled {
 
 .embed-context-menu.upward {
   top: auto;
-  bottom: calc(100% - 32px);
+  bottom: 100%;
 }
 
 .context-menu-heading {

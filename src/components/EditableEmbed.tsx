@@ -101,7 +101,10 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [authorOpen, setAuthorOpen] = useState(Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl))
   const [mediaOpen, setMediaOpen] = useState(Boolean(embed.imageUrl || embed.thumbnailUrl))
-  const [menuOpensUp, setMenuOpensUp] = useState(false)
+  const [menuPosition, setMenuPosition] = useState<{ opensUp: boolean; maxHeight: number | null }>({
+    opensUp: false,
+    maxHeight: null,
+  })
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   useClickOutside(root, settingsOpen, () => setSettingsOpen(false))
@@ -130,10 +133,17 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
     const updateDirection = () => {
       const embedRect = embedNode.getBoundingClientRect()
       const canvasRect = canvas.getBoundingClientRect()
-      const menuHeight = menuNode.offsetHeight
-      const downOverflow = Math.max(0, embedRect.top + 32 + menuHeight - (canvasRect.bottom - 8))
-      const upOverflow = Math.max(0, canvasRect.top + 8 - (embedRect.top + 32 - menuHeight))
-      setMenuOpensUp(upOverflow < downOverflow)
+      const downAvailable = Math.max(0, canvasRect.bottom - 8 - (embedRect.top + 32))
+      const upAvailable = Math.max(0, embedRect.top - (canvasRect.top + 8))
+      const opensUp = upAvailable > downAvailable
+      const sideAvailable = opensUp ? upAvailable : downAvailable
+      const maxHeight = Math.max(1, Math.min(590, window.innerHeight - 190, Math.floor(sideAvailable)))
+      menuNode.style.maxHeight = `${maxHeight}px`
+      setMenuPosition((current) =>
+        current.opensUp === opensUp && current.maxHeight === maxHeight
+          ? current
+          : { opensUp, maxHeight }
+      )
     }
 
     updateDirection()
@@ -214,7 +224,11 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
       </div>
 
       {settingsOpen ? (
-        <div ref={menu} className={menuOpensUp ? 'embed-context-menu upward' : 'embed-context-menu'}>
+        <div
+          ref={menu}
+          className={menuPosition.opensUp ? 'embed-context-menu upward' : 'embed-context-menu'}
+          style={{ maxHeight: menuPosition.maxHeight ? `${menuPosition.maxHeight}px` : undefined }}
+        >
           <div className="context-menu-heading">
             <strong>Embed {index + 1}</strong>
             <IconChevronDown size={14} />
