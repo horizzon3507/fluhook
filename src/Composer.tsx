@@ -100,10 +100,17 @@ export default function Composer() {
   }, [])
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
-  const attachmentSources = useMemo(
-    () => Object.fromEntries(attachments.map((attachment) => [attachmentUploadName(attachment), attachment.file.name])),
-    [attachments]
-  )
+  const attachmentSources = useMemo(() => {
+    const sourceCounts = new Map<string, number>()
+    attachments.forEach((attachment) => {
+      sourceCounts.set(attachment.file.name, (sourceCounts.get(attachment.file.name) ?? 0) + 1)
+    })
+    return Object.fromEntries(attachments.map((attachment) => {
+      const uploadName = attachmentUploadName(attachment)
+      const source = (sourceCounts.get(attachment.file.name) ?? 0) > 1 ? uploadName : attachment.file.name
+      return [uploadName, source]
+    }))
+  }, [attachments])
   const targetIssue = webhookTargetIssue(normalizeWebhookUrl(message.webhookUrl))
   const issues = [
     ...(targetIssue ? [{ path: 'webhook_url', message: targetIssue }] : []),
