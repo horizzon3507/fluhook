@@ -2749,6 +2749,7 @@ button:disabled {
 
 .canvas-grip {
   cursor: grab;
+  touch-action: none;
 }
 
 .canvas-grip:active {
