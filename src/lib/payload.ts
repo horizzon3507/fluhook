@@ -275,11 +275,19 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
     issues.push({ path: 'attachments', message: 'Uma mensagem aceita no máximo 10 anexos por padrão.' })
   }
 
-  const hasDuplicateAttachmentNames = attachments.some((attachment, index, all) =>
-    all.findIndex((item) => item.file.name === attachment.file.name) !== index
+  const referencedAttachmentNames = new Set(
+    message.embeds
+      .flatMap((embed) => [embed.imageUrl, embed.thumbnailUrl])
+      .map((value) => trim(value))
+      .filter((value) => value.startsWith('attachment://'))
+      .map((value) => value.slice('attachment://'.length))
   )
-  if (hasDuplicateAttachmentNames) {
-    issues.push({ path: 'attachments', message: 'Nomes de anexo precisam ser únicos para referências attachment://.' })
+  const hasDuplicateReferencedAttachmentNames = attachments.some((attachment, index, all) =>
+    referencedAttachmentNames.has(attachment.file.name)
+    && all.findIndex((item) => item.file.name === attachment.file.name) !== index
+  )
+  if (hasDuplicateReferencedAttachmentNames) {
+    issues.push({ path: 'attachments', message: 'Anexos referenciados por embeds precisam ter nomes únicos.' })
   }
 
   if (attachments.length) {
