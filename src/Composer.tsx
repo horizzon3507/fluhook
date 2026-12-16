@@ -34,6 +34,8 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
 ]
 
 const mediaKeys: Array<'imageUrl' | 'thumbnailUrl'> = ['imageUrl', 'thumbnailUrl']
+const embedMediaAccept = '.png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif'
+const supportedEmbedMedia = (file: File) => /\.(png|jpe?g|webp|gif)$/i.test(file.name)
 
 const availableFileName = (name: string, taken: Set<string>) => {
   if (!taken.has(name)) return name
@@ -79,6 +81,7 @@ export default function Composer() {
     const clearMediaTarget = () => {
       mediaTarget.current = null
       input.accept = ''
+      input.multiple = true
     }
     input.addEventListener('cancel', clearMediaTarget)
     return () => input.removeEventListener('cancel', clearMediaTarget)
@@ -227,6 +230,7 @@ export default function Composer() {
     if (!fileInput.current) return
     mediaTarget.current = null
     fileInput.current.accept = ''
+    fileInput.current.multiple = true
     fileInput.current.value = ''
     fileInput.current.click()
   }
@@ -234,7 +238,8 @@ export default function Composer() {
   const openEmbedMediaPicker = (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => {
     if (!fileInput.current) return
     mediaTarget.current = { embedId, key }
-    fileInput.current.accept = 'image/*'
+    fileInput.current.accept = embedMediaAccept
+    fileInput.current.multiple = false
     fileInput.current.value = ''
     fileInput.current.click()
   }
@@ -243,7 +248,10 @@ export default function Composer() {
     if (!files?.length) return
     const target = mediaTarget.current
     mediaTarget.current = null
-    if (fileInput.current) fileInput.current.accept = ''
+    if (fileInput.current) {
+      fileInput.current.accept = ''
+      fileInput.current.multiple = true
+    }
 
     const nameBasis = target
       ? attachments.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key))
@@ -252,9 +260,16 @@ export default function Composer() {
 
     if (target) {
       const file = selectedFiles[0]
+      if (!supportedEmbedMedia(file)) {
+        setSendState({ kind: 'error', detail: 'Imagem do embed precisa ser PNG, JPG, JPEG, WebP ou GIF.' })
+        if (fileInput.current) fileInput.current.value = ''
+        return
+      }
+      const extraFiles = selectedFiles.slice(1)
       setAttachments((current) => [
         ...current.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key)),
         { id: crypto.randomUUID(), file, description: '', embedId: target.embedId, mediaKey: target.key },
+        ...extraFiles.map((extraFile) => ({ id: crypto.randomUUID(), file: extraFile, description: '' })),
       ])
       setMessage((current) => ({
         ...current,
