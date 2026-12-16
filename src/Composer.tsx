@@ -56,6 +56,17 @@ const uniqueFileCopies = (files: File[], attachments: AttachmentState[]) => {
   })
 }
 
+const embedMediaReferences = (embeds: EmbedState[]) => {
+  const references = new Set<string>()
+  embeds.forEach((embed) => {
+    mediaKeys.forEach((key) => {
+      const value = embed[key].trim()
+      if (value.startsWith('attachment://')) references.add(value)
+    })
+  })
+  return references
+}
+
 const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
 const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
@@ -186,25 +197,18 @@ export default function Composer() {
     update({ embeds })
   }
 
-  const removeAutoMediaAttachments = (embedId: string, keys: Array<'imageUrl' | 'thumbnailUrl'> = mediaKeys) => {
-    setAttachments((current) => current.filter((item) => !(
-      item.embedId === embedId
-      && (item.mediaKey === 'imageUrl' || item.mediaKey === 'thumbnailUrl')
-      && keys.includes(item.mediaKey)
-    )))
-  }
-
   const updateEmbed = (embedId: string, embed: EmbedState) => {
-    const previous = message.embeds.find((item) => item.id === embedId)
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
-    if (!previous) return
-    const detachedKeys = mediaKeys.filter((key) => previous[key] !== embed[key] && previous[key].trim().startsWith('attachment://'))
-    if (detachedKeys.length) removeAutoMediaAttachments(embedId, detachedKeys)
   }
 
   const removeEmbed = (embedId: string) => {
-    removeAutoMediaAttachments(embedId)
-    update({ embeds: message.embeds.filter((item) => item.id !== embedId) })
+    const embeds = message.embeds.filter((item) => item.id !== embedId)
+    const references = embedMediaReferences(embeds)
+    setAttachments((current) => current.filter((item) => {
+      if (!(item.embedId === embedId && (item.mediaKey === 'imageUrl' || item.mediaKey === 'thumbnailUrl'))) return true
+      return references.has(`attachment://${item.file.name}`)
+    }))
+    update({ embeds })
   }
 
   const patchAttachment = (id: string, patch: Partial<AttachmentState>) => {
@@ -253,10 +257,7 @@ export default function Composer() {
       fileInput.current.multiple = true
     }
 
-    const nameBasis = target
-      ? attachments.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key))
-      : attachments
-    const selectedFiles = uniqueFileCopies(Array.from(files), nameBasis)
+    const selectedFiles = uniqueFileCopies(Array.from(files), attachments)
 
     if (target) {
       const file = selectedFiles[0]
@@ -266,20 +267,22 @@ export default function Composer() {
         return
       }
       const extraFiles = selectedFiles.slice(1)
+      const embeds = message.embeds.map((embed) => {
+        if (embed.id !== target.embedId) return embed
+        return target.key === 'imageUrl'
+          ? { ...embed, imageUrl: `attachment://${file.name}` }
+          : { ...embed, thumbnailUrl: `attachment://${file.name}` }
+      })
+      const references = embedMediaReferences(embeds)
       setAttachments((current) => [
-        ...current.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key)),
+        ...current.filter((item) => {
+          if (!(item.embedId === target.embedId && item.mediaKey === target.key)) return true
+          return references.has(`attachment://${item.file.name}`)
+        }),
         { id: crypto.randomUUID(), file, description: '', embedId: target.embedId, mediaKey: target.key },
         ...extraFiles.map((extraFile) => ({ id: crypto.randomUUID(), file: extraFile, description: '' })),
       ])
-      setMessage((current) => ({
-        ...current,
-        embeds: current.embeds.map((embed) => {
-          if (embed.id !== target.embedId) return embed
-          return target.key === 'imageUrl'
-            ? { ...embed, imageUrl: `attachment://${file.name}` }
-            : { ...embed, thumbnailUrl: `attachment://${file.name}` }
-        }),
-      }))
+      setMessage((current) => ({ ...current, embeds }))
     } else {
       setAttachments((current) => [
         ...current,
