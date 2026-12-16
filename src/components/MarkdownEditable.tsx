@@ -27,6 +27,7 @@ export function MarkdownEditable({ value, onChange, placeholder, ariaLabel, clas
         className={className}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onFocus={() => setEditing(true)}
         onBlur={() => setEditing(false)}
         placeholder={placeholder}
         aria-label={ariaLabel}
