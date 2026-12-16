@@ -2903,7 +2903,7 @@ button:disabled {
   top: 32px;
   inset-inline-end: 8px;
   width: min(420px, calc(100% - 16px));
-  max-height: min(590px, calc(100dvh - 96px));
+  max-height: min(590px, calc(100dvh - 190px));
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid color-mix(in oklch, var(--border-subtle), transparent 15%);
@@ -2911,6 +2911,11 @@ button:disabled {
   padding: 13px;
   background: linear-gradient(180deg, var(--surface-1), color-mix(in oklch, var(--surface-1), black 5%));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 18px 52px rgb(0 0 0 / .46);
+}
+
+.embed-context-menu.upward {
+  top: auto;
+  bottom: calc(100% - 32px);
 }
 
 .context-menu-heading {

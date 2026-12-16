@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToParentElement } from '@dnd-kit/modifiers'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
@@ -101,7 +101,9 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [authorOpen, setAuthorOpen] = useState(Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl))
   const [mediaOpen, setMediaOpen] = useState(Boolean(embed.imageUrl || embed.thumbnailUrl))
+  const [menuOpensUp, setMenuOpensUp] = useState(false)
   const root = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   useClickOutside(root, settingsOpen, () => setSettingsOpen(false))
 
   const sensors = useSensors(
@@ -117,6 +119,34 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
   useEffect(() => {
     if (embed.imageUrl || embed.thumbnailUrl) setMediaOpen(true)
   }, [embed.imageUrl, embed.thumbnailUrl])
+
+  useLayoutEffect(() => {
+    if (!settingsOpen) return
+    const embedNode = root.current
+    const menuNode = menu.current
+    const canvas = embedNode?.closest('.chat-canvas')
+    if (!embedNode || !menuNode || !canvas) return
+
+    const updateDirection = () => {
+      const embedRect = embedNode.getBoundingClientRect()
+      const canvasRect = canvas.getBoundingClientRect()
+      const menuHeight = menuNode.offsetHeight
+      const downOverflow = Math.max(0, embedRect.top + 32 + menuHeight - (canvasRect.bottom - 8))
+      const upOverflow = Math.max(0, canvasRect.top + 8 - (embedRect.top + 32 - menuHeight))
+      setMenuOpensUp(upOverflow < downOverflow)
+    }
+
+    updateDirection()
+    const resizeObserver = new ResizeObserver(updateDirection)
+    resizeObserver.observe(menuNode)
+    canvas.addEventListener('scroll', updateDirection, { passive: true })
+    window.addEventListener('resize', updateDirection)
+    return () => {
+      resizeObserver.disconnect()
+      canvas.removeEventListener('scroll', updateDirection)
+      window.removeEventListener('resize', updateDirection)
+    }
+  }, [settingsOpen])
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
     update({
@@ -184,7 +214,7 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
       </div>
 
       {settingsOpen ? (
-        <div className="embed-context-menu">
+        <div ref={menu} className={menuOpensUp ? 'embed-context-menu upward' : 'embed-context-menu'}>
           <div className="context-menu-heading">
             <strong>Embed {index + 1}</strong>
             <IconChevronDown size={14} />
