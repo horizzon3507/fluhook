@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities'
 import {
   IconChevronDown,
   IconGripVertical,
+  IconPhotoPlus,
   IconPlus,
   IconSettings,
   IconTrash,
@@ -25,6 +26,8 @@ interface EditableEmbedProps {
   onChange: (embed: EmbedState) => void
   onRemove: () => void
   onMoveBy: (direction: -1 | 1) => void
+  onPickMedia: (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => void
+  resolveMediaUrl: (source: string) => string
 }
 
 interface SortableVisualFieldProps {
@@ -96,7 +99,7 @@ function SortableVisualField({ field, fieldIndex, onPatch, onRemove }: SortableV
   )
 }
 
-export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMoveBy }: EditableEmbedProps) {
+export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMoveBy, onPickMedia, resolveMediaUrl }: EditableEmbedProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: embed.id })
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [authorOpen, setAuthorOpen] = useState(Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl))
@@ -255,8 +258,8 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
           <details className="context-section" open={mediaOpen} onToggle={(event) => setMediaOpen(event.currentTarget.open)}>
             <summary>Mídia</summary>
             <div className="context-grid">
-              <TextInput value={embed.imageUrl} onChange={(event) => update({ imageUrl: event.target.value })} placeholder="imagem https://…" inputMode="url" aria-label="Imagem do embed" />
-              <TextInput value={embed.thumbnailUrl} onChange={(event) => update({ thumbnailUrl: event.target.value })} placeholder="miniatura https://…" inputMode="url" aria-label="Miniatura do embed" />
+              <TextInput value={embed.imageUrl} onChange={(event) => update({ imageUrl: event.target.value })} placeholder="imagem https://… ou attachment://arquivo.png" inputMode="url" aria-label="Imagem do embed" />
+              <TextInput value={embed.thumbnailUrl} onChange={(event) => update({ thumbnailUrl: event.target.value })} placeholder="miniatura https://… ou attachment://arquivo.png" inputMode="url" aria-label="Miniatura do embed" />
               <TextInput value={embed.imageAlt} onChange={(event) => update({ imageAlt: event.target.value })} placeholder="alt da imagem" aria-label="Texto alternativo da imagem" />
               <TextInput value={embed.thumbnailAlt} onChange={(event) => update({ thumbnailAlt: event.target.value })} placeholder="alt da miniatura" aria-label="Texto alternativo da miniatura" />
             </div>
@@ -320,11 +323,17 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
           <button type="button" onClick={() => update({ fields: [...embed.fields, createField()] })} disabled={embed.fields.length >= 25}>
             <IconPlus size={13} /> campo <span>({embed.fields.length}/25)</span>
           </button>
+          <button type="button" onClick={() => onPickMedia(embed.id, 'imageUrl')}>
+            <IconPhotoPlus size={13} /> imagem
+          </button>
+          <button type="button" onClick={() => onPickMedia(embed.id, 'thumbnailUrl')}>
+            <IconPhotoPlus size={13} /> miniatura
+          </button>
         </div>
 
         {embed.imageUrl.trim() ? (
           <div className="preview-image-frame">
-            <img src={embed.imageUrl.replace('attachment://', '/placeholder-')} alt={embed.imageAlt || 'Imagem do embed'} />
+            <img src={resolveMediaUrl(embed.imageUrl)} alt={embed.imageAlt || 'Imagem do embed'} />
           </div>
         ) : null}
 
@@ -340,7 +349,7 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
         <InlineIssues issues={footerIssues} />
       </div>
 
-      {embed.thumbnailUrl.trim() ? <img className="preview-thumbnail" src={embed.thumbnailUrl} alt={embed.thumbnailAlt || 'Miniatura'} /> : null}
+      {embed.thumbnailUrl.trim() ? <img className="preview-thumbnail" src={resolveMediaUrl(embed.thumbnailUrl)} alt={embed.thumbnailAlt || 'Miniatura'} /> : null}
     </article>
   )
 }

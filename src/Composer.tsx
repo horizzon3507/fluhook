@@ -46,10 +46,22 @@ export default function Composer() {
   const [shareUrl, setShareUrl] = useState('')
   const [shareCopied, setShareCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  const mediaTarget = useRef<{ embedId: string; key: 'imageUrl' | 'thumbnailUrl' } | null>(null)
 
   const setAttachments = (next: AttachmentState[] | ((current: AttachmentState[]) => AttachmentState[])) => {
     setAttachmentsState((current) => typeof next === 'function' ? next(current) : next)
   }
+
+  useEffect(() => {
+    const input = fileInput.current
+    if (!input) return
+    const clearMediaTarget = () => {
+      mediaTarget.current = null
+      input.accept = ''
+    }
+    input.addEventListener('cancel', clearMediaTarget)
+    return () => input.removeEventListener('cancel', clearMediaTarget)
+  }, [])
 
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
   const targetIssue = webhookTargetIssue(normalizeWebhookUrl(message.webhookUrl))
@@ -168,16 +180,44 @@ export default function Composer() {
 
   const openFilePicker = () => {
     if (!fileInput.current) return
+    mediaTarget.current = null
+    fileInput.current.accept = ''
+    fileInput.current.value = ''
+    fileInput.current.click()
+  }
+
+  const openEmbedMediaPicker = (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => {
+    if (!fileInput.current) return
+    mediaTarget.current = { embedId, key }
+    fileInput.current.accept = 'image/*'
     fileInput.current.value = ''
     fileInput.current.click()
   }
 
   const addFiles = (files: FileList | null) => {
     if (!files?.length) return
-    setAttachments((current) => [
-      ...current,
-      ...Array.from(files).map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
-    ])
+    const target = mediaTarget.current
+    mediaTarget.current = null
+    if (fileInput.current) fileInput.current.accept = ''
+
+    if (target) {
+      const file = files[0]
+      setAttachments((current) => [...current, { id: crypto.randomUUID(), file, description: '' }])
+      setMessage((current) => ({
+        ...current,
+        embeds: current.embeds.map((embed) => {
+          if (embed.id !== target.embedId) return embed
+          return target.key === 'imageUrl'
+            ? { ...embed, imageUrl: `attachment://${file.name}` }
+            : { ...embed, thumbnailUrl: `attachment://${file.name}` }
+        }),
+      }))
+    } else {
+      setAttachments((current) => [
+        ...current,
+        ...Array.from(files).map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
+      ])
+    }
     if (fileInput.current) fileInput.current.value = ''
   }
 
@@ -249,7 +289,13 @@ export default function Composer() {
   return (
     <main className="app-shell">
       <div className="composer-main canvas-composer">
-        <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          hidden
+          onChange={(event) => addFiles(event.target.files)}
+        />
         <header className="composer-toolbar">
           <a className="landing-brand" href={landingHref()} aria-label="fluhook">
             <span className="brand-mark"><LogoMark /></span>
@@ -302,6 +348,7 @@ export default function Composer() {
               onEmbedRemove={removeEmbed}
               onInsertEmbed={insertEmbed}
               onPickFiles={openFilePicker}
+              onPickEmbedMedia={openEmbedMediaPicker}
               onAttachmentPatch={patchAttachment}
               onAttachmentRemove={removeAttachment}
             />

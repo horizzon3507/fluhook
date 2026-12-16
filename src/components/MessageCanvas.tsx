@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react'
 import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -19,6 +20,7 @@ interface MessageCanvasProps {
   onEmbedRemove: (embedId: string) => void
   onInsertEmbed: (index: number) => void
   onPickFiles: () => void
+  onPickEmbedMedia: (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => void
   onAttachmentPatch: (id: string, patch: Partial<AttachmentState>) => void
   onAttachmentRemove: (id: string) => void
 }
@@ -74,10 +76,19 @@ export function MessageCanvas({
   onEmbedRemove,
   onInsertEmbed,
   onPickFiles,
+  onPickEmbedMedia,
   onAttachmentPatch,
   onAttachmentRemove,
 }: MessageCanvasProps) {
   const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+  const attachmentPreviewUrls = useMemo(
+    () => new Map<string, string>(attachments.map((attachment) => [`attachment://${attachment.file.name}`, URL.createObjectURL(attachment.file)])),
+    [attachments]
+  )
+  useEffect(() => () => {
+    attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url))
+  }, [attachmentPreviewUrls])
+  const resolveMediaUrl = (source: string) => attachmentPreviewUrls.get(source) ?? source
   const name = message.username.trim() || 'webhook'
   const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())
   const embedLimitReached = message.embeds.length >= 10
@@ -177,6 +188,8 @@ export function MessageCanvas({
                       onChange={(next) => onEmbedChange(embed.id, next)}
                       onRemove={() => onEmbedRemove(embed.id)}
                       onMoveBy={(direction) => moveEmbed(index, direction)}
+                      onPickMedia={onPickEmbedMedia}
+                      resolveMediaUrl={resolveMediaUrl}
                     />
                   </div>
                 ))}
