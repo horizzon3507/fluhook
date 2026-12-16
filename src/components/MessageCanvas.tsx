@@ -156,8 +156,6 @@ export function MessageCanvas({
             ) : null}
             <CanvasIssues issues={attachmentIssues} />
 
-            <InsertBlockRow index={0} disabled={embedLimitReached} onInsertEmbed={onInsertEmbed} onPickFiles={onPickFiles} />
-
             <DndContext
               sensors={embedSensors}
               collisionDetection={closestCenter}
@@ -180,11 +178,11 @@ export function MessageCanvas({
                       onRemove={() => onEmbedRemove(embed.id)}
                       onMoveBy={(direction) => moveEmbed(index, direction)}
                     />
-                    <InsertBlockRow index={index + 1} disabled={embedLimitReached} onInsertEmbed={onInsertEmbed} onPickFiles={onPickFiles} />
                   </div>
                 ))}
               </SortableContext>
             </DndContext>
+            <InsertBlockRow index={message.embeds.length} disabled={embedLimitReached} onInsertEmbed={onInsertEmbed} onPickFiles={onPickFiles} />
             <CanvasIssues issues={embedCountIssue} />
           </div>
         </div>

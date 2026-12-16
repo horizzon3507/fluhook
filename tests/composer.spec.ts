@@ -27,6 +27,7 @@ test('canvas edits update payload and downloaded JSON', async ({ page }) => {
 
 test('contextual embed settings, insertion and ordering update the payload', async ({ page }) => {
   await page.goto('/app')
+  await expect(page.locator('.canvas-insert-row')).toHaveCount(1)
   await page.getByLabel('Nome por mensagem', { exact: false }).fill('Equipe')
 
   const first = page.locator('.canvas-embed').first()
