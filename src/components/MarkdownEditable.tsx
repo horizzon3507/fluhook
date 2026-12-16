@@ -37,8 +37,11 @@ export function MarkdownEditable({ value, onChange, placeholder, ariaLabel, clas
   }
 
   const startEditing = () => setEditing(true)
+  const fromInteractiveElement = (target: EventTarget) =>
+    target instanceof Element && Boolean(target.closest('a, button'))
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
+    if (fromInteractiveElement(event.target)) return
     event.preventDefault()
     startEditing()
   }
@@ -49,7 +52,9 @@ export function MarkdownEditable({ value, onChange, placeholder, ariaLabel, clas
       role="textbox"
       tabIndex={0}
       aria-label={ariaLabel}
-      onClick={startEditing}
+      onClick={(event) => {
+        if (!fromInteractiveElement(event.target)) startEditing()
+      }}
       onKeyDown={onKeyDown}
       data-empty={value.trim() ? undefined : 'true'}
     >
