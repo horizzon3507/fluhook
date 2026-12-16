@@ -1,0 +1,291 @@
+import { useRef, useState } from 'react'
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import {
+  IconChevronDown,
+  IconGripVertical,
+  IconPlus,
+  IconSettings,
+  IconTrash,
+} from '@tabler/icons-react'
+import type { EmbedState, ValidationIssue } from '../types'
+import { createField } from '../lib/payload'
+import { useClickOutside } from '../lib/useClickOutside'
+import { ColorPicker } from './ColorPicker'
+import { DateTimePicker } from './DateTimePicker'
+import { FieldShell, TextInput } from './Field'
+
+interface EditableEmbedProps {
+  embed: EmbedState
+  index: number
+  issues: ValidationIssue[]
+  onChange: (embed: EmbedState) => void
+  onRemove: () => void
+  onMoveBy: (direction: -1 | 1) => void
+}
+
+interface SortableVisualFieldProps {
+  embedId: string
+  field: EmbedState['fields'][number]
+  fieldIndex: number
+  onPatch: (patch: Partial<EmbedState['fields'][number]>) => void
+  onRemove: () => void
+}
+
+const issueMatches = (issuePath: string, suffixes: string[]) =>
+  suffixes.some((suffix) => issuePath === suffix || issuePath.startsWith(`${suffix}.`))
+
+function InlineIssues({ issues }: { issues: ValidationIssue[] }) {
+  if (!issues.length) return null
+  return (
+    <div className="inline-issues" role="alert">
+      {issues.slice(0, 2).map((issue) => <span key={`${issue.path}-${issue.message}`}>{issue.message}</span>)}
+    </div>
+  )
+}
+
+function SortableVisualField({ field, fieldIndex, onPatch, onRemove }: SortableVisualFieldProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.id })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={isDragging ? 'visual-field dragging' : field.inline ? 'visual-field inline dragging-none' : 'visual-field'}
+      style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 3 : undefined }}
+    >
+      <button
+        type="button"
+        className="canvas-grip field-grip"
+        {...attributes}
+        {...listeners}
+        aria-label={`Arrastar campo ${fieldIndex + 1} para reordenar`}
+        title="Arrastar para reordenar"
+      >
+        <IconGripVertical size={13} />
+      </button>
+      <input
+        value={field.name}
+        onChange={(event) => onPatch({ name: event.target.value })}
+        placeholder="Campo"
+        aria-label={`Nome do campo ${fieldIndex + 1}`}
+      />
+      <textarea
+        value={field.value}
+        onChange={(event) => onPatch({ value: event.target.value })}
+        placeholder="Valor"
+        aria-label={`Valor do campo ${fieldIndex + 1}`}
+        rows={1}
+      />
+      <button
+        type="button"
+        className={field.inline ? 'inline-toggle active' : 'inline-toggle'}
+        onClick={() => onPatch({ inline: !field.inline })}
+        aria-pressed={field.inline}
+        aria-label={`Alternar campo ${fieldIndex + 1} inline`}
+        title="Campo inline"
+      >
+        inline
+      </button>
+      <button type="button" className="canvas-icon-button danger" onClick={onRemove} aria-label={`Remover campo ${fieldIndex + 1}`}>
+        <IconTrash size={14} />
+      </button>
+    </div>
+  )
+}
+
+export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMoveBy }: EditableEmbedProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: embed.id })
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const root = useRef<HTMLElement>(null)
+  useClickOutside(root, settingsOpen, () => setSettingsOpen(false))
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
+
+  const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
+    update({
+      fields: embed.fields.map((field) => (field.id === fieldId ? { ...field, ...patch } : field)),
+    })
+  }
+
+  const reorderFields = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const fromIndex = embed.fields.findIndex((field) => field.id === active.id)
+    const targetIndex = embed.fields.findIndex((field) => field.id === over.id)
+    if (fromIndex < 0 || targetIndex < 0) return
+    update({ fields: arrayMove(embed.fields, fromIndex, targetIndex) })
+  }
+
+  const titleIssues = issues.filter((issue) => issueMatches(issue.path, [`embeds.${index}.title`, `embeds.${index}.url`]))
+  const descriptionIssues = issues.filter((issue) => issue.path === `embeds.${index}.description`)
+  const fieldIssues = issues.filter((issue) => issue.path.startsWith(`embeds.${index}.fields`))
+  const footerIssues = issues.filter((issue) => issue.path.startsWith(`embeds.${index}.footer`))
+  const advancedIssues = issues.filter((issue) =>
+    !titleIssues.includes(issue) && !descriptionIssues.includes(issue) && !fieldIssues.includes(issue) && !footerIssues.includes(issue)
+  )
+
+  return (
+    <article
+      ref={(node) => {
+        setNodeRef(node)
+        root.current = node
+      }}
+      className={isDragging ? 'canvas-embed dragging' : 'canvas-embed'}
+      style={{ transform: CSS.Transform.toString(transform), transition, borderInlineStartColor: embed.color || '#6777f2', zIndex: isDragging ? 4 : undefined }}
+      aria-label={`Embed ${index + 1}`}
+    >
+      <div className="canvas-block-actions">
+        <button
+          type="button"
+          className="canvas-grip"
+          {...attributes}
+          {...listeners}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+            event.preventDefault()
+            event.stopPropagation()
+            onMoveBy(event.key === 'ArrowUp' ? -1 : 1)
+          }}
+          aria-label={`Arrastar embed ${index + 1} para reordenar, ou use as setas`}
+          title="Arrastar para reordenar, ou use as setas"
+        >
+          <IconGripVertical size={14} />
+        </button>
+        <span>embed {index + 1}</span>
+        <button
+          type="button"
+          className={settingsOpen ? 'canvas-icon-button active' : 'canvas-icon-button'}
+          onClick={() => setSettingsOpen((current) => !current)}
+          aria-expanded={settingsOpen}
+          aria-label={`Configurar embed ${index + 1}`}
+        >
+          <IconSettings size={14} />
+        </button>
+        <button type="button" className="canvas-icon-button danger" onClick={onRemove} aria-label={`Remover embed ${index + 1}`}>
+          <IconTrash size={14} />
+        </button>
+      </div>
+
+      {settingsOpen ? (
+        <div className="embed-context-menu">
+          <div className="context-menu-heading">
+            <strong>Embed {index + 1}</strong>
+            <IconChevronDown size={14} />
+          </div>
+          <div className="context-grid">
+            <FieldShell label="Cor">
+              <ColorPicker value={embed.color} onChange={(color) => update({ color })} />
+            </FieldShell>
+            <FieldShell label="Data">
+              <DateTimePicker value={embed.timestamp} onChange={(timestamp) => update({ timestamp })} />
+            </FieldShell>
+          </div>
+          <FieldShell label="URL do título">
+            <TextInput value={embed.url} onChange={(event) => update({ url: event.target.value })} placeholder="https://…" inputMode="url" />
+          </FieldShell>
+          <details className="context-section" open={Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl)}>
+            <summary>Autor</summary>
+            <div className="context-grid three">
+              <TextInput value={embed.authorName} onChange={(event) => update({ authorName: event.target.value })} placeholder="Nome" aria-label="Nome do autor" />
+              <TextInput value={embed.authorUrl} onChange={(event) => update({ authorUrl: event.target.value })} placeholder="URL" inputMode="url" aria-label="URL do autor" />
+              <TextInput value={embed.authorIconUrl} onChange={(event) => update({ authorIconUrl: event.target.value })} placeholder="Ícone" inputMode="url" aria-label="Ícone do autor" />
+            </div>
+          </details>
+          <details className="context-section" open={Boolean(embed.imageUrl || embed.thumbnailUrl)}>
+            <summary>Mídia</summary>
+            <div className="context-grid">
+              <TextInput value={embed.imageUrl} onChange={(event) => update({ imageUrl: event.target.value })} placeholder="imagem https://…" inputMode="url" aria-label="Imagem do embed" />
+              <TextInput value={embed.thumbnailUrl} onChange={(event) => update({ thumbnailUrl: event.target.value })} placeholder="miniatura https://…" inputMode="url" aria-label="Miniatura do embed" />
+              <TextInput value={embed.imageAlt} onChange={(event) => update({ imageAlt: event.target.value })} placeholder="alt da imagem" aria-label="Texto alternativo da imagem" />
+              <TextInput value={embed.thumbnailAlt} onChange={(event) => update({ thumbnailAlt: event.target.value })} placeholder="alt da miniatura" aria-label="Texto alternativo da miniatura" />
+            </div>
+          </details>
+          <FieldShell label="Ícone do rodapé">
+            <TextInput value={embed.footerIconUrl} onChange={(event) => update({ footerIconUrl: event.target.value })} placeholder="https://…" inputMode="url" />
+          </FieldShell>
+          <InlineIssues issues={advancedIssues} />
+        </div>
+      ) : null}
+
+      <div className="canvas-embed-main">
+        {embed.authorName.trim() ? (
+          <div className="preview-embed-author">
+            {embed.authorIconUrl.trim() ? <img src={embed.authorIconUrl} alt="" /> : null}
+            <span>{embed.authorName}</span>
+          </div>
+        ) : null}
+
+        <input
+          className="embed-title-editor"
+          value={embed.title}
+          onChange={(event) => update({ title: event.target.value })}
+          placeholder="Título do embed"
+          aria-label={`Título do embed ${index + 1}`}
+          maxLength={300}
+        />
+        <InlineIssues issues={titleIssues} />
+
+        <textarea
+          className="embed-description-editor"
+          value={embed.description}
+          onChange={(event) => update({ description: event.target.value })}
+          placeholder="Descrição com markdown do Fluxer…"
+          aria-label={`Descrição do embed ${index + 1}`}
+          rows={embed.description.length > 90 ? 4 : 2}
+        />
+        <InlineIssues issues={descriptionIssues} />
+
+        {embed.fields.length ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={reorderFields}>
+            <SortableContext items={embed.fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
+              <div className="visual-fields">
+                {embed.fields.map((field, fieldIndex) => (
+                  <SortableVisualField
+                    embedId={embed.id}
+                    field={field}
+                    fieldIndex={fieldIndex}
+                    key={field.id}
+                    onPatch={(patch) => updateField(field.id, patch)}
+                    onRemove={() => update({ fields: embed.fields.filter((item) => item.id !== field.id) })}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        ) : null}
+        <InlineIssues issues={fieldIssues} />
+
+        <div className="embed-inline-actions">
+          <button type="button" onClick={() => update({ fields: [...embed.fields, createField()] })} disabled={embed.fields.length >= 25}>
+            <IconPlus size={13} /> campo <span>({embed.fields.length}/25)</span>
+          </button>
+        </div>
+
+        {embed.imageUrl.trim() ? (
+          <div className="preview-image-frame">
+            <img src={embed.imageUrl.replace('attachment://', '/placeholder-')} alt={embed.imageAlt || 'Imagem do embed'} />
+          </div>
+        ) : null}
+
+        <div className="embed-footer-editor">
+          {embed.footerIconUrl.trim() ? <img src={embed.footerIconUrl} alt="" /> : null}
+          <input
+            value={embed.footerText}
+            onChange={(event) => update({ footerText: event.target.value })}
+            placeholder="Rodapé"
+            aria-label={`Rodapé do embed ${index + 1}`}
+          />
+        </div>
+        <InlineIssues issues={footerIssues} />
+      </div>
+
+      {embed.thumbnailUrl.trim() ? <img className="preview-thumbnail" src={embed.thumbnailUrl} alt={embed.thumbnailAlt || 'Miniatura'} /> : null}
+    </article>
+  )
+}
