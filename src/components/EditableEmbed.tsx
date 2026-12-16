@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToParentElement } from '@dnd-kit/modifiers'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
@@ -99,6 +99,8 @@ function SortableVisualField({ field, fieldIndex, onPatch, onRemove }: SortableV
 export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMoveBy }: EditableEmbedProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: embed.id })
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [authorOpen, setAuthorOpen] = useState(Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl))
+  const [mediaOpen, setMediaOpen] = useState(Boolean(embed.imageUrl || embed.thumbnailUrl))
   const root = useRef<HTMLElement>(null)
   useClickOutside(root, settingsOpen, () => setSettingsOpen(false))
 
@@ -107,6 +109,14 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
   const update = (patch: Partial<EmbedState>) => onChange({ ...embed, ...patch })
+
+  useEffect(() => {
+    if (embed.authorName || embed.authorUrl || embed.authorIconUrl) setAuthorOpen(true)
+  }, [embed.authorName, embed.authorUrl, embed.authorIconUrl])
+
+  useEffect(() => {
+    if (embed.imageUrl || embed.thumbnailUrl) setMediaOpen(true)
+  }, [embed.imageUrl, embed.thumbnailUrl])
 
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
     update({
@@ -190,7 +200,7 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
           <FieldShell label="URL do título">
             <TextInput value={embed.url} onChange={(event) => update({ url: event.target.value })} placeholder="https://…" inputMode="url" />
           </FieldShell>
-          <details className="context-section" open={Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl)}>
+          <details className="context-section" open={authorOpen} onToggle={(event) => setAuthorOpen(event.currentTarget.open)}>
             <summary>Autor</summary>
             <div className="context-grid three">
               <TextInput value={embed.authorName} onChange={(event) => update({ authorName: event.target.value })} placeholder="Nome" aria-label="Nome do autor" />
@@ -198,7 +208,7 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
               <TextInput value={embed.authorIconUrl} onChange={(event) => update({ authorIconUrl: event.target.value })} placeholder="Ícone" inputMode="url" aria-label="Ícone do autor" />
             </div>
           </details>
-          <details className="context-section" open={Boolean(embed.imageUrl || embed.thumbnailUrl)}>
+          <details className="context-section" open={mediaOpen} onToggle={(event) => setMediaOpen(event.currentTarget.open)}>
             <summary>Mídia</summary>
             <div className="context-grid">
               <TextInput value={embed.imageUrl} onChange={(event) => update({ imageUrl: event.target.value })} placeholder="imagem https://…" inputMode="url" aria-label="Imagem do embed" />
