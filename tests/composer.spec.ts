@@ -138,17 +138,28 @@ test('replacing or deleting embed media keeps attachments in sync', async ({ pag
   await first.getByRole('button', { name: 'imagem', exact: true }).click()
   await (await chooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
 
+  await first.getByRole('button', { name: /Configurar embed 1/ }).click()
+  await first.getByLabel('Miniatura do embed').fill('attachment://capa.png')
+  await first.getByRole('button', { name: /Configurar embed 1/ }).click()
+
   chooser = page.waitForEvent('filechooser')
   await first.getByRole('button', { name: 'imagem', exact: true }).click()
   await (await chooser).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
 
   let payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image.url).toBe('attachment://nova.png')
-  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['nova.png'])
+  expect(payload.embeds[0].thumbnail.url).toBe('attachment://capa.png')
+  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['capa.png', 'nova.png'])
 
   await page.getByRole('button', { name: 'Remover nova.png', exact: true }).click()
   payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image).toBeUndefined()
+  expect(payload.embeds[0].thumbnail.url).toBe('attachment://capa.png')
+  expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['capa.png'])
+
+  await page.getByRole('button', { name: 'Remover capa.png', exact: true }).click()
+  payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].thumbnail).toBeUndefined()
   expect(payload.attachments).toBeUndefined()
 })
 
@@ -176,4 +187,21 @@ test('media picker rejects unsupported images and attachment names stay unique',
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image).toBeUndefined()
   expect(payload.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual(['mesmo.png', 'mesmo-2.png'])
+})
+
+test('restored duplicate attachment names do not block sending without embed references', async ({ page }) => {
+  const data = Buffer.from('teste').toString('base64url')
+  const shared = {
+    v: 1,
+    message: {},
+    attachments: [
+      { id: 'a', name: 'mesmo.png', type: 'image/png', lastModified: 1, description: '', data },
+      { id: 'b', name: 'mesmo.png', type: 'image/png', lastModified: 1, description: '', data },
+    ],
+  }
+  const encoded = Buffer.from(JSON.stringify(shared)).toString('base64url')
+
+  await page.goto(`/app#/composer/${encoded}`)
+  await page.getByPlaceholder('https://fluxer.com/api/v1/webhooks/…').fill('https://fluxer.com/api/v1/webhooks/123/token')
+  await expect(page.getByRole('button', { name: /enviar webhook/ })).toBeEnabled()
 })
