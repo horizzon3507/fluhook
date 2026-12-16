@@ -5,6 +5,7 @@ import { IconHash, IconPaperclip, IconPlus, IconTrash } from '@tabler/icons-reac
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme, ValidationIssue } from '../types'
 import { Dropdown } from './Dropdown'
 import { EditableEmbed } from './EditableEmbed'
+import { MarkdownEditable } from './MarkdownEditable'
 
 interface MessageCanvasProps {
   message: MessageState
@@ -121,12 +122,12 @@ export function MessageCanvas({
               <time>hoje às {time}</time>
             </div>
 
-            <textarea
+            <MarkdownEditable
               className="message-content-editor"
               value={message.content}
-              onChange={(event) => onMessagePatch({ content: event.target.value })}
+              onChange={(content) => onMessagePatch({ content })}
               placeholder="Escreva a mensagem com markdown do Fluxer…"
-              aria-label="Texto da mensagem"
+              ariaLabel="Texto da mensagem"
               rows={message.content.length > 180 ? 7 : 4}
             />
             <CanvasIssues issues={contentIssues} />

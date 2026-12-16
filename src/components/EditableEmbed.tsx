@@ -16,6 +16,7 @@ import { useClickOutside } from '../lib/useClickOutside'
 import { ColorPicker } from './ColorPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { FieldShell, TextInput } from './Field'
+import { MarkdownEditable } from './MarkdownEditable'
 
 interface EditableEmbedProps {
   embed: EmbedState
@@ -231,12 +232,12 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
         />
         <InlineIssues issues={titleIssues} />
 
-        <textarea
+        <MarkdownEditable
           className="embed-description-editor"
           value={embed.description}
-          onChange={(event) => update({ description: event.target.value })}
+          onChange={(description) => update({ description })}
           placeholder="Descrição com markdown do Fluxer…"
-          aria-label={`Descrição do embed ${index + 1}`}
+          ariaLabel={`Descrição do embed ${index + 1}`}
           rows={embed.description.length > 90 ? 4 : 2}
         />
         <InlineIssues issues={descriptionIssues} />

@@ -3044,3 +3044,14 @@ button:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.markdown-editable-preview {
+  cursor: text;
+  user-select: text;
+}
+
+.markdown-editable-preview:focus-visible {
+  border-color: color-mix(in srgb, var(--pv-text-link) 52%, transparent);
+  background: color-mix(in srgb, var(--pv-bg-secondary) 70%, transparent);
+  outline: none;
+}
