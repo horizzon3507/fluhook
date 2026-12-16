@@ -275,6 +275,13 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
     issues.push({ path: 'attachments', message: 'Uma mensagem aceita no máximo 10 anexos por padrão.' })
   }
 
+  const hasDuplicateAttachmentNames = attachments.some((attachment, index, all) =>
+    all.findIndex((item) => item.file.name === attachment.file.name) !== index
+  )
+  if (hasDuplicateAttachmentNames) {
+    issues.push({ path: 'attachments', message: 'Nomes de anexo precisam ser únicos para referências attachment://.' })
+  }
+
   if (attachments.length) {
     payload.attachments = attachments.map((attachment, index) => ({
       id: index,

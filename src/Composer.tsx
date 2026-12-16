@@ -34,6 +34,26 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
 ]
 
 const mediaKeys: Array<'imageUrl' | 'thumbnailUrl'> = ['imageUrl', 'thumbnailUrl']
+
+const availableFileName = (name: string, taken: Set<string>) => {
+  if (!taken.has(name)) return name
+  const extensionIndex = name.lastIndexOf('.')
+  const base = extensionIndex > 0 ? name.slice(0, extensionIndex) : name
+  const extension = extensionIndex > 0 ? name.slice(extensionIndex) : ''
+  let suffix = 2
+  while (taken.has(`${base}-${suffix}${extension}`)) suffix += 1
+  return `${base}-${suffix}${extension}`
+}
+
+const uniqueFileCopies = (files: File[], attachments: AttachmentState[]) => {
+  const taken = new Set(attachments.map((attachment) => attachment.file.name))
+  return files.map((file) => {
+    const name = availableFileName(file.name, taken)
+    taken.add(name)
+    return name === file.name ? file : new File([file], name, { type: file.type, lastModified: file.lastModified })
+  })
+}
+
 const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
 const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
@@ -225,8 +245,13 @@ export default function Composer() {
     mediaTarget.current = null
     if (fileInput.current) fileInput.current.accept = ''
 
+    const nameBasis = target
+      ? attachments.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key))
+      : attachments
+    const selectedFiles = uniqueFileCopies(Array.from(files), nameBasis)
+
     if (target) {
-      const file = files[0]
+      const file = selectedFiles[0]
       setAttachments((current) => [
         ...current.filter((item) => !(item.embedId === target.embedId && item.mediaKey === target.key)),
         { id: crypto.randomUUID(), file, description: '', embedId: target.embedId, mediaKey: target.key },
@@ -243,7 +268,7 @@ export default function Composer() {
     } else {
       setAttachments((current) => [
         ...current,
-        ...Array.from(files).map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
+        ...selectedFiles.map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
       ])
     }
     if (fileInput.current) fileInput.current.value = ''
