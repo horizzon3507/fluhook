@@ -160,7 +160,7 @@ test('blank markdown keeps focus, inline fields drag horizontally and bottom pop
   const menu = bottomEmbed.locator('.embed-context-menu')
   await expect(menu).toBeVisible()
   const menuBox = (await menu.boundingBox())!
-  const canvasBox = (await page.locator('.chat-canvas').boundingBox())!
+  const canvasBox = (await page.locator('.editable-chat-canvas').boundingBox())!
   expect(menuBox.y).toBeGreaterThanOrEqual(canvasBox.y)
   expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(canvasBox.y + canvasBox.height)
   await bottomEmbed.getByRole('button', { name: /Configurar embed 6/ }).click()
