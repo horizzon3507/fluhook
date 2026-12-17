@@ -2534,6 +2534,12 @@ button:disabled {
 @media (max-width: 600px) {
   .composer-toolbar { gap: 8px; }
   .composer-toolbar-actions { gap: 12px; }
+  .send-feedback-popover {
+    position: fixed;
+    inset: 62px 8px auto 8px;
+    width: auto;
+    max-width: none;
+  }
   .composer-dialog .json-header { align-items: flex-start; flex-direction: column; }
 }
 

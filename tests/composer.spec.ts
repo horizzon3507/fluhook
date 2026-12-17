@@ -96,6 +96,18 @@ test('direct embed color, media link choice and toolbar error placement work', a
   expect(payload.embeds[0].image.url).toBe('https://example.com/capa.png')
 })
 
+test('mobile feedback popover stays inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/app')
+  const details = page.locator('.send-feedback-details').first()
+  await details.locator('summary').click()
+  const popover = page.locator('.send-feedback-popover').first()
+  await expect(popover).toBeVisible()
+  const box = (await popover.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+})
+
 test('clear keeps the webhook target without an example action', async ({ page }) => {
   await page.goto('/app')
   await expect(page.getByRole('button', { name: 'exemplo', exact: true })).toHaveCount(0)
