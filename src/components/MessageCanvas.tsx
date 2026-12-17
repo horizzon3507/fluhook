@@ -118,7 +118,6 @@ export function MessageCanvas({
       <div className="preview-topbar canvas-topbar">
         <IconHash size={17} />
         <span>geral</span>
-        <small>canvas editável</small>
         <Dropdown value={theme} options={themeOptions} onChange={onThemeChange} ariaLabel="Tema do canvas" />
       </div>
 

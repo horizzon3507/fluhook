@@ -1,5 +1,12 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+
+const mediaUploadChooser = async (page: Page, embed: Locator, name: 'imagem' | 'miniatura') => {
+  const chooser = page.waitForEvent('filechooser')
+  await embed.getByRole('button', { name, exact: true }).click()
+  await embed.getByRole('button', { name: 'enviar arquivo', exact: true }).click()
+  return chooser
+}
 
 test('canvas edits update payload and downloaded JSON', async ({ page }) => {
   await page.goto('/app')
@@ -55,28 +62,43 @@ test('contextual embed settings, insertion and ordering update the payload', asy
   expect(payload.embeds[1].fields.map((field: { name: string }) => field.name)).toEqual(['Ambiente', 'Duração'])
 })
 
-test('clear keeps the webhook target and example restores the guided content', async ({ page }) => {
+test('direct embed color, media link choice and toolbar error placement work', async ({ page }) => {
   await page.goto('/app')
+  await expect(page.getByText('canvas editável', { exact: true })).toHaveCount(0)
+
+  const validation = page.locator('summary.send-feedback.error').first()
+  const clear = page.getByRole('button', { name: /limpar/ })
+  await expect(validation).toContainText('Cole a URL do webhook')
+  expect((await validation.boundingBox())!.x).toBeLessThan((await clear.boundingBox())!.x)
+
+  const first = page.locator('.canvas-embed').first()
+  await first.getByRole('button', { name: /Mudar cor do embed 1/ }).click()
+  await expect(first.locator('.color-popover')).toBeVisible()
+  await first.getByRole('button', { name: /Mudar cor do embed 1/ }).click()
+
+  await first.getByRole('button', { name: 'imagem', exact: true }).click()
+  await expect(first.getByRole('button', { name: 'inserir link', exact: true })).toBeVisible()
+  await expect(first.getByRole('button', { name: 'enviar arquivo', exact: true })).toBeVisible()
+  await first.getByRole('button', { name: 'inserir link', exact: true }).click()
+  await first.getByLabel('Link da imagem').fill('https://example.com/capa.png')
+  await first.getByRole('button', { name: 'aplicar', exact: true }).click()
+
+  const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
+  expect(payload.embeds[0].image.url).toBe('https://example.com/capa.png')
+})
+
+test('clear keeps the webhook target without an example action', async ({ page }) => {
+  await page.goto('/app')
+  await expect(page.getByRole('button', { name: 'exemplo', exact: true })).toHaveCount(0)
   await page.getByLabel('URL do webhook', { exact: false }).fill('https://fluxer.com/api/v1/webhooks/123456789012345678/token-de-teste')
   await page.getByRole('button', { name: /limpar/ }).click()
   await expect(page.getByLabel('Texto da mensagem')).toHaveValue('')
   await expect(page.locator('.canvas-embed')).toHaveCount(0)
   await expect(page.getByLabel('URL do webhook', { exact: false })).toHaveValue('https://fluxer.com/api/v1/webhooks/123456789012345678/token-de-teste')
-
-  await page.getByRole('button', { name: 'exemplo', exact: true }).click()
-  await expect(page.getByLabel('Texto da mensagem')).toContainText('olá do fluhook')
-  await expect(page.locator('.canvas-embed')).toHaveCount(1)
 })
 
 test('blank markdown keeps focus, inline fields drag horizontally and bottom popover fits', async ({ page }) => {
   await page.goto('/app')
-  await page.getByRole('button', { name: /limpar/ }).click()
-  const text = page.getByLabel('Texto da mensagem')
-  await text.click()
-  await text.pressSequentially('abc')
-  await expect(text).toHaveValue('abc')
-
-  await page.getByRole('button', { name: 'exemplo', exact: true }).click()
   const first = page.locator('.canvas-embed').first()
   const firstField = first.locator('.visual-field').nth(0)
   const secondField = first.locator('.visual-field').nth(1)
@@ -106,6 +128,12 @@ test('blank markdown keeps focus, inline fields drag horizontally and bottom pop
   expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(canvasBox.y + canvasBox.height)
   await bottomEmbed.getByRole('button', { name: /Configurar embed 6/ }).click()
   await expect(menu).not.toBeVisible()
+
+  await page.getByRole('button', { name: /limpar/ }).click()
+  const text = page.getByLabel('Texto da mensagem')
+  await text.click()
+  await text.pressSequentially('abc')
+  await expect(text).toHaveValue('abc')
 })
 
 test('embed media buttons attach local image and thumbnail', async ({ page }) => {
@@ -113,14 +141,10 @@ test('embed media buttons attach local image and thumbnail', async ({ page }) =>
   const first = page.locator('.canvas-embed').first()
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
-  const imageChooser = page.waitForEvent('filechooser')
-  await first.getByRole('button', { name: 'imagem', exact: true }).click()
-  await (await imageChooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
   await expect(first.locator('.preview-image-frame img')).toBeVisible()
 
-  const thumbnailChooser = page.waitForEvent('filechooser')
-  await first.getByRole('button', { name: 'miniatura', exact: true }).click()
-  await (await thumbnailChooser).setFiles({ name: 'mini.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'miniatura')).setFiles({ name: 'mini.png', mimeType: 'image/png', buffer: png })
   await expect(first.locator('.preview-thumbnail')).toBeVisible()
 
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
@@ -134,17 +158,13 @@ test('replacing or deleting embed media keeps attachments in sync', async ({ pag
   const first = page.locator('.canvas-embed').first()
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
-  let chooser = page.waitForEvent('filechooser')
-  await first.getByRole('button', { name: 'imagem', exact: true }).click()
-  await (await chooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
 
   await first.getByRole('button', { name: /Configurar embed 1/ }).click()
   await first.getByLabel('Miniatura do embed').fill('attachment://capa.png')
   await first.getByRole('button', { name: /Configurar embed 1/ }).click()
 
-  chooser = page.waitForEvent('filechooser')
-  await first.getByRole('button', { name: 'imagem', exact: true }).click()
-  await (await chooser).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
 
   let payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image.url).toBe('attachment://nova.png')
@@ -168,9 +188,7 @@ test('media picker rejects unsupported images and attachment names stay unique',
   const first = page.locator('.canvas-embed').first()
   const bytes = Buffer.from('teste')
 
-  const mediaChooser = page.waitForEvent('filechooser')
-  await first.getByRole('button', { name: 'imagem', exact: true }).click()
-  const mediaPicker = await mediaChooser
+  const mediaPicker = await mediaUploadChooser(page, first, 'imagem')
   expect(await mediaPicker.element().getAttribute('accept')).toContain('.png')
   expect(await mediaPicker.element().evaluate((input) => (input as HTMLInputElement).multiple)).toBe(false)
   await mediaPicker.setFiles({ name: 'vetor.svg', mimeType: 'image/svg+xml', buffer: bytes })
@@ -199,9 +217,7 @@ test('same-name media replacement keeps the original path in exported code', asy
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
   for (let index = 0; index < 2; index += 1) {
-    const chooser = page.waitForEvent('filechooser')
-    await first.getByRole('button', { name: 'imagem', exact: true }).click()
-    await (await chooser).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+    await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
   }
 
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)

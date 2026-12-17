@@ -6,8 +6,10 @@ import { CSS } from '@dnd-kit/utilities'
 import {
   IconChevronDown,
   IconGripVertical,
+  IconLink,
   IconPhotoPlus,
   IconPlus,
+  IconUpload,
   IconSettings,
   IconTrash,
 } from '@tabler/icons-react'
@@ -104,13 +106,17 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [authorOpen, setAuthorOpen] = useState(Boolean(embed.authorName || embed.authorUrl || embed.authorIconUrl))
   const [mediaOpen, setMediaOpen] = useState(Boolean(embed.imageUrl || embed.thumbnailUrl))
+  const [mediaMenu, setMediaMenu] = useState<{ key: 'imageUrl' | 'thumbnailUrl'; mode: 'choose' | 'link' } | null>(null)
+  const [mediaLinkDraft, setMediaLinkDraft] = useState('')
   const [menuPosition, setMenuPosition] = useState<{ opensUp: boolean; maxHeight: number | null }>({
     opensUp: false,
     maxHeight: null,
   })
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDivElement>(null)
+  const mediaMenuRoot = useRef<HTMLDivElement>(null)
   useClickOutside(root, settingsOpen, () => setSettingsOpen(false))
+  useClickOutside(mediaMenuRoot, Boolean(mediaMenu), () => setMediaMenu(null))
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -161,6 +167,24 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
     }
   }, [settingsOpen])
 
+  const toggleMediaMenu = (key: 'imageUrl' | 'thumbnailUrl') => {
+    if (mediaMenu?.key === key) {
+      setMediaMenu(null)
+      return
+    }
+    const current = embed[key].trim()
+    setMediaLinkDraft(current.startsWith('http://') || current.startsWith('https://') ? current : '')
+    setMediaMenu({ key, mode: 'choose' })
+  }
+
+  const applyMediaLink = () => {
+    if (!mediaMenu) return
+    const value = mediaLinkDraft.trim()
+    update(mediaMenu.key === 'imageUrl' ? { imageUrl: value } : { thumbnailUrl: value })
+    setMediaOpen(true)
+    setMediaMenu(null)
+  }
+
   const updateField = (fieldId: string, patch: Partial<EmbedState['fields'][number]>) => {
     update({
       fields: embed.fields.map((field) => (field.id === fieldId ? { ...field, ...patch } : field)),
@@ -194,6 +218,14 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
       style={{ transform: CSS.Transform.toString(transform), transition, borderInlineStartColor: embed.color || '#6777f2', zIndex: isDragging ? 4 : undefined }}
       aria-label={`Embed ${index + 1}`}
     >
+      <ColorPicker
+        value={embed.color}
+        onChange={(color) => update({ color })}
+        className="embed-color-picker"
+        triggerClassName="embed-color-trigger"
+        ariaLabel={`Mudar cor do embed ${index + 1}`}
+        triggerContent={<span className="sr-only">Mudar cor</span>}
+      />
       <div className="canvas-block-actions">
         <button
           type="button"
@@ -319,16 +351,58 @@ export function EditableEmbed({ embed, index, issues, onChange, onRemove, onMove
         ) : null}
         <InlineIssues issues={fieldIssues} />
 
-        <div className="embed-inline-actions">
+        <div className="embed-inline-actions" ref={mediaMenuRoot}>
           <button type="button" onClick={() => update({ fields: [...embed.fields, createField()] })} disabled={embed.fields.length >= 25}>
             <IconPlus size={13} /> campo <span>({embed.fields.length}/25)</span>
           </button>
-          <button type="button" onClick={() => onPickMedia(embed.id, 'imageUrl')}>
+          <button type="button" onClick={() => toggleMediaMenu('imageUrl')} aria-expanded={mediaMenu?.key === 'imageUrl'}>
             <IconPhotoPlus size={13} /> imagem
           </button>
-          <button type="button" onClick={() => onPickMedia(embed.id, 'thumbnailUrl')}>
+          <button type="button" onClick={() => toggleMediaMenu('thumbnailUrl')} aria-expanded={mediaMenu?.key === 'thumbnailUrl'}>
             <IconPhotoPlus size={13} /> miniatura
           </button>
+          {mediaMenu ? (
+            <div
+              className="embed-media-menu"
+              role="dialog"
+              aria-label={mediaMenu.key === 'imageUrl' ? 'Adicionar imagem' : 'Adicionar miniatura'}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setMediaMenu(null)
+              }}
+            >
+              {mediaMenu.mode === 'choose' ? (
+                <>
+                  <button type="button" onClick={() => setMediaMenu({ ...mediaMenu, mode: 'link' })}>
+                    <IconLink size={13} /> inserir link
+                  </button>
+                  <button type="button" onClick={() => {
+                    setMediaMenu(null)
+                    onPickMedia(embed.id, mediaMenu.key)
+                  }}>
+                    <IconUpload size={13} /> enviar arquivo
+                  </button>
+                </>
+              ) : (
+                <>
+                  <input
+                    value={mediaLinkDraft}
+                    onChange={(event) => setMediaLinkDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        applyMediaLink()
+                      }
+                    }}
+                    placeholder="https://…"
+                    inputMode="url"
+                    aria-label={mediaMenu.key === 'imageUrl' ? 'Link da imagem' : 'Link da miniatura'}
+                    autoFocus
+                  />
+                  <button type="button" onClick={applyMediaLink}>aplicar</button>
+                </>
+              )}
+            </div>
+          ) : null}
         </div>
 
         {embed.imageUrl.trim() ? (

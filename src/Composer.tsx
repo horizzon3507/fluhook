@@ -353,23 +353,6 @@ export default function Composer() {
     setSendState({ kind: 'idle' })
   }
 
-  const loadExample = () => {
-    const example = initialMessage()
-    setMessage((current) => ({
-      ...example,
-      webhookUrl: current.webhookUrl,
-      username: current.username,
-      avatarUrl: current.avatarUrl,
-      wait: current.wait,
-      mentions: current.mentions,
-      threadId: current.threadId,
-      threadName: current.threadName,
-      appliedTags: current.appliedTags,
-    }))
-    setAttachments([])
-    setSendState({ kind: 'idle' })
-  }
-
   return (
     <main className="app-shell">
       <div className="composer-main canvas-composer">
@@ -387,29 +370,28 @@ export default function Composer() {
           </a>
           <h1 className="sr-only">Composer de mensagem</h1>
           <div className="composer-toolbar-actions">
-            <button type="button" className="small-button subtle" onClick={loadExample}>exemplo</button>
+            <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
+            {issues.length ? (
+              <details className="send-feedback-details">
+                <summary className="send-feedback error">
+                  <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
+                </summary>
+                <ul className="send-feedback-popover" aria-label="Validações do payload">
+                  {issues.map((issue) => <li key={`${issue.path}-${issue.message}`}>{issue.message}</li>)}
+                </ul>
+              </details>
+            ) : null}
+            {sendState.kind === 'error' ? (
+              <details className="send-feedback-details">
+                <summary className="send-feedback error" role="alert">falha ao enviar</summary>
+                <div className="send-feedback-popover" role="alert">{sendState.detail}</div>
+              </details>
+            ) : null}
             <button type="button" className="small-button subtle" onClick={clearCanvas}>
               <IconEraser size={14} /> limpar
             </button>
             <div className="send-area">
-              <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
-              {issues.length ? (
-                <details className="send-feedback-details">
-                  <summary className="send-feedback error">
-                    <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
-                  </summary>
-                  <ul className="send-feedback-popover" aria-label="Validações do payload">
-                    {issues.map((issue) => <li key={`${issue.path}-${issue.message}`}>{issue.message}</li>)}
-                  </ul>
-                </details>
-              ) : null}
               {sendState.kind === 'success' ? <span className="send-feedback success" role="status">{sendState.detail}</span> : null}
-              {sendState.kind === 'error' ? (
-                <details className="send-feedback-details">
-                  <summary className="send-feedback error" role="alert">falha ao enviar</summary>
-                  <div className="send-feedback-popover" role="alert">{sendState.detail}</div>
-                </details>
-              ) : null}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
                 <IconSend size={16} />
