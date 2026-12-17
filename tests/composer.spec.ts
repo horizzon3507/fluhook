@@ -96,6 +96,22 @@ test('direct embed color, media link choice and toolbar error placement work', a
   expect(payload.embeds[0].image.url).toBe('https://example.com/capa.png')
 })
 
+test('compact preview mirrors the canvas and owns the theme toggle', async ({ page }) => {
+  await page.goto('/app')
+  const preview = page.locator('.compact-preview')
+  await expect(preview).toBeVisible()
+  await expect(preview).toContainText('Deploy concluído')
+  await expect(preview.getByLabel(/Título do embed/)).toHaveCount(0)
+  await expect(preview.getByRole('button', { name: 'imagem', exact: true })).toHaveCount(0)
+
+  await page.getByLabel(/Título do embed 1/).fill('Título limpo')
+  await expect(preview).toContainText('Título limpo')
+
+  await preview.getByRole('button', { name: /Tema da prévia: dark/ }).click()
+  await preview.getByRole('option', { name: 'light', exact: true }).click()
+  await expect(preview).toHaveClass(/preview-theme-light/)
+})
+
 test('mobile feedback popover stays inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 })
   await page.goto('/app')

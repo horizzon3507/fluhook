@@ -1,11 +1,10 @@
-import { useEffect, useMemo } from 'react'
 import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { IconHash, IconPaperclip, IconPlus, IconTrash } from '@tabler/icons-react'
 import { attachmentUploadName } from '../lib/payload'
+import { useAttachmentPreviewUrls } from '../lib/useAttachmentPreviewUrls'
 import type { AttachmentState, EmbedState, MessageState, PreviewTheme, ValidationIssue } from '../types'
-import { Dropdown } from './Dropdown'
 import { EditableEmbed } from './EditableEmbed'
 import { MarkdownEditable } from './MarkdownEditable'
 
@@ -14,7 +13,6 @@ interface MessageCanvasProps {
   attachments: AttachmentState[]
   issues: ValidationIssue[]
   theme: PreviewTheme
-  onThemeChange: (theme: PreviewTheme) => void
   onMessagePatch: (patch: Partial<MessageState>) => void
   onEmbedsChange: (embeds: EmbedState[]) => void
   onEmbedChange: (embedId: string, embed: EmbedState) => void
@@ -25,13 +23,6 @@ interface MessageCanvasProps {
   onAttachmentPatch: (id: string, patch: Partial<AttachmentState>) => void
   onAttachmentRemove: (id: string) => void
 }
-
-const themeOptions: Array<{ value: PreviewTheme; label: string }> = [
-  { value: 'light', label: 'light' },
-  { value: 'dark', label: 'dark' },
-  { value: 'dark-legacy', label: 'dark legacy' },
-  { value: 'midnight', label: 'midnight' },
-]
 
 function CanvasIssues({ issues }: { issues: ValidationIssue[] }) {
   if (!issues.length) return null
@@ -70,7 +61,6 @@ export function MessageCanvas({
   attachments,
   issues,
   theme,
-  onThemeChange,
   onMessagePatch,
   onEmbedsChange,
   onEmbedChange,
@@ -82,14 +72,7 @@ export function MessageCanvas({
   onAttachmentRemove,
 }: MessageCanvasProps) {
   const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
-  const attachmentPreviewUrls = useMemo(
-    () => new Map<string, string>(attachments.map((attachment) => [`attachment://${attachmentUploadName(attachment)}`, URL.createObjectURL(attachment.file)])),
-    [attachments]
-  )
-  useEffect(() => () => {
-    attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url))
-  }, [attachmentPreviewUrls])
-  const resolveMediaUrl = (source: string) => attachmentPreviewUrls.get(source) ?? source
+  const resolveMediaUrl = useAttachmentPreviewUrls(attachments)
   const name = message.username.trim() || 'webhook'
   const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())
   const embedLimitReached = message.embeds.length >= 10
@@ -118,7 +101,6 @@ export function MessageCanvas({
       <div className="preview-topbar canvas-topbar">
         <IconHash size={17} />
         <span>geral</span>
-        <Dropdown value={theme} options={themeOptions} onChange={onThemeChange} ariaLabel="Tema do canvas" />
       </div>
 
       <div className="chat-canvas editable-chat-canvas">

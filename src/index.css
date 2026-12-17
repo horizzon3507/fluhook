@@ -996,6 +996,11 @@ button:disabled {
   background: var(--pv-bg-primary);
 }
 
+.compact-preview .chat-canvas {
+  max-height: 290px;
+  padding: 14px 12px 18px;
+}
+
 .message-row {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);

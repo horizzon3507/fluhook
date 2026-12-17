@@ -5,6 +5,7 @@ import { JsonPanel } from './components/JsonPanel'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
 import { MessageCanvas } from './components/MessageCanvas'
+import { Preview } from './components/Preview'
 import { ResizableWorkspace } from './components/ResizableWorkspace'
 import {
   attachmentUploadName,
@@ -407,7 +408,6 @@ export default function Composer() {
               attachments={attachments}
               issues={canvasIssues}
               theme={previewTheme}
-              onThemeChange={setPreviewTheme}
               onMessagePatch={update}
               onEmbedsChange={(embeds) => update({ embeds })}
               onEmbedChange={updateEmbed}
@@ -422,6 +422,13 @@ export default function Composer() {
 
           <aside id="message-preview" className="preview-column utility-column" aria-label="Ferramentas do webhook">
             <div className="sticky-stack">
+              <Preview
+                message={message}
+                attachments={attachments}
+                theme={previewTheme}
+                onThemeChange={setPreviewTheme}
+              />
+
               <section className="panel target-panel">
                 <div className="panel-heading">
                   <div>

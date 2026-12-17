@@ -33,7 +33,8 @@ We only call something **stable** when we mean it.
 
 Editable-canvas composer with contextual controls and format-aware exports. This version was made for Web with a stable release channel on 17/12/2026 (v1.4.0-stable).
 
-- Composer e prévia viram um canvas único editável: texto, título, descrição, campos e rodapé são alterados diretamente no objeto visual, com markdown renderizado fora do modo de edição.
+- Composer ganha um canvas editável: texto, título, descrição, campos e rodapé são alterados diretamente no objeto visual, com markdown renderizado fora do modo de edição.
+- Prévia enxuta e somente leitura volta à coluna lateral, espelhando a mensagem final e mantendo o toggle de tema nela.
 - Embeds e campos inline podem ser reordenados por arraste ou teclado no próprio canvas, com inserção de embeds e anexos sempre no fim do fluxo.
 - Engrenagem de cada embed abre opções contextuais de autor, mídia, links e timestamp; validações aparecem no bloco afetado e erros principais ficam à esquerda de limpar.
 - Borda colorida do embed abre o seletor de cor diretamente, sem passar pela engrenagem.
