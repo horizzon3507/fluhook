@@ -20,12 +20,20 @@ test('canvas edits update payload and downloaded JSON', async ({ page }) => {
   await expect(output).toContainText('Mensagem de teste')
   await expect(page.getByRole('button', { name: 'Copiar código', exact: true })).toBeVisible()
 
+  await page.getByRole('button', { name: 'payload', exact: true }).click()
   const downloaded = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click()
+  await page.getByRole('button', { name: 'Baixar', exact: true }).click()
   const file = await downloaded
   expect(file.suggestedFilename()).toBe('fluhook-payload.json')
   const payload = JSON.parse(await readFile((await file.path())!, 'utf8'))
   expect(payload.content).toBe('Mensagem de teste **sem envio**')
+
+  await page.getByRole('button', { name: 'fluxer.py', exact: true }).click()
+  const downloadedPython = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Baixar', exact: true }).click()
+  const pythonFile = await downloadedPython
+  expect(pythonFile.suggestedFilename()).toBe('fluhook-fluxer.py')
+  expect(await readFile((await pythonFile.path())!, 'utf8')).toContain('execute_webhook')
   await expect(text).toContainText('Mensagem de teste sem envio')
 
   await page.getByLabel(/Título do embed 1/).fill('t'.repeat(257))

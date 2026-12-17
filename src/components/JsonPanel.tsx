@@ -17,6 +17,13 @@ const formatLabels: Record<CodeFormat, string> = {
   fluxerpy: 'fluxer.py',
 }
 
+const downloadMeta: Record<CodeFormat, { filename: string; type: string }> = {
+  json: { filename: 'fluhook-payload.json', type: 'application/json' },
+  yuzuha: { filename: 'fluhook-yuzuha.ts', type: 'text/plain' },
+  fluxerjs: { filename: 'fluhook-fluxer.js', type: 'text/javascript' },
+  fluxerpy: { filename: 'fluhook-fluxer.py', type: 'text/x-python' },
+}
+
 export function JsonPanel({ json, webhookUrl, wait, hasAttachments, attachmentSources }: JsonPanelProps) {
   const [copied, setCopied] = useState(false)
   const [format, setFormat] = useState<CodeFormat>('json')
@@ -32,11 +39,12 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments, attachmentSo
   }
 
   const download = () => {
-    const blob = new Blob([json], { type: 'application/json' })
+    const meta = downloadMeta[format]
+    const blob = new Blob([output], { type: meta.type })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = 'fluhook-payload.json'
+    anchor.download = meta.filename
     anchor.click()
     URL.revokeObjectURL(url)
   }
@@ -51,7 +59,7 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments, attachmentSo
             {copied ? 'copiado' : format === 'json' ? 'Copiar JSON' : 'Copiar código'}
           </button>
           <button type="button" className="small-button" onClick={download}>
-            <IconDownload size={14} /> Baixar JSON
+            <IconDownload size={14} /> Baixar
           </button>
         </div>
       </div>
