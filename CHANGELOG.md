@@ -29,6 +29,20 @@ We only call something **stable** when we mean it.
 
 </details>
 
+## v1.4.0-stable · 17/12/2026
+
+Editable-canvas composer with contextual controls and format-aware exports. This version was made for Web with a stable release channel on 17/12/2026 (v1.4.0-stable).
+
+- Composer e prévia viram um canvas único editável: texto, título, descrição, campos e rodapé são alterados diretamente no objeto visual, com markdown renderizado fora do modo de edição.
+- Embeds e campos inline podem ser reordenados por arraste ou teclado no próprio canvas, com inserção de embeds e anexos sempre no fim do fluxo.
+- Engrenagem de cada embed abre opções contextuais de autor, mídia, links e timestamp; validações aparecem no bloco afetado e erros principais ficam à esquerda de limpar.
+- Borda colorida do embed abre o seletor de cor diretamente, sem passar pela engrenagem.
+- Imagem e miniatura perguntam se a mídia entra por link ou upload; arquivos locais ganham preview, referências `attachment://` sincronizadas e nomes únicos no payload multipart.
+- Exportações continuam em payload, yuzuha, fluxer.js e fluxer.py; o botão “Baixar” agora salva exatamente o formato da aba ativa.
+- Links vivos preservam conteúdo, opções, tema, anexos, nomes únicos de upload e a relação entre arquivos e mídias de embeds.
+- Destino, código e opções ficam em uma coluna lateral compacta, sem backend intermediário para envio ao webhook.
+- Various other UI polish.
+
 ## v1.3.0-stable · 07/12/2026
 
 Single-column composer, draggable embeds and a polished chat preview. This version was made for Web with a stable release channel on 07/12/2026 (v1.3.0-stable).
