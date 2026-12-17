@@ -2,7 +2,7 @@ import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNo
 import { ResizeHandle } from './ResizeHandle'
 
 const storageKey = 'fluhook-editor-share'
-const defaultShare = 40
+const defaultShare = 58
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 export function ResizableWorkspace({ children }: { children: ReactNode }) {
@@ -44,12 +44,12 @@ export function ResizableWorkspace({ children }: { children: ReactNode }) {
   }
 
   return (
-    <section className="workspace-layout" aria-label="Editor e prévia">
+    <section className="workspace-layout" aria-label="Canvas e ferramentas">
       <div ref={workspace} className="workspace" style={{ '--editor-share': `${share}fr`, '--preview-share': `${100 - share}fr` } as CSSProperties}>
         {editor}
         <ResizeHandle
           className="workspace-resize-handle"
-          label="Redimensionar editor e prévia"
+          label="Redimensionar canvas e ferramentas"
           controls="message-editor message-preview"
           value={share}
           min={minShare}

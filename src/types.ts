@@ -28,6 +28,9 @@ export interface AttachmentState {
   id: string
   file: File
   description: string
+  uploadName?: string
+  embedId?: string
+  mediaKey?: 'imageUrl' | 'thumbnailUrl'
 }
 
 export type MentionParse = 'users' | 'roles' | 'everyone'

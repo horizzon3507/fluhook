@@ -7,6 +7,7 @@ interface JsonPanelProps {
   webhookUrl: string
   wait: boolean
   hasAttachments: boolean
+  attachmentSources: Record<string, string>
 }
 
 const formatLabels: Record<CodeFormat, string> = {
@@ -16,12 +17,19 @@ const formatLabels: Record<CodeFormat, string> = {
   fluxerpy: 'fluxer.py',
 }
 
-export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelProps) {
+const downloadMeta: Record<CodeFormat, { filename: string; type: string }> = {
+  json: { filename: 'fluhook-payload.json', type: 'application/json' },
+  yuzuha: { filename: 'fluhook-yuzuha.ts', type: 'text/plain' },
+  fluxerjs: { filename: 'fluhook-fluxer.js', type: 'text/javascript' },
+  fluxerpy: { filename: 'fluhook-fluxer.py', type: 'text/x-python' },
+}
+
+export function JsonPanel({ json, webhookUrl, wait, hasAttachments, attachmentSources }: JsonPanelProps) {
   const [copied, setCopied] = useState(false)
   const [format, setFormat] = useState<CodeFormat>('json')
   const output = useMemo(
-    () => generateCode({ format, json, webhookUrl, wait, hasAttachments }),
-    [format, hasAttachments, json, wait, webhookUrl],
+    () => generateCode({ format, json, webhookUrl, wait, hasAttachments, attachmentSources }),
+    [attachmentSources, format, hasAttachments, json, wait, webhookUrl],
   )
 
   const copy = async () => {
@@ -31,11 +39,12 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelP
   }
 
   const download = () => {
-    const blob = new Blob([json], { type: 'application/json' })
+    const meta = downloadMeta[format]
+    const blob = new Blob([output], { type: meta.type })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = 'fluhook-payload.json'
+    anchor.download = meta.filename
     anchor.click()
     URL.revokeObjectURL(url)
   }
@@ -50,7 +59,7 @@ export function JsonPanel({ json, webhookUrl, wait, hasAttachments }: JsonPanelP
             {copied ? 'copiado' : format === 'json' ? 'Copiar JSON' : 'Copiar código'}
           </button>
           <button type="button" className="small-button" onClick={download}>
-            <IconDownload size={14} /> Baixar JSON
+            <IconDownload size={14} /> Baixar
           </button>
         </div>
       </div>

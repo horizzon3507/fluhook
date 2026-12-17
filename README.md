@@ -6,9 +6,10 @@ Webhook builder for Fluxer — compose, preview and send webhook messages with F
 
 - Landing page em português com entrada direta para o composer
 - Composer visual em português para mensagens de webhook do Fluxer
-- Prévia aproximada do chat com nome, avatar, markdown simples, embeds e anexos
+- Canvas editável inspirado no chat, com texto, embeds, campos e anexos manipulados diretamente no fluxo
+- Menus contextuais por embed para cor, data, autor, mídia, link e ícone de rodapé
 - Embeds ricos com autor, cor, imagens, miniatura, rodapé e até 25 campos por embed
-- Payload JSON validado, copiável e exportável
+- Payload JSON validado, copiável e exportável, com validações junto dos blocos editados
 - Código copiável para yuzuha, fluxer.js e fluxer.py gerado a partir da mensagem atual
 - Envio direto para `/v1/webhooks/{id}/{token}` com `wait`, `thread_id` e multipart para arquivos
 - Link vivo com URL do webhook, conteúdo, embeds, opções e anexos codificados no endereço

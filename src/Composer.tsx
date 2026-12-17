@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconPlus, IconSend } from '@tabler/icons-react'
-import { EmbedEditor } from './components/EmbedEditor'
-import { FieldShell, TextArea, TextInput } from './components/Field'
+import { IconAlertTriangle, IconCheck, IconCopy, IconEraser, IconPaperclip, IconSend } from '@tabler/icons-react'
+import { FieldShell, TextInput } from './components/Field'
 import { JsonPanel } from './components/JsonPanel'
-import { Dialog } from './components/Dialog'
 import { Checkbox } from './components/Checkbox'
 import LogoMark from './components/LogoMark'
+import { MessageCanvas } from './components/MessageCanvas'
 import { Preview } from './components/Preview'
 import { ResizableWorkspace } from './components/ResizableWorkspace'
 import {
+  attachmentUploadName,
   buildPayload,
   createEmbed,
   createSendBody,
+  emptyMessage,
   initialMessage,
   normalizeWebhookUrl,
   webhookTargetIssue,
@@ -23,7 +21,7 @@ import {
 import { landingHref } from './lib/routes'
 import { loadLegacySecureDraft, storedAttachmentToFile } from './lib/legacyDraft'
 import { absoluteShareUrl, decodeShareState, encodeShareState, shareHash } from './lib/shareLink'
-import type { AttachmentState, MentionParse, MessageState, PreviewTheme } from './types'
+import type { AttachmentState, EmbedState, MentionParse, MessageState, PreviewTheme } from './types'
 
 type SendState =
   | { kind: 'idle' }
@@ -37,6 +35,40 @@ const mentionOptions: Array<{ value: MentionParse; label: string }> = [
   { value: 'everyone', label: '@everyone/@here' },
 ]
 
+const mediaKeys: Array<'imageUrl' | 'thumbnailUrl'> = ['imageUrl', 'thumbnailUrl']
+const embedMediaAccept = '.png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif'
+const supportedEmbedMedia = (file: File) => /\.(png|jpe?g|webp|gif)$/i.test(file.name)
+
+const availableFileName = (name: string, taken: Set<string>) => {
+  if (!taken.has(name)) return name
+  const extensionIndex = name.lastIndexOf('.')
+  const base = extensionIndex > 0 ? name.slice(0, extensionIndex) : name
+  const extension = extensionIndex > 0 ? name.slice(extensionIndex) : ''
+  let suffix = 2
+  while (taken.has(`${base}-${suffix}${extension}`)) suffix += 1
+  return `${base}-${suffix}${extension}`
+}
+
+const uniqueUploads = (files: File[], attachments: AttachmentState[]) => {
+  const taken = new Set(attachments.map(attachmentUploadName))
+  return files.map((file) => {
+    const uploadName = availableFileName(file.name, taken)
+    taken.add(uploadName)
+    return { file, uploadName }
+  })
+}
+
+const embedMediaReferences = (embeds: EmbedState[]) => {
+  const references = new Set<string>()
+  embeds.forEach((embed) => {
+    mediaKeys.forEach((key) => {
+      const value = embed[key].trim()
+      if (value.startsWith('attachment://')) references.add(value)
+    })
+  })
+  return references
+}
+
 const previewThemeValues: PreviewTheme[] = ['light', 'dark', 'dark-legacy', 'midnight']
 const validPreviewTheme = (theme: unknown): theme is PreviewTheme => typeof theme === 'string' && previewThemeValues.includes(theme as PreviewTheme)
 
@@ -46,23 +78,46 @@ export default function Composer() {
   const [attachments, setAttachmentsState] = useState<AttachmentState[]>(() => initialSharedState?.attachments ?? [])
   const [stateReady, setStateReady] = useState(() => Boolean(initialSharedState))
   const [sendState, setSendState] = useState<SendState>({ kind: 'idle' })
-  const [openEmbedId, setOpenEmbedId] = useState<string | null>(null)
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(() => initialSharedState?.previewTheme ?? 'dark')
-  const [exportOpen, setExportOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [shareCopied, setShareCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  const mediaTarget = useRef<{ embedId: string; key: 'imageUrl' | 'thumbnailUrl' } | null>(null)
 
   const setAttachments = (next: AttachmentState[] | ((current: AttachmentState[]) => AttachmentState[])) => {
     setAttachmentsState((current) => typeof next === 'function' ? next(current) : next)
   }
 
+  useEffect(() => {
+    const input = fileInput.current
+    if (!input) return
+    const clearMediaTarget = () => {
+      mediaTarget.current = null
+      input.accept = ''
+      input.multiple = true
+    }
+    input.addEventListener('cancel', clearMediaTarget)
+    return () => input.removeEventListener('cancel', clearMediaTarget)
+  }, [])
+
   const built = useMemo(() => buildPayload(message, attachments), [message, attachments])
+  const attachmentSources = useMemo(() => {
+    const sourceCounts = new Map<string, number>()
+    attachments.forEach((attachment) => {
+      sourceCounts.set(attachment.file.name, (sourceCounts.get(attachment.file.name) ?? 0) + 1)
+    })
+    return Object.fromEntries(attachments.map((attachment) => {
+      const uploadName = attachmentUploadName(attachment)
+      const source = (sourceCounts.get(attachment.file.name) ?? 0) > 1 ? uploadName : attachment.file.name
+      return [uploadName, source]
+    }))
+  }, [attachments])
   const targetIssue = webhookTargetIssue(normalizeWebhookUrl(message.webhookUrl))
   const issues = [
     ...(targetIssue ? [{ path: 'webhook_url', message: targetIssue }] : []),
     ...built.issues,
   ]
+  const canvasIssues = built.issues
   const canSend = issues.length === 0 && sendState.kind !== 'sending'
 
   useEffect(() => {
@@ -152,43 +207,102 @@ export default function Composer() {
     const embed = createEmbed()
     const embeds = [...message.embeds]
     embeds.splice(index, 0, embed)
-    setOpenEmbedId(embed.id)
     update({ embeds })
   }
 
-  const embedSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
-
-  const moveEmbed = (index: number, direction: -1 | 1) => {
-    const target = index + direction
-    if (target < 0 || target >= message.embeds.length) return
-    update({ embeds: arrayMove(message.embeds, index, target) })
-  }
-
-  const reorderEmbeds = (event: DragEndEvent) => {
-    const { active, over } = event
-    if (!over || active.id === over.id) return
-    const fromIndex = message.embeds.findIndex((embed) => embed.id === active.id)
-    const targetIndex = message.embeds.findIndex((embed) => embed.id === over.id)
-    if (fromIndex < 0 || targetIndex < 0) return
-    update({ embeds: arrayMove(message.embeds, fromIndex, targetIndex) })
-  }
-
-  const updateEmbed = (embedId: string, embed: MessageState['embeds'][number]) => {
+  const updateEmbed = (embedId: string, embed: EmbedState) => {
     update({ embeds: message.embeds.map((item) => (item.id === embedId ? embed : item)) })
+  }
+
+  const removeEmbed = (embedId: string) => {
+    const embeds = message.embeds.filter((item) => item.id !== embedId)
+    const references = embedMediaReferences(embeds)
+    setAttachments((current) => current.filter((item) => {
+      if (!(item.embedId === embedId && (item.mediaKey === 'imageUrl' || item.mediaKey === 'thumbnailUrl'))) return true
+      return references.has(`attachment://${attachmentUploadName(item)}`)
+    }))
+    update({ embeds })
+  }
+
+  const patchAttachment = (id: string, patch: Partial<AttachmentState>) => {
+    setAttachments((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item))
+  }
+
+  const removeAttachment = (id: string) => {
+    const attachment = attachments.find((item) => item.id === id)
+    setAttachments((current) => current.filter((item) => item.id !== id))
+    if (!attachment) return
+    const reference = `attachment://${attachmentUploadName(attachment)}`
+    setMessage((current) => ({
+      ...current,
+      embeds: current.embeds.map((embed) => ({
+        ...embed,
+        imageUrl: embed.imageUrl.trim() === reference ? '' : embed.imageUrl,
+        thumbnailUrl: embed.thumbnailUrl.trim() === reference ? '' : embed.thumbnailUrl,
+      })),
+    }))
   }
 
   const openFilePicker = () => {
     if (!fileInput.current) return
+    mediaTarget.current = null
+    fileInput.current.accept = ''
+    fileInput.current.multiple = true
+    fileInput.current.value = ''
+    fileInput.current.click()
+  }
+
+  const openEmbedMediaPicker = (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => {
+    if (!fileInput.current) return
+    mediaTarget.current = { embedId, key }
+    fileInput.current.accept = embedMediaAccept
+    fileInput.current.multiple = false
     fileInput.current.value = ''
     fileInput.current.click()
   }
 
   const addFiles = (files: FileList | null) => {
     if (!files?.length) return
-    setAttachments((current) => [
-      ...current,
-      ...Array.from(files).map((file) => ({ id: crypto.randomUUID(), file, description: '' })),
-    ])
+    const target = mediaTarget.current
+    mediaTarget.current = null
+    if (fileInput.current) {
+      fileInput.current.accept = ''
+      fileInput.current.multiple = true
+    }
+
+    const selectedUploads = uniqueUploads(Array.from(files), attachments)
+
+    if (target) {
+      const mediaUpload = selectedUploads[0]
+      const file = mediaUpload.file
+      if (!supportedEmbedMedia(file)) {
+        setSendState({ kind: 'error', detail: 'Imagem do embed precisa ser PNG, JPG, JPEG, WebP ou GIF.' })
+        if (fileInput.current) fileInput.current.value = ''
+        return
+      }
+      const extraUploads = selectedUploads.slice(1)
+      const embeds = message.embeds.map((embed) => {
+        if (embed.id !== target.embedId) return embed
+        return target.key === 'imageUrl'
+          ? { ...embed, imageUrl: `attachment://${mediaUpload.uploadName}` }
+          : { ...embed, thumbnailUrl: `attachment://${mediaUpload.uploadName}` }
+      })
+      const references = embedMediaReferences(embeds)
+      setAttachments((current) => [
+        ...current.filter((item) => {
+          if (!(item.embedId === target.embedId && item.mediaKey === target.key)) return true
+          return references.has(`attachment://${attachmentUploadName(item)}`)
+        }),
+        { id: crypto.randomUUID(), file, uploadName: mediaUpload.uploadName, description: '', embedId: target.embedId, mediaKey: target.key },
+        ...extraUploads.map((upload) => ({ id: crypto.randomUUID(), file: upload.file, uploadName: upload.uploadName, description: '' })),
+      ])
+      setMessage((current) => ({ ...current, embeds }))
+    } else {
+      setAttachments((current) => [
+        ...current,
+        ...selectedUploads.map((upload) => ({ id: crypto.randomUUID(), file: upload.file, uploadName: upload.uploadName, description: '' })),
+      ])
+    }
     if (fileInput.current) fileInput.current.value = ''
   }
 
@@ -224,16 +338,32 @@ export default function Composer() {
     }
   }
 
-  const reset = () => {
-    setMessage(initialMessage())
+  const clearCanvas = () => {
+    setMessage((current) => ({
+      ...emptyMessage(),
+      webhookUrl: current.webhookUrl,
+      username: current.username,
+      avatarUrl: current.avatarUrl,
+      wait: current.wait,
+      mentions: current.mentions,
+      threadId: current.threadId,
+      threadName: current.threadName,
+      appliedTags: current.appliedTags,
+    }))
     setAttachments([])
     setSendState({ kind: 'idle' })
-    setOpenEmbedId(null)
   }
 
   return (
     <main className="app-shell">
-      <div className="composer-main">
+      <div className="composer-main canvas-composer">
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          hidden
+          onChange={(event) => addFiles(event.target.files)}
+        />
         <header className="composer-toolbar">
           <a className="landing-brand" href={landingHref()} aria-label="fluhook">
             <span className="brand-mark"><LogoMark /></span>
@@ -241,118 +371,71 @@ export default function Composer() {
           </a>
           <h1 className="sr-only">Composer de mensagem</h1>
           <div className="composer-toolbar-actions">
+            <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
+            {issues.length ? (
+              <details className="send-feedback-details">
+                <summary className="send-feedback error">
+                  <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
+                </summary>
+                <ul className="send-feedback-popover" aria-label="Validações do payload">
+                  {issues.map((issue) => <li key={`${issue.path}-${issue.message}`}>{issue.message}</li>)}
+                </ul>
+              </details>
+            ) : null}
+            {sendState.kind === 'error' ? (
+              <details className="send-feedback-details">
+                <summary className="send-feedback error" role="alert">falha ao enviar</summary>
+                <div className="send-feedback-popover" role="alert">{sendState.detail}</div>
+              </details>
+            ) : null}
+            <button type="button" className="small-button subtle" onClick={clearCanvas}>
+              <IconEraser size={14} /> limpar
+            </button>
             <div className="send-area">
-              <span className="sr-only" aria-live="polite">{issues.length ? `${issues.length} validações pendentes. ${issues[0].message}` : ''}</span>
-              {issues.length ? (
-                <details className="send-feedback-details">
-                  <summary className="send-feedback error">
-                    <IconAlertTriangle size={13} /> {issues[0].message}{issues.length > 1 ? ` (+${issues.length - 1})` : ''}
-                  </summary>
-                  <ul className="send-feedback-popover" aria-label="Validações do payload">
-                    {issues.map((issue) => <li key={`${issue.path}-${issue.message}`}>{issue.message}</li>)}
-                  </ul>
-                </details>
-              ) : null}
               {sendState.kind === 'success' ? <span className="send-feedback success" role="status">{sendState.detail}</span> : null}
-              {sendState.kind === 'error' ? (
-                <details className="send-feedback-details">
-                  <summary className="send-feedback error" role="alert">falha ao enviar</summary>
-                  <div className="send-feedback-popover" role="alert">{sendState.detail}</div>
-                </details>
-              ) : null}
               <button type="button" className="send-button" onClick={send} disabled={!canSend}>
                 {sendState.kind === 'sending' ? 'enviando…' : 'enviar webhook'}
                 <IconSend size={16} />
               </button>
             </div>
-            <button type="button" className="small-button" onClick={(event) => {
-              event.currentTarget.focus()
-              setExportOpen(true)
-            }}>Exportar</button>
           </div>
         </header>
+
         <ResizableWorkspace>
-          <div id="message-editor" className="editor-column">
-            <section className="panel message-flow-panel" aria-label="Mensagem">
-              <div className="block-flow" aria-label="Blocos da mensagem">
-                <div className="message-text-block">
-                  <FieldShell label="Texto" count={message.content.length} max={4000} hint="Markdown do Fluxer aparece na prévia: links, emoji, headings, listas, citações, subtexto e código.">
-                    <TextArea rows={8} value={message.content} onChange={(event) => update({ content: event.target.value })} placeholder="Escreva a mensagem…" />
-                  </FieldShell>
-                </div>
-
-                <DndContext
-                    sensors={embedSensors}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis]}
-                    onDragEnd={reorderEmbeds}
-                    accessibility={{
-                      screenReaderInstructions: {
-                        draggable: 'Para reordenar com o teclado, use as setas para cima ou para baixo. Com o mouse, arraste o item.',
-                      },
-                    }}
-                  >
-                  <SortableContext items={message.embeds.map((embed) => embed.id)} strategy={verticalListSortingStrategy}>
-                    {message.embeds.map((embed, index) => (
-                      <div className="embed-flow-block" key={embed.id}>
-                        <EmbedEditor
-                          embed={embed}
-                          index={index}
-                          onChange={(next) => updateEmbed(embed.id, next)}
-                          onMoveBy={(direction) => moveEmbed(index, direction)}
-                          open={openEmbedId === embed.id}
-                          onOpenChange={(open) => setOpenEmbedId((current) => open ? embed.id : current === embed.id ? null : current)}
-                          onRemove={() => {
-                            if (openEmbedId === embed.id) setOpenEmbedId(null)
-                            update({ embeds: message.embeds.filter((item) => item.id !== embed.id) })
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </SortableContext>
-                </DndContext>
-                <div className="flow-insert">
-                  <button type="button" onClick={() => insertEmbed(message.embeds.length)} disabled={message.embeds.length >= 10}>
-                    <IconPlus size={13} /> Adicionar embed <span>({message.embeds.length}/10)</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="attachment-editor composer-attachments">
-                <input ref={fileInput} type="file" multiple hidden onChange={(event) => addFiles(event.target.files)} />
-                <div className="attachment-toolbar">
-                  <button type="button" className="small-button" onClick={openFilePicker}>
-                    <IconPaperclip size={14} /> anexar arquivos
-                  </button>
-                  <span>{attachments.length ? `${attachments.length} arquivo${attachments.length === 1 ? '' : 's'}` : 'opcionais'}</span>
-                </div>
-                {attachments.map((attachment) => (
-                  <div className="file-row" key={attachment.id}>
-                    <span>{attachment.file.name}</span>
-                    <TextInput
-                      value={attachment.description}
-                      onChange={(event) => setAttachments((current) => current.map((item) => item.id === attachment.id ? { ...item, description: event.target.value } : item))}
-                      placeholder="texto alternativo"
-                    />
-                    <button type="button" className="icon-button" aria-label={`Remover ${attachment.file.name}`} onClick={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}>
-                      remover
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
+          <div id="message-editor" className="editor-column canvas-editor-column">
+            <MessageCanvas
+              message={message}
+              attachments={attachments}
+              issues={canvasIssues}
+              theme={previewTheme}
+              onMessagePatch={update}
+              onEmbedsChange={(embeds) => update({ embeds })}
+              onEmbedChange={updateEmbed}
+              onEmbedRemove={removeEmbed}
+              onInsertEmbed={insertEmbed}
+              onPickFiles={openFilePicker}
+              onPickEmbedMedia={openEmbedMediaPicker}
+              onAttachmentPatch={patchAttachment}
+              onAttachmentRemove={removeAttachment}
+            />
           </div>
 
-          <aside id="message-preview" className="preview-column" aria-label="Prévia da mensagem">
+          <aside id="message-preview" className="preview-column utility-column" aria-label="Ferramentas do webhook">
             <div className="sticky-stack">
-              <Preview message={message} attachments={attachments} theme={previewTheme} onThemeChange={setPreviewTheme} />
+              <Preview
+                message={message}
+                attachments={attachments}
+                theme={previewTheme}
+                onThemeChange={setPreviewTheme}
+              />
+
               <section className="panel target-panel">
                 <div className="panel-heading">
                   <div>
                     <h2>Destino</h2>
                   </div>
-                  <button type="button" className="small-button subtle" onClick={reset}>
-                    <IconEraser size={14} /> limpar
+                  <button type="button" className="small-button subtle" onClick={openFilePicker}>
+                    <IconPaperclip size={14} /> anexar
                   </button>
                 </div>
 
@@ -389,6 +472,7 @@ export default function Composer() {
                 webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
                 wait={message.wait}
                 hasAttachments={attachments.length > 0}
+                attachmentSources={attachmentSources}
               />
 
               <details className="panel message-options-panel sidebar-section-disclosure">
@@ -443,15 +527,6 @@ export default function Composer() {
             </div>
           </aside>
         </ResizableWorkspace>
-
-        <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Exportar mensagem">
-          <JsonPanel
-            json={built.json}
-            webhookUrl={normalizeWebhookUrl(message.webhookUrl)}
-            wait={message.wait}
-            hasAttachments={attachments.length > 0}
-          />
-        </Dialog>
       </div>
     </main>
   )

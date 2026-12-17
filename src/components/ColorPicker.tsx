@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconColorPicker } from '@tabler/icons-react'
 import { useClickOutside } from '../lib/useClickOutside'
 import { useFloatingPopover } from '../lib/useFloatingPopover'
@@ -7,6 +7,10 @@ import { TextInput } from './Field'
 interface ColorPickerProps {
   value: string
   onChange: (value: string) => void
+  className?: string
+  triggerClassName?: string
+  triggerContent?: ReactNode
+  ariaLabel?: string
 }
 
 const normalizeHex = (value: string) => {
@@ -43,7 +47,7 @@ const hsvToHex = (h: number, s: number, v: number) => {
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 
-export function ColorPicker({ value, onChange }: ColorPickerProps) {
+export function ColorPicker({ value, onChange, className, triggerClassName, triggerContent, ariaLabel }: ColorPickerProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const surfaceRef = useRef<HTMLDivElement>(null)
@@ -84,11 +88,15 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
   }
 
   return (
-    <div className="color-picker" ref={root}>
-      <button type="button" className="color-picker-trigger" onClick={() => setOpen((current) => !current)} aria-expanded={open} aria-label="Escolher cor do embed">
-        <span className="color-swatch" style={{ backgroundColor: selected }} />
-        <span>{value || '#6777f2'}</span>
-        <IconColorPicker size={15} />
+    <div className={className ? `color-picker ${className}` : 'color-picker'} ref={root}>
+      <button type="button" className={triggerClassName ?? 'color-picker-trigger'} onClick={() => setOpen((current) => !current)} aria-expanded={open} aria-label={ariaLabel ?? 'Escolher cor do embed'}>
+        {triggerContent ?? (
+          <>
+            <span className="color-swatch" style={{ backgroundColor: selected }} />
+            <span>{value || '#6777f2'}</span>
+            <IconColorPicker size={15} />
+          </>
+        )}
       </button>
       {open ? (
         <div className="color-popover fluxer-color-popover fixed-popover" style={popoverStyle}>
