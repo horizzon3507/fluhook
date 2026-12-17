@@ -80,7 +80,8 @@ test('direct embed color, media link choice and toolbar error placement work', a
   expect((await validation.boundingBox())!.x).toBeLessThan((await clear.boundingBox())!.x)
 
   const first = page.locator('.canvas-embed').first()
-  await first.getByRole('button', { name: /Mudar cor do embed 1/ }).click()
+  const embedBox = (await first.boundingBox())!
+  await page.mouse.click(embedBox.x + 2, embedBox.y + embedBox.height / 2)
   await expect(first.locator('.color-popover')).toBeVisible()
   await first.getByRole('button', { name: /Mudar cor do embed 1/ }).click()
 
