@@ -49,6 +49,16 @@
 .demo { overflow: hidden; border-radius: 16px; border: 1px solid var(--neutral-14); background: var(--neutral-16); }
 .demo-bar, .demo-actions { justify-content: space-between; padding: 16px 24px; }
 .demo-bar { border-bottom: 1px solid var(--neutral-14); }
+.demo-bar button { background: transparent; color: var(--indigo-5); margin: -10px -10px -10px 0; padding-inline: 10px; }
+.demo-bar button:hover { background: var(--neutral-14); }
+.edit-hint { display: block; margin-top: 16px; }
+#modelos.with-json { max-width: 100%; }
+#payload { background: var(--neutral-20); padding: 24px; min-width: 0; }
+#payload h2 { font-weight: 600; margin-bottom: 12px; }
+#payload pre { color: var(--text-accent); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
+@media (min-width: 840px) {
+  .with-json .demo-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
 .example-message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 24px; }
 .example-message .brand-mark { width: 44px; height: 44px; border-radius: 50%; }
 .example-message small { padding: 2px 4px; margin: 0 5px; border-radius: 4px; font-size: .68rem; background: var(--indigo-8); }

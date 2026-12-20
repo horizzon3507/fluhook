@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IconArrowRight } from '@tabler/icons-react'
-import { createEmbed, emptyMessage } from '../lib/payload'
+import { buildPayload, createEmbed, emptyMessage } from '../lib/payload'
 import { encodeShareState, shareHash } from '../lib/shareLink'
 import { Footer } from './Footer'
 import LogoMark from './LogoMark'
@@ -20,6 +20,7 @@ function createDraft({ content, title, description, color }: typeof templates[nu
 export default function Landing() {
   const [active, setActive] = useState(0)
   const [drafts, setDrafts] = useState(() => templates.map(createDraft))
+  const [showJson, setShowJson] = useState(false)
   const [opening, setOpening] = useState(false)
   const [failed, setFailed] = useState(false)
   const message = drafts[active]
@@ -56,24 +57,36 @@ export default function Landing() {
         <h1>Seu próximo anúncio<br />no Fluxer começa aqui.</h1>
         <p>Crie embeds, confira a prévia e envie pelo seu webhook.</p>
       </header>
-      <section id="modelos" aria-label="Prévia editável da mensagem">
+      <section id="modelos" className={showJson ? 'with-json' : undefined} aria-label="Prévia editável da mensagem">
         <div className="examples" role="group" aria-label="Modelos">
           {templates.map(({ name }, index) => (
             <button key={name} aria-pressed={index === active} onClick={() => setActive(index)}>{name}</button>
           ))}
         </div>
         <div className="demo">
-          <div className="demo-bar"><strong># anúncios</strong><span>Edite o título e a descrição</span></div>
+          <div className="demo-bar">
+            <strong># anúncios</strong>
+            <button aria-expanded={showJson} aria-controls="payload" onClick={() => setShowJson(!showJson)}>
+              {showJson ? 'Ocultar JSON' : 'Ver JSON'}
+            </button>
+          </div>
+          <div className="demo-body">
           <div className="example-message">
             <span className="brand-mark"><LogoMark /></span>
             <div>
               <strong>fluhook</strong> <small>APP</small> <span>agora</span>
               <p>{message.content}</p>
+              <span className="edit-hint">Edite o título e a descrição</span>
               <div className="example-embed" style={{ borderColor: embed.color }}>
                 <input aria-label="Título do destaque" placeholder="Título" maxLength={256} value={embed.title} onChange={e => edit('title', e.target.value)} />
                 <textarea aria-label="Descrição do destaque" placeholder="Descrição" rows={3} maxLength={4096} value={embed.description} onChange={e => edit('description', e.target.value)} />
               </div>
             </div>
+          </div>
+          <div id="payload" hidden={!showJson}>
+            <h2>Edite a mensagem. O JSON acompanha.</h2>
+            {showJson && <pre tabIndex={0}>{buildPayload(message).json}</pre>}
+          </div>
           </div>
           <div className="demo-actions">
             <label><input type="color" value={embed.color} onChange={e => edit('color', e.target.value)} /> Cor do embed</label>
