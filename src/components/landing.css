@@ -1,0 +1,83 @@
+.home {
+  max-width: 1192px;
+  margin: auto;
+  padding: 20px clamp(16px, 4vw, 48px) 48px;
+  color: var(--text-strong);
+}
+
+.home-nav, .demo-bar, .demo-actions, .demo-actions label, .examples, .home button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-nav { gap: clamp(14px, 3vw, 36px); min-height: 52px; }
+.home-nav .landing-brand { margin-right: auto; }
+.home-nav a:not(.landing-brand), .demo-bar span, .example-message span, .demo-actions label {
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+.home-nav a:hover { color: white; }
+.home button {
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 9px;
+  background: var(--indigo-8);
+  color: white;
+  cursor: pointer;
+  font-size: .95rem;
+  font-weight: 600;
+}
+.home button:hover { background: var(--indigo-9); }
+.home button:disabled { cursor: progress; opacity: .7; }
+.home :focus-visible { outline: 2px solid var(--indigo-5); outline-offset: 3px; }
+.home-intro { margin: clamp(48px, 7vw, 94px) auto 36px; text-align: center; }
+.home-intro h1 {
+  font-size: clamp(1.75rem, 8.3vw, 5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.053em;
+  text-wrap: balance;
+}
+.home-intro p { margin-top: 20px; color: var(--text-muted); font-size: clamp(1rem, 2vw, 1.25rem); text-wrap: balance; }
+#modelos { max-width: 800px; margin: auto; }
+.examples { justify-content: center; gap: 4px; margin-bottom: 16px; }
+.examples button { background: transparent; color: var(--text-muted); padding-inline: clamp(6px, 2vw, 18px); }
+.examples button:hover { background: var(--neutral-16); color: white; }
+.examples button[aria-pressed=true] { color: var(--text-accent); background: color-mix(in srgb, var(--indigo-7) 18%, transparent); }
+.demo { overflow: hidden; border-radius: 16px; border: 1px solid var(--neutral-14); background: var(--neutral-16); }
+.demo-bar, .demo-actions { justify-content: space-between; padding: 16px 24px; }
+.demo-bar { border-bottom: 1px solid var(--neutral-14); }
+.example-message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 24px; }
+.example-message .brand-mark { width: 44px; height: 44px; border-radius: 50%; }
+.example-message small { padding: 2px 4px; margin: 0 5px; border-radius: 4px; font-size: .68rem; background: var(--indigo-8); }
+.example-message p { margin-top: 4px; color: var(--text-copy); }
+.example-embed { margin-top: 12px; padding: 14px; max-width: 560px; background: var(--neutral-18); border-left: 4px solid; border-radius: 6px; }
+.example-embed :is(input, textarea) { display: block; width: 100%; color: var(--text-copy); background: transparent; padding: 3px; border-radius: 4px; }
+.example-embed input { font-weight: 700; font-size: 1.1rem; }
+.example-embed textarea { field-sizing: content; min-height: 3.4em; max-height: 10em; resize: vertical; }
+.example-embed :is(input, textarea):hover { background: var(--neutral-16); }
+.demo-actions { background: var(--neutral-18); }
+.demo-actions label, .demo-actions input { cursor: pointer; min-height: 44px; }
+.demo-actions input { width: 32px; padding: 5px 0; }
+.home [role=alert] { color: var(--danger-text); }
+@media (prefers-reduced-motion: no-preference) {
+  .examples button { transition: background-color 150ms ease, color 150ms ease; }
+  .example-embed { transition: border-color 150ms ease; }
+}
+@media (max-width: 560px) {
+  .home-nav a[href='#modelos'] { display: none; }
+  .examples button { font-size: .85rem; }
+  .demo-bar, .demo-actions, .example-message { padding: 14px; }
+  .demo-bar span { font-size: .78rem; }
+  .example-message { gap: 9px; }
+  .example-message .brand-mark { width: 32px; height: 32px; }
+  .example-embed { margin-left: -41px; padding: 10px; }
+  .demo-actions { flex-wrap: wrap; }
+  .demo-actions button { flex: 1 0 auto; }
+}
+@media (max-width: 380px) {
+  .examples { display: grid; grid-template-columns: 1fr 1fr; }
+  .home-nav button { padding-inline: 10px; }
+}

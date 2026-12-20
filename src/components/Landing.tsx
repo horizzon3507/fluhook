@@ -1,157 +1,88 @@
-import { IconArrowRight, IconBraces, IconEye, IconFileUpload, IconShieldCheck } from '@tabler/icons-react'
+import { useState } from 'react'
+import { IconArrowRight } from '@tabler/icons-react'
+import { createEmbed, emptyMessage } from '../lib/payload'
+import { encodeShareState, shareHash } from '../lib/shareLink'
 import { Footer } from './Footer'
 import LogoMark from './LogoMark'
-import { composerHref } from '../lib/routes'
+import './landing.css'
 
-const features = [
-  {
-    category: 'composição',
-    icon: IconEye,
-    title: 'Canvas antes do envio',
-    text: 'Edite texto, embeds, campos e anexos diretamente em um canvas próximo do chat antes de publicar.',
-  },
-  {
-    category: 'validação',
-    icon: IconBraces,
-    title: 'Payload sem surpresa',
-    text: 'O JSON acompanha cada edição e a validação local aponta limites, conflitos e campos inválidos.',
-  },
-  {
-    category: 'entrega',
-    icon: IconFileUpload,
-    title: 'Envio multipart real',
-    text: 'Arquivos, threads, posts de fórum e tags entram no formato esperado pela API do Fluxer.',
-  },
+const templates = [
+  { name: 'Anúncio', content: 'Tem novidade no servidor!', title: 'Novidades da semana', description: 'Abrimos o canal #projetos. Mostre o que você está criando e peça feedback da comunidade.', color: '#6777f2' },
+  { name: 'Boas-vindas', content: 'Boas-vindas à comunidade!', title: 'Por onde começar', description: 'Leia as regras do servidor e conte um pouco sobre você no canal #apresentações.', color: '#57a773' },
+  { name: 'Evento', content: 'Vamos nos reunir no canal de voz!', title: 'Encontro da comunidade', description: 'Sexta, às 19h, no canal Geral. Traga perguntas ou um projeto que queira mostrar ao grupo.', color: '#b87d27' },
+  { name: 'Status', content: 'Estamos investigando uma instabilidade.', title: 'Envio de arquivos indisponível', description: 'As mensagens de texto continuam funcionando. Publicaremos a próxima atualização às 15h.', color: '#bd604e' },
 ]
 
-const steps = [
-  {
-    number: '01',
-    title: 'Conectar',
-    text: 'Cole a URL do webhook e escolha thread, post de fórum ou canal de destino.',
-  },
-  {
-    number: '02',
-    title: 'Compor',
-    text: 'Monte a mensagem no canvas, anexe arquivos e confira o payload reagindo a cada edição.',
-  },
-  {
-    number: '03',
-    title: 'Enviar',
-    text: 'Envie direto do navegador ou copie o JSON para usar em outra automação.',
-  },
-]
+function createDraft({ content, title, description, color }: typeof templates[number]) {
+  return { ...emptyMessage(), username: 'fluhook', content, embeds: [{ ...createEmbed(), title, description, color }] }
+}
 
 export default function Landing() {
+  const [active, setActive] = useState(0)
+  const [drafts, setDrafts] = useState(() => templates.map(createDraft))
+  const [opening, setOpening] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const message = drafts[active]
+  const embed = message.embeds[0]
+
+  function edit(field: 'title' | 'description' | 'color', value: string) {
+    const next = drafts.slice()
+    next[active] = { ...message, embeds: [{ ...embed, [field]: value }] }
+    setDrafts(next)
+  }
+
+  async function openEditor() {
+    setOpening(true)
+    setFailed(false)
+    try {
+      const encoded = await encodeShareState(message, [], 'dark')
+      window.location.assign(`/app${shareHash(encoded)}`)
+    } catch {
+      setFailed(true)
+      setOpening(false)
+    }
+  }
+
   return (
-    <main className="landing-shell">
-      <nav className="landing-nav" aria-label="Navegação principal">
-        <a className="landing-brand" href="#" aria-label="fluhook">
-          <span className="brand-mark"><LogoMark /></span>
-          <span>fluhook</span>
-        </a>
-        <div className="landing-nav-links">
-          <a href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">docs do Fluxer</a>
-          <a href="https://github.com/horizzon3507/fluhook" target="_blank" rel="noreferrer">código no GitHub</a>
-          <a className="landing-nav-cta" href={composerHref()}>abrir composer</a>
-        </div>
+    <main className="home" id="topo">
+      <a className="landing-skip-link" href="#modelos">Pular para os modelos</a>
+      <nav aria-label="Navegação principal" className="home-nav">
+        <a className="landing-brand" href="#topo"><span className="brand-mark"><LogoMark /></span>fluhook</a>
+        <a href="#modelos">Modelos</a>
+        <a href="https://github.com/horizzon3507/fluhook">GitHub</a>
+        <button disabled={opening} onClick={openEditor}>Abrir editor</button>
       </nav>
-
-      <section className="landing-hero">
-        <div className="landing-copy">
-          <h1>Webhooks claros antes mesmo de chegar ao Fluxer.</h1>
-          <p>
-            Componha mensagens, embeds e anexos em um canvas editável, valide o payload localmente e envie direto para a instância — sem backend e sem adivinhação.
-          </p>
-          <div className="landing-actions">
-            <a className="landing-primary" href={composerHref()}>
-              Abrir composer <IconArrowRight size={17} />
-            </a>
-            <a className="landing-secondary" href="https://docs.fluxer.com/http-api/webhooks/" target="_blank" rel="noreferrer">
-              ler a referência da API
-            </a>
-          </div>
-          <div className="landing-trust">
-            <IconShieldCheck size={15} />
-            <span>O rascunho fica criptografado neste navegador.</span>
-          </div>
+      <header className="home-intro">
+        <h1>Seu próximo anúncio<br />no Fluxer começa aqui.</h1>
+        <p>Crie embeds, confira a prévia e envie pelo seu webhook.</p>
+      </header>
+      <section id="modelos" aria-label="Prévia editável da mensagem">
+        <div className="examples" role="group" aria-label="Modelos">
+          {templates.map(({ name }, index) => (
+            <button key={name} aria-pressed={index === active} onClick={() => setActive(index)}>{name}</button>
+          ))}
         </div>
-
-        <div className="landing-preview" aria-label="Exemplo visual de mensagem">
-          <div className="landing-preview-topbar">
-            <span>#deploys</span>
-            <small>canvas ao vivo</small>
-          </div>
-          <div className="landing-message-card">
-            <div className="landing-avatar">f</div>
-            <div className="landing-message-content">
-              <div className="landing-message-meta">
-                <strong>fluhook</strong>
-                <span>APP</span>
-                <time>agora</time>
-              </div>
-              <p>deploy concluído em <strong>produção</strong></p>
-              <div className="landing-embed">
-                <strong>Release 0.1.0-alpha</strong>
-                <span>Validação limpa, assets gerados e webhook pronto para envio.</span>
-                <div>
-                  <b>ambiente</b>
-                  <b>duração</b>
-                </div>
+        <div className="demo">
+          <div className="demo-bar"><strong># anúncios</strong><span>Edite o título e a descrição</span></div>
+          <div className="example-message">
+            <span className="brand-mark"><LogoMark /></span>
+            <div>
+              <strong>fluhook</strong> <small>APP</small> <span>agora</span>
+              <p>{message.content}</p>
+              <div className="example-embed" style={{ borderColor: embed.color }}>
+                <input aria-label="Título do destaque" placeholder="Título" maxLength={256} value={embed.title} onChange={e => edit('title', e.target.value)} />
+                <textarea aria-label="Descrição do destaque" placeholder="Descrição" rows={3} maxLength={4096} value={embed.description} onChange={e => edit('description', e.target.value)} />
               </div>
             </div>
           </div>
+          <div className="demo-actions">
+            <label><input type="color" value={embed.color} onChange={e => edit('color', e.target.value)} /> Cor do embed</label>
+            <button disabled={opening} onClick={openEditor}>{opening ? 'Abrindo…' : 'Continuar no editor'} <IconArrowRight size={17} /></button>
+          </div>
         </div>
+        {failed && <p role="alert">Não foi possível abrir o editor. Tente novamente.</p>}
       </section>
-
-      <section className="landing-features" aria-labelledby="features-title">
-        <div className="landing-section-heading">
-          <h2 id="features-title">Três partes do mesmo envio</h2>
-          <p>Cada etapa fica visível antes da mensagem sair do navegador.</p>
-        </div>
-        <div className="feature-grid">
-          {features.map((feature) => {
-            const Icon = feature.icon
-            return (
-              <article className="feature-card" key={feature.title}>
-                <div className="feature-card-top">
-                  <span className="feature-category">{feature.category}</span>
-                  <Icon size={18} />
-                </div>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </article>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="landing-flow" aria-labelledby="flow-title">
-        <div className="landing-section-heading">
-          <h2 id="flow-title">Do rascunho ao Fluxer</h2>
-          <p>O caminho é curto porque não existe servidor intermediário.</p>
-        </div>
-        <ol>
-          {steps.map((step) => (
-            <li key={step.number}>
-              <span>{step.number}</span>
-              <div>
-                <strong>{step.title}</strong>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="landing-final">
-        <h2>Pronto para montar o próximo webhook?</h2>
-        <a className="landing-primary" href={composerHref()}>
-          Abrir composer <IconArrowRight size={17} />
-        </a>
-      </section>
-
-      <Footer homeHref="#" />
+      <Footer homeHref="#topo" />
     </main>
   )
 }
