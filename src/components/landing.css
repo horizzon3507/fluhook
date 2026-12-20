@@ -72,6 +72,20 @@
 .demo-actions label, .demo-actions input { cursor: pointer; min-height: 44px; }
 .demo-actions input { width: 32px; padding: 5px 0; }
 .home [role=alert] { color: var(--danger-text); }
+.questions, .home-end { max-width: 800px; margin: clamp(56px, 8vw, 96px) auto; }
+.questions h2, .home-end h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 650; }
+.questions h2 { margin-bottom: 24px; }
+.questions details { border-bottom: 1px solid var(--neutral-14); }
+.questions summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; cursor: pointer; font-size: 1.08rem; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: '+'; color: var(--text-muted); }
+.questions details[open] summary::after { content: '−'; }
+.questions p { color: var(--text-muted); max-width: 65ch; padding-bottom: 20px; }
+.home-end { display: grid; justify-items: center; gap: 24px; text-align: center; }
+.home-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; border-top: 1px solid var(--neutral-14); padding-top: 28px; color: var(--text-muted); font-size: .9rem; }
+.home-footer .landing-brand { margin-right: auto; }
+.home-footer a:hover { color: white; }
+.home-footer p { flex-basis: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .examples button { transition: background-color 150ms ease, color 150ms ease; }
   .example-embed { transition: border-color 150ms ease; }

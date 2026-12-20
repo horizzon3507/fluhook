@@ -17,6 +17,13 @@ function createDraft({ content, title, description, color }: typeof templates[nu
   return { ...emptyMessage(), username: 'fluhook', content, embeds: [{ ...createEmbed(), title, description, color }] }
 }
 
+const questions = [
+  ['Onde encontro a URL do webhook?', 'Nas configurações do canal no Fluxer, crie um webhook e copie a URL. Cole no campo de destino do editor.'],
+  ['Preciso instalar alguma coisa?', 'Não. Você monta a mensagem no navegador e envia direto para o Fluxer.'],
+  ['Onde ficam meus rascunhos?', 'Os rascunhos salvos no editor ficam criptografados neste navegador.'],
+  ['Posso enviar imagens e arquivos?', 'Sim. No editor, anexe arquivos à mensagem ou inclua imagens no embed.'],
+]
+
 export default function Landing() {
   const [active, setActive] = useState(0)
   const [drafts, setDrafts] = useState(() => templates.map(createDraft))
@@ -71,22 +78,22 @@ export default function Landing() {
             </button>
           </div>
           <div className="demo-body">
-          <div className="example-message">
-            <span className="brand-mark"><LogoMark /></span>
-            <div>
-              <strong>fluhook</strong> <small>APP</small> <span>agora</span>
-              <p>{message.content}</p>
-              <span className="edit-hint">Edite o título e a descrição</span>
-              <div className="example-embed" style={{ borderColor: embed.color }}>
-                <input aria-label="Título do destaque" placeholder="Título" maxLength={256} value={embed.title} onChange={e => edit('title', e.target.value)} />
-                <textarea aria-label="Descrição do destaque" placeholder="Descrição" rows={3} maxLength={4096} value={embed.description} onChange={e => edit('description', e.target.value)} />
+            <div className="example-message">
+              <span className="brand-mark"><LogoMark /></span>
+              <div>
+                <strong>fluhook</strong> <small>APP</small> <span>agora</span>
+                <p>{message.content}</p>
+                <span className="edit-hint">Edite o título e a descrição</span>
+                <div className="example-embed" style={{ borderColor: embed.color }}>
+                  <input aria-label="Título do destaque" placeholder="Título" maxLength={256} value={embed.title} onChange={e => edit('title', e.target.value)} />
+                  <textarea aria-label="Descrição do destaque" placeholder="Descrição" rows={3} maxLength={4096} value={embed.description} onChange={e => edit('description', e.target.value)} />
+                </div>
               </div>
             </div>
-          </div>
-          <div id="payload" hidden={!showJson}>
-            <h2>Edite a mensagem. O JSON acompanha.</h2>
-            {showJson && <pre tabIndex={0}>{buildPayload(message).json}</pre>}
-          </div>
+            <div id="payload" hidden={!showJson}>
+              <h2>Edite a mensagem. O JSON acompanha.</h2>
+              {showJson && <pre tabIndex={0}>{buildPayload(message).json}</pre>}
+            </div>
           </div>
           <div className="demo-actions">
             <label><input type="color" value={embed.color} onChange={e => edit('color', e.target.value)} /> Cor do embed</label>
@@ -95,6 +102,19 @@ export default function Landing() {
         </div>
         {failed && <p role="alert">Não foi possível abrir o editor. Tente novamente.</p>}
       </section>
+      <section className="questions" aria-labelledby="faq-title">
+        <h2 id="faq-title">Perguntas frequentes</h2>
+        {questions.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+      <div className="home-end">
+        <h2>Leve sua mensagem para o Fluxer.</h2>
+        <button disabled={opening} onClick={openEditor}>Abrir no editor</button>
+      </div>
       <Footer homeHref="#topo" />
     </main>
   )
