@@ -1,5 +1,5 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
-import { IconCheck, IconCopy } from '@tabler/icons-react'
+import { IconCheck, IconCopy } from '../DuoIcons'
 import { getUnicodeFromShortcode } from '@fluxerjs/util'
 
 interface ListItemNode {
@@ -9,13 +9,32 @@ interface ListItemNode {
   children: ListItemNode[]
 }
 
+type AlertKind = 'note' | 'tip' | 'important' | 'warning' | 'caution'
+
 type MarkdownBlock =
   | { type: 'text'; text: string }
   | { type: 'heading'; level: 1 | 2 | 3 | 4; text: string }
   | { type: 'subtext'; text: string }
   | { type: 'code'; content: string }
   | { type: 'quote'; children: MarkdownBlock[]; emptyLineCount?: number }
+  | { type: 'alert'; kind: AlertKind; children: MarkdownBlock[] }
+  | { type: 'spoiler'; children: MarkdownBlock[] }
   | { type: 'list'; items: ListItemNode[] }
+
+const alertMarkerPattern = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]+(.*))?$/i
+const alertTitles: Record<AlertKind, string> = {
+  note: 'Nota',
+  tip: 'Dica',
+  important: 'Importante',
+  warning: 'Aviso',
+  caution: 'Atenção',
+}
+
+function alertFromLine(line: string): { kind: AlertKind; rest: string } | null {
+  const match = line.match(alertMarkerPattern)
+  if (!match) return null
+  return { kind: match[1].toLowerCase() as AlertKind, rest: match[2] ?? '' }
+}
 
 type InlineToken =
   | { type: 'masked-link'; start: number; end: number; label: string; url: string }
@@ -135,11 +154,12 @@ function inlineTokenAt(text: string, start: number, allowLinks: boolean): Inline
   const unicodeEmoji = parseUnicodeEmojiAt(text, start)
   if (unicodeEmoji) return unicodeEmoji
 
-  for (const marker of ['***', '**', '__', '~~', '`', '*', '_']) {
+  for (const marker of ['***', '**', '__', '~~', '||', '`', '*', '_']) {
     if (!text.startsWith(marker, start)) continue
     const contentStart = start + marker.length
     const contentEnd = closingDelimiter(text, marker, contentStart)
     if (contentEnd === null) continue
+    if (marker === '||' && !text.slice(contentStart, contentEnd).trim()) continue
     return {
       type: 'format',
       start,
@@ -195,6 +215,8 @@ function renderInline(text: string, keyPrefix: string, allowLinks = true): React
       nodes.push(<u key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</u>)
     } else if (token.marker === '~~') {
       nodes.push(<s key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</s>)
+    } else if (token.marker === '||') {
+      nodes.push(<Spoiler key={key}>{renderInline(token.content, `${key}-inner`, allowLinks)}</Spoiler>)
     } else if (token.marker === '`') {
       nodes.push(<code className="md-inline-code" key={key}>{token.content}</code>)
     } else if (token.marker === '*') {
@@ -259,9 +281,15 @@ function stripQuoteMarker(line: string) {
   return line.replace(/^[ \t]*> /, '')
 }
 
+function isBlockSpoilerStart(line: string) {
+  const trimmed = line.trimStart()
+  return trimmed.startsWith('||') && !trimmed.slice(2).includes('||')
+}
+
 function isBlockStart(line: string) {
   return (
     line.trimStart().startsWith('```') ||
+    isBlockSpoilerStart(line) ||
     /^#{1,4}\s+/.test(line) ||
     /^-#\s+/.test(line) ||
     isQuoteLine(line) ||
@@ -286,6 +314,41 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
         blocks.push({ type: 'text', text: '\n'.repeat(blankCount) })
       }
       index += blankCount
+      continue
+    }
+
+    if (isBlockSpoilerStart(line)) {
+      const blockStart = index
+      const start = line.indexOf('||')
+      const childLines = [line.slice(start + 2)]
+      let end = index + 1
+      let foundEnd = false
+      let trailing = ''
+      while (end < lines.length) {
+        const closeAt = lines[end].indexOf('||')
+        if (closeAt >= 0) {
+          childLines.push(lines[end].slice(0, closeAt))
+          trailing = lines[end].slice(closeAt + 2)
+          foundEnd = true
+          break
+        }
+        childLines.push(lines[end])
+        end += 1
+      }
+      if (!foundEnd) {
+        blocks.push({ type: 'text', text: lines.slice(index, end).join('\n') })
+        index = end
+        continue
+      }
+      while (childLines.length && !childLines[0].trim()) childLines.shift()
+      while (childLines.length && !childLines[childLines.length - 1].trim()) childLines.pop()
+      index = end + 1
+      if (!childLines.length) {
+        blocks.push({ type: 'text', text: lines.slice(blockStart, index).join('\n') })
+        continue
+      }
+      blocks.push({ type: 'spoiler', children: parseMarkdownBlocks(childLines) })
+      if (trailing.trim()) blocks.push({ type: 'text', text: trailing.trimStart() })
       continue
     }
 
@@ -344,6 +407,12 @@ function parseMarkdownBlocks(lines: string[]): MarkdownBlock[] {
         quoteLines.push(stripQuoteMarker(lines[index]))
         index += 1
       }
+      const alert = alertFromLine(quoteLines[0])
+      if (alert) {
+        const alertLines = alert.rest.trim() ? [alert.rest, ...quoteLines.slice(1)] : quoteLines.slice(1)
+        blocks.push({ type: 'alert', kind: alert.kind, children: parseMarkdownBlocks(alertLines) })
+        continue
+      }
       const children = parseMarkdownBlocks(quoteLines)
       blocks.push({ type: 'quote', children, emptyLineCount: children.length ? undefined : quoteLines.length })
       continue
@@ -396,7 +465,7 @@ function CopyableCodeBlock({ content }: { content: string }) {
   return (
     <div className="md-code-container">
       <button type="button" className="md-code-copy" onClick={copy} aria-label={copied ? 'Código copiado' : 'Copiar código'}>
-        {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+        {copied ? <IconCheck size={17} /> : <IconCopy size={17} />}
       </button>
       <pre><code>{content}</code></pre>
     </div>
@@ -430,6 +499,61 @@ function renderListItems(items: ListItemNode[], keyPrefix: string): ReactNode {
   })
 }
 
+function Spoiler({ block = false, children }: { block?: boolean; children: ReactNode }) {
+  const [revealed, setRevealed] = useState(false)
+  const Wrapper = block ? 'div' : 'span'
+  const reveal = () => setRevealed(true)
+
+  return (
+    <Wrapper className={block ? 'md-block-spoiler-wrapper' : 'md-spoiler-wrapper'}>
+      <Wrapper
+        className={block ? 'md-block-spoiler' : 'md-spoiler'}
+        data-revealed={revealed ? 'true' : undefined}
+        role={revealed ? undefined : 'button'}
+        tabIndex={revealed ? -1 : 0}
+        aria-label={revealed ? undefined : 'Mostrar spoiler'}
+        onClick={revealed ? undefined : reveal}
+        onKeyDown={revealed ? undefined : (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault()
+          reveal()
+        }}
+      >
+        <Wrapper className="md-spoiler-content" aria-hidden={!revealed} inert={!revealed}>
+          {children}
+        </Wrapper>
+      </Wrapper>
+    </Wrapper>
+  )
+}
+
+function AlertIcon({ kind }: { kind: AlertKind }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    width: '1em',
+    height: '1em',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  }
+  if (kind === 'note') {
+    return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+  }
+  if (kind === 'tip') {
+    return <svg {...common}><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>
+  }
+  if (kind === 'important') {
+    return <svg {...common}><path d="M12 3 2.8 19a1.2 1.2 0 0 0 1 1.8h16.4a1.2 1.2 0 0 0 1-1.8L12 3Z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
+  }
+  if (kind === 'warning') {
+    return <svg {...common}><path d="M8.3 2.8h7.4L21.2 8.3v7.4l-5.5 5.5H8.3l-5.5-5.5V8.3l5.5-5.5Z" /><path d="M12 8v5" /><path d="M12 16h.01" /></svg>
+  }
+  return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16h.01" /></svg>
+}
+
 function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
   return blocks.map((block, index) => {
     const key = `${keyPrefix}-${index}`
@@ -440,6 +564,22 @@ function renderBlocks(blocks: MarkdownBlock[], keyPrefix: string): ReactNode[] {
     }
     if (block.type === 'subtext') return <small key={key}>{renderInline(block.text, key)}</small>
     if (block.type === 'code') return <CopyableCodeBlock content={block.content} key={key} />
+    if (block.type === 'spoiler') {
+      return <Spoiler block key={key}>{renderBlocks(block.children, `${key}-spoiler`)}</Spoiler>
+    }
+    if (block.type === 'alert') {
+      return (
+        <div className={`md-alert md-alert-${block.kind}`} key={key} data-alert={block.kind}>
+          <div className="md-alert-title">
+            <AlertIcon kind={block.kind} />
+            {alertTitles[block.kind]}
+          </div>
+          {block.children.length ? (
+            <div className="md-alert-content">{renderBlocks(block.children, `${key}-alert`)}</div>
+          ) : null}
+        </div>
+      )
+    }
     if (block.type === 'quote') {
       return (
         <div className="md-quote" key={key}>

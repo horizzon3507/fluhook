@@ -1,3 +1,4 @@
+import { parseTimestamp } from './parseTimestamp'
 import type {
   AttachmentState,
   BuiltPayload,
@@ -6,15 +7,27 @@ import type {
   ValidationIssue,
 } from '../types'
 
+export const DEFAULT_EMBED_COLOR = '#009489'
 export const DEFAULT_WEBHOOK_BASE = 'https://fluxer.com/api/v1/webhooks'
 
 export const attachmentUploadName = (attachment: AttachmentState) => attachment.uploadName ?? attachment.file.name
+
+export const displayAttachmentName = (name: string, max = 30) => {
+  if (name.length <= max) return name
+  const dot = name.lastIndexOf('.')
+  const extension = dot > 0 && name.length - dot <= 12 ? name.slice(dot) : ''
+  const base = Array.from(extension ? name.slice(0, dot) : name)
+  const room = Math.max(8, max - extension.length - 1)
+  const head = Math.ceil(room * 0.6)
+  const tail = room - head
+  return `${base.slice(0, head).join('')}…${tail > 0 ? base.slice(-tail).join('') : ''}${extension}`
+}
 
 const emptyEmbed: Omit<EmbedState, 'id'> = {
   title: '',
   url: '',
   description: '',
-  color: '#6777f2',
+  color: DEFAULT_EMBED_COLOR,
   timestamp: '',
   authorName: '',
   authorUrl: '',
@@ -56,7 +69,6 @@ export const emptyMessage = (): MessageState => ({
 export const initialMessage = (): MessageState => ({
   ...emptyMessage(),
   content: 'olá do **fluhook**',
-  username: 'fluhook',
   embeds: [
     {
       ...createEmbed(),
@@ -139,8 +151,8 @@ export function buildEmbed(embed: EmbedState, index: number, issues: ValidationI
   if (description) output.description = description
   if (url) output.url = url
   if (timestamp) {
-    const date = new Date(timestamp)
-    if (Number.isNaN(date.getTime())) {
+    const date = parseTimestamp(timestamp)
+    if (!date) {
       issues.push({ path: `${path}.timestamp`, message: 'Data do embed inválida.' })
     } else {
       output.timestamp = date.toISOString()
@@ -182,12 +194,15 @@ export function buildEmbed(embed: EmbedState, index: number, issues: ValidationI
     }
   }
 
+  if (present(embed.footerIconUrl) && !present(embed.footerText)) {
+    issues.push({ path: `${path}.footer.text`, message: 'Escreva o texto do rodapé para usar o ícone.' })
+  }
   if (present(embed.footerText)) {
     pushLengthIssue(issues, `${path}.footer.text`, 'Rodapé', embed.footerText, 2048)
-    pushUrlIssue(issues, `${path}.footer.icon_url`, 'Ícone do rodapé', embed.footerIconUrl)
+    pushEmbedMediaUrlIssue(issues, `${path}.footer.icon_url`, 'Ícone do rodapé', embed.footerIconUrl)
     output.footer = {
       text: trim(embed.footerText),
-      ...(cleanUrl(embed.footerIconUrl) ? { icon_url: cleanUrl(embed.footerIconUrl) } : {}),
+      ...(isEmbedMediaUrl(embed.footerIconUrl) ? { icon_url: trim(embed.footerIconUrl) } : {}),
     }
   }
 
@@ -279,7 +294,7 @@ export function buildPayload(message: MessageState, attachments: AttachmentState
 
   const referencedAttachmentNames = new Set(
     message.embeds
-      .flatMap((embed) => [embed.imageUrl, embed.thumbnailUrl])
+      .flatMap((embed) => [embed.imageUrl, embed.thumbnailUrl, embed.footerIconUrl])
       .map((value) => trim(value))
       .filter((value) => value.startsWith('attachment://'))
       .map((value) => value.slice('attachment://'.length))

@@ -1,0 +1,57 @@
+{
+  "name": "@fluhook/icons",
+  "style": "duotone-filled",
+  "framework": "react",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "fluhook",
+      "label": "fluhook",
+      "group": "Marca",
+      "tags": [],
+      "component": "FluhookIcon"
+    },
+    {
+      "name": "message",
+      "label": "Mensagem",
+      "group": "Composição",
+      "tags": [],
+      "component": "MessageIcon"
+    },
+    {
+      "name": "embed",
+      "label": "Embed",
+      "group": "Composição",
+      "tags": [],
+      "component": "EmbedIcon"
+    },
+    {
+      "name": "media",
+      "label": "Mídia",
+      "group": "Composição",
+      "tags": [],
+      "component": "MediaIcon"
+    },
+    {
+      "name": "webhook",
+      "label": "Destino",
+      "group": "Entrega",
+      "tags": [],
+      "component": "WebhookIcon"
+    },
+    {
+      "name": "live-link",
+      "label": "Link vivo",
+      "group": "Entrega",
+      "tags": [],
+      "component": "LiveLinkIcon"
+    },
+    {
+      "name": "payload",
+      "label": "Código",
+      "group": "Entrega",
+      "tags": [],
+      "component": "PayloadIcon"
+    }
+  ]
+}

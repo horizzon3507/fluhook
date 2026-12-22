@@ -1,7 +1,7 @@
+import { parseTimestamp } from '../lib/parseTimestamp'
 import { useEffect, useRef, useState } from 'react'
-import { IconCalendar, IconChevronLeft, IconChevronRight, IconTrash } from '@tabler/icons-react'
+import { IconCalendar, IconChevronLeft, IconChevronRight, IconTrash } from '../DuoIcons'
 import { useClickOutside } from '../lib/useClickOutside'
-import { useFloatingPopover } from '../lib/useFloatingPopover'
 import { TextInput } from './Field'
 
 interface DateTimePickerProps {
@@ -11,21 +11,16 @@ interface DateTimePickerProps {
 
 const pad = (value: number) => String(value).padStart(2, '0')
 const toInputValue = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-const parseDate = (value: string) => {
-  const date = value ? new Date(value) : null
-  return date && !Number.isNaN(date.getTime()) ? date : null
-}
 const monthNames = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
 export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
-  const selected = parseDate(value)
+  const selected = parseTimestamp(value)
   const [open, setOpen] = useState(false)
   const [viewDate, setViewDate] = useState(() => selected ?? new Date())
   const [time, setTime] = useState(selected ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}` : '12:00')
   const root = useRef<HTMLDivElement>(null)
   useClickOutside(root, open, () => setOpen(false))
-  const popoverStyle = useFloatingPopover(root, open, 268, 320)
 
   useEffect(() => {
     if (!selected) return
@@ -51,24 +46,34 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
   const toggle = () => setOpen((current) => !current)
 
   return (
-    <div className="date-picker" ref={root}>
+    <div className="date-picker" ref={root}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+      onKeyDown={event => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault()
+          setOpen(false)
+          event.currentTarget.querySelector('button')?.focus()
+        }
+      }}>
       <div className="date-picker-control">
-        <button type="button" className="date-picker-trigger" onClick={toggle} aria-expanded={open}>
-          <IconCalendar size={15} />
-          <span>{selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(selected) : 'escolher data'}</span>
+        <button type="button" className="date-picker-trigger" onClick={toggle} aria-haspopup="dialog" aria-expanded={open}>
+          <IconCalendar size={17} />
+          <span>{selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(selected) : value ? 'Data inválida' : 'Escolher data'}</span>
         </button>
-        {selected ? (
+        {value ? (
           <button type="button" className="icon-button date-clear" onClick={() => onChange('')} aria-label="Remover data">
-            <IconTrash size={15} />
+            <IconTrash size={17} />
           </button>
         ) : null}
       </div>
       {open ? (
-        <div className="date-popover fixed-popover" style={popoverStyle}>
+        <div role="dialog" aria-label="Data e hora" className="date-popover">
           <div className="date-popover-header">
-            <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><IconChevronLeft size={15} /></button>
-            <strong>{monthNames.format(viewDate)}</strong>
-            <button type="button" className="icon-button" onClick={() => moveMonth(1)} aria-label="Próximo mês"><IconChevronRight size={15} /></button>
+            <button type="button" className="icon-button" onClick={() => moveMonth(-1)} aria-label="Mês anterior"><IconChevronLeft size={17} /></button>
+            <strong aria-live="polite">{monthNames.format(viewDate)}</strong>
+            <button type="button" className="icon-button" onClick={() => moveMonth(1)} aria-label="Próximo mês"><IconChevronRight size={17} /></button>
           </div>
           <div className="date-weekdays">
             {dayNames.map((day) => <span key={day}>{day}</span>)}
@@ -78,7 +83,9 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               <button
                 type="button"
                 key={`${viewDate.getMonth()}-${day}`}
-                className={selected && selected.getDate() === day && selected.getMonth() === viewDate.getMonth() && selected.getFullYear() === viewDate.getFullYear() ? 'date-day selected' : 'date-day'}
+                className="date-day"
+                aria-label={`${day} de ${monthNames.format(viewDate)}`}
+                aria-pressed={!!selected && selected.getDate() === day && selected.getMonth() === viewDate.getMonth() && selected.getFullYear() === viewDate.getFullYear()}
                 onClick={() => emit(new Date(viewDate.getFullYear(), viewDate.getMonth(), day))}
               >
                 {day}
@@ -86,8 +93,9 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
             ) : <span key={`empty-${index}`} />)}
           </div>
           <div className="date-time-row">
-            <span>hora</span>
+            <span>Hora</span>
             <TextInput
+              aria-label="Hora"
               value={time}
               onChange={(event) => {
                 const nextTime = event.target.value

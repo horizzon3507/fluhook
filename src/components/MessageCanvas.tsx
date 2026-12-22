@@ -1,10 +1,12 @@
+import { AttachmentName } from './AttachmentName'
 import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { IconHash, IconPaperclip, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconAttachment, IconTrash, EmbedIcon, MessageIcon } from '../DuoIcons'
+import { MessageAvatar } from './MessageAvatar'
 import { attachmentUploadName } from '../lib/payload'
 import { useAttachmentPreviewUrls } from '../lib/useAttachmentPreviewUrls'
-import type { AttachmentState, EmbedState, MessageState, PreviewTheme, ValidationIssue } from '../types'
+import type { AttachmentState, EmbedMediaKey, EmbedState, MessageState, ValidationIssue } from '../types'
 import { EditableEmbed } from './EditableEmbed'
 import { MarkdownEditable } from './MarkdownEditable'
 
@@ -12,14 +14,13 @@ interface MessageCanvasProps {
   message: MessageState
   attachments: AttachmentState[]
   issues: ValidationIssue[]
-  theme: PreviewTheme
   onMessagePatch: (patch: Partial<MessageState>) => void
   onEmbedsChange: (embeds: EmbedState[]) => void
   onEmbedChange: (embedId: string, embed: EmbedState) => void
   onEmbedRemove: (embedId: string) => void
   onInsertEmbed: (index: number) => void
   onPickFiles: () => void
-  onPickEmbedMedia: (embedId: string, key: 'imageUrl' | 'thumbnailUrl') => void
+  onPickEmbedMedia: (embedId: string, key: EmbedMediaKey) => void
   onAttachmentPatch: (id: string, patch: Partial<AttachmentState>) => void
   onAttachmentRemove: (id: string) => void
 }
@@ -47,10 +48,10 @@ function InsertBlockRow({
   return (
     <div className="canvas-insert-row">
       <button type="button" onClick={() => onInsertEmbed(index)} disabled={disabled}>
-        <IconPlus size={13} /> embed
+        <EmbedIcon size={16} /> Embed
       </button>
       <button type="button" onClick={onPickFiles}>
-        <IconPaperclip size={13} /> anexo
+        <IconAttachment size={17} /> Anexo
       </button>
     </div>
   )
@@ -60,7 +61,6 @@ export function MessageCanvas({
   message,
   attachments,
   issues,
-  theme,
   onMessagePatch,
   onEmbedsChange,
   onEmbedChange,
@@ -97,17 +97,15 @@ export function MessageCanvas({
   const embedCountIssue = issues.filter((issue) => issue.path === 'embeds')
 
   return (
-    <section className={`canvas-panel preview-theme-${theme}`} aria-label="Canvas editável da mensagem">
+    <section className="canvas-panel" aria-label="Canvas editável da mensagem">
       <div className="preview-topbar canvas-topbar">
-        <IconHash size={17} />
-        <span>geral</span>
+        <MessageIcon size={20} data-icon-state="active" />
+        <span>Mensagem</span>
       </div>
 
       <div className="chat-canvas editable-chat-canvas">
         <div className="message-row">
-          <div className="avatar-preview">
-            {message.avatarUrl.trim() ? <img src={message.avatarUrl} alt="" /> : <span>{name.slice(0, 1).toUpperCase()}</span>}
-          </div>
+          <MessageAvatar name={name} url={message.avatarUrl.trim()} />
           <div className="message-body canvas-message-body">
             <div className="message-meta">
               <strong>{name}</strong>
@@ -121,7 +119,6 @@ export function MessageCanvas({
               onChange={(content) => onMessagePatch({ content })}
               placeholder="Escreva a mensagem com markdown do Fluxer…"
               ariaLabel="Texto da mensagem"
-              rows={message.content.length > 180 ? 7 : 4}
             />
             <CanvasIssues issues={contentIssues} />
 
@@ -130,8 +127,8 @@ export function MessageCanvas({
                 {attachments.map((attachment, index) => (
                   <div className="canvas-attachment" key={attachment.id}>
                     <div className="attachment-file-chip">
-                      <IconPaperclip size={14} />
-                      <span>{attachmentUploadName(attachment)}</span>
+                      <IconAttachment size={17} />
+                      <AttachmentName name={attachmentUploadName(attachment)} />
                       <small>{Math.max(1, Math.ceil(attachment.file.size / 1024))} KB</small>
                     </div>
                     <input
@@ -141,7 +138,7 @@ export function MessageCanvas({
                       aria-label={`Texto alternativo do anexo ${index + 1}`}
                     />
                     <button type="button" className="canvas-icon-button danger" onClick={() => onAttachmentRemove(attachment.id)} aria-label={`Remover ${attachmentUploadName(attachment)}`}>
-                      <IconTrash size={14} />
+                      <IconTrash size={17} />
                     </button>
                   </div>
                 ))}

@@ -1,3 +1,5 @@
+export type EmbedMediaKey = 'imageUrl' | 'thumbnailUrl' | 'footerIconUrl'
+
 export interface EmbedFieldState {
   id: string
   name: string
@@ -30,7 +32,7 @@ export interface AttachmentState {
   description: string
   uploadName?: string
   embedId?: string
-  mediaKey?: 'imageUrl' | 'thumbnailUrl'
+  mediaKey?: EmbedMediaKey
 }
 
 export type MentionParse = 'users' | 'roles' | 'everyone'

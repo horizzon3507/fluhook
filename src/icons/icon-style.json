@@ -1,0 +1,22 @@
+{
+  "name":"duotone-filled", "prefix":"fh", "grid":24, "live":20, "paint":"fill", "minBar":2,
+  "stroke":{"width":2,"linecap":"round","linejoin":"round"}, "radius":{"outer":3,"inner":1.25},
+  "tones":{"detail":{"fallbackOpacity":1},"body":{"fallbackOpacity":0.4}},
+  "sizes":[16,20,24], "primaryCheck":true, "darkMode":"class", "darkSelector":[".home",".canvas-composer",".dark"],
+  "palette":{
+    "dark":{
+      "default":{"detail":{"token":"--neutral-5","hex":"#aaacb4"},"body":"#525461"},
+      "hover":{"detail":{"token":"--neutral-1","hex":"#f2f3f8"},"body":"#656979"},
+      "active":{"detail":{"token":"--indigo-5","hex":"#92a6fd"},"body":{"token":"--indigo-10","hex":"#3d38c2"}},
+      "disabled":{"detail":"#737584","body":"#363740"}
+    },
+    "light":{"default":{"detail":"#515362","body":"#c8cad6"},"active":{"detail":"#4641d9","body":"#c4ccff"},"hover":{"detail":"#1f2025","body":"#aaacb4"},"disabled":{"detail":"#90919a","body":"#dadbe2"}}
+  },
+  "context":{"font":"Radio Canada Big, sans-serif","radius":12,"brand":"#535aeb","onBrand":"#ffffff","surface":"#ffffff","sidebar":"#f2f3f8","text":"#101114","border":"#dedfe5","surfaceDark":"#101114","sidebarDark":"#1f2025","textDark":"#f2f3f8","borderDark":"#2c2d34"},
+  "rationale":[
+    {"decision":"24 / 20, 2 px, 16–24 px","because":"Match Tabler scale and preserve small controls","source":"src/Composer.tsx:397"},
+    {"decision":"Two filled tones, 40% secondary","because":"Requested duotone with readable primary shape and no outlines","source":"public/logo.svg:2"},
+    {"decision":"3 px corners and round ends","because":"Scale the panel curvature to a 24 unit grid","source":"src/index.css:344"},
+    {"decision":"Dark neutrals and indigo active state","because":"Keep the editor dark and reserve indigo for emphasis","source":"src/index.css:23"}
+  ]
+}

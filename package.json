@@ -1,7 +1,7 @@
 {
   "name": "fluhook",
   "private": true,
-  "version": "1.4.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "test": "playwright test",
@@ -16,7 +16,6 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fluxerjs/util": "^3.5.0",
-    "@tabler/icons-react": "^3.55.0",
     "@vitejs/plugin-react": "latest",
     "react": "latest",
     "react-dom": "latest",

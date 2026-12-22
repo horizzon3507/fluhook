@@ -1,10 +1,10 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
-const mediaUploadChooser = async (page: Page, embed: Locator, name: 'imagem' | 'miniatura') => {
+const mediaUploadChooser = async (page: Page, embed: Locator, name: 'Imagem' | 'Miniatura' | 'Ícone do rodapé') => {
   const chooser = page.waitForEvent('filechooser')
   await embed.getByRole('button', { name, exact: true }).click()
-  await embed.getByRole('button', { name: 'enviar arquivo', exact: true }).click()
+  await embed.getByRole('button', { name: 'Enviar arquivo', exact: true }).click()
   return chooser
 }
 
@@ -34,7 +34,8 @@ test('canvas edits update payload and downloaded JSON', async ({ page }) => {
   const pythonFile = await downloadedPython
   expect(pythonFile.suggestedFilename()).toBe('fluhook-fluxer.py')
   expect(await readFile((await pythonFile.path())!, 'utf8')).toContain('execute_webhook')
-  await expect(text).toContainText('Mensagem de teste sem envio')
+  await expect(text).toHaveValue('Mensagem de teste **sem envio**')
+  await expect(page.locator('.compact-preview')).toContainText('Mensagem de teste sem envio')
 
   await page.getByLabel(/Título do embed 1/).fill('t'.repeat(257))
   await expect(page.locator('.canvas-embed').first().locator('.inline-issues')).toContainText('Título do embed passa de 256 caracteres')
@@ -70,14 +71,12 @@ test('contextual embed settings, insertion and ordering update the payload', asy
   expect(payload.embeds[1].fields.map((field: { name: string }) => field.name)).toEqual(['Ambiente', 'Duração'])
 })
 
-test('direct embed color, media link choice and toolbar error placement work', async ({ page }) => {
+test('direct embed color, media link choice and empty webhook state work', async ({ page }) => {
   await page.goto('/app')
   await expect(page.getByText('canvas editável', { exact: true })).toHaveCount(0)
 
-  const validation = page.locator('summary.send-feedback.error').first()
-  const clear = page.getByRole('button', { name: /limpar/ })
-  await expect(validation).toContainText('Cole a URL do webhook')
-  expect((await validation.boundingBox())!.x).toBeLessThan((await clear.boundingBox())!.x)
+  await expect(page.locator('.send-feedback-details')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Enviar webhook' })).toBeDisabled()
 
   const first = page.locator('.canvas-embed').first()
   const embedBox = (await first.boundingBox())!
@@ -85,12 +84,12 @@ test('direct embed color, media link choice and toolbar error placement work', a
   await expect(first.locator('.color-popover')).toBeVisible()
   await first.getByRole('button', { name: /Mudar cor do embed 1/ }).click()
 
-  await first.getByRole('button', { name: 'imagem', exact: true }).click()
-  await expect(first.getByRole('button', { name: 'inserir link', exact: true })).toBeVisible()
-  await expect(first.getByRole('button', { name: 'enviar arquivo', exact: true })).toBeVisible()
-  await first.getByRole('button', { name: 'inserir link', exact: true }).click()
+  await first.getByRole('button', { name: 'Imagem', exact: true }).click()
+  await expect(first.getByRole('button', { name: 'Inserir link', exact: true })).toBeVisible()
+  await expect(first.getByRole('button', { name: 'Enviar arquivo', exact: true })).toBeVisible()
+  await first.getByRole('button', { name: 'Inserir link', exact: true }).click()
   await first.getByLabel('Link da imagem').fill('https://example.com/capa.png')
-  await first.getByRole('button', { name: 'aplicar', exact: true }).click()
+  await first.getByRole('button', { name: 'Aplicar', exact: true }).click()
 
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image.url).toBe('https://example.com/capa.png')
@@ -102,7 +101,7 @@ test('compact preview mirrors the canvas and owns the theme toggle', async ({ pa
   await expect(preview).toBeVisible()
   await expect(preview).toContainText('Deploy concluído')
   await expect(preview.getByLabel(/Título do embed/)).toHaveCount(0)
-  await expect(preview.getByRole('button', { name: 'imagem', exact: true })).toHaveCount(0)
+  await expect(preview.getByRole('button', { name: 'Imagem', exact: true })).toHaveCount(0)
 
   await page.getByLabel(/Título do embed 1/).fill('Título limpo')
   await expect(preview).toContainText('Título limpo')
@@ -115,6 +114,7 @@ test('compact preview mirrors the canvas and owns the theme toggle', async ({ pa
 test('mobile feedback popover stays inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 })
   await page.goto('/app')
+  await page.getByLabel('URL do webhook', { exact: false }).fill('invalida')
   const details = page.locator('.send-feedback-details').first()
   await details.locator('summary').click()
   const popover = page.locator('.send-feedback-popover').first()
@@ -128,7 +128,8 @@ test('clear keeps the webhook target without an example action', async ({ page }
   await page.goto('/app')
   await expect(page.getByRole('button', { name: 'exemplo', exact: true })).toHaveCount(0)
   await page.getByLabel('URL do webhook', { exact: false }).fill('https://fluxer.com/api/v1/webhooks/123456789012345678/token-de-teste')
-  await page.getByRole('button', { name: /limpar/ }).click()
+  await page.getByRole('button', { name: /limpar/i }).click()
+  await page.getByRole('button', { name: 'Limpar mensagem', exact: true }).click()
   await expect(page.getByLabel('Texto da mensagem')).toHaveValue('')
   await expect(page.locator('.canvas-embed')).toHaveCount(0)
   await expect(page.getByLabel('URL do webhook', { exact: false })).toHaveValue('https://fluxer.com/api/v1/webhooks/123456789012345678/token-de-teste')
@@ -166,7 +167,8 @@ test('blank markdown keeps focus, inline fields drag horizontally and bottom pop
   await bottomEmbed.getByRole('button', { name: /Configurar embed 6/ }).click()
   await expect(menu).not.toBeVisible()
 
-  await page.getByRole('button', { name: /limpar/ }).click()
+  await page.getByRole('button', { name: /limpar/i }).click()
+  await page.getByRole('button', { name: 'Limpar mensagem', exact: true }).click()
   const text = page.getByLabel('Texto da mensagem')
   await text.click()
   await text.pressSequentially('abc')
@@ -178,10 +180,10 @@ test('embed media buttons attach local image and thumbnail', async ({ page }) =>
   const first = page.locator('.canvas-embed').first()
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
-  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'Imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
   await expect(first.locator('.preview-image-frame img')).toBeVisible()
 
-  await (await mediaUploadChooser(page, first, 'miniatura')).setFiles({ name: 'mini.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'Miniatura')).setFiles({ name: 'mini.png', mimeType: 'image/png', buffer: png })
   await expect(first.locator('.preview-thumbnail')).toBeVisible()
 
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
@@ -195,13 +197,14 @@ test('replacing or deleting embed media keeps attachments in sync', async ({ pag
   const first = page.locator('.canvas-embed').first()
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
-  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'Imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
 
-  await first.getByRole('button', { name: /Configurar embed 1/ }).click()
-  await first.getByLabel('Miniatura do embed').fill('attachment://capa.png')
-  await first.getByRole('button', { name: /Configurar embed 1/ }).click()
+  await first.getByRole('button', { name: 'Miniatura', exact: true }).click()
+  await first.getByRole('button', { name: 'Inserir link' }).click()
+  await first.getByLabel('Link da miniatura').fill('attachment://capa.png')
+  await first.getByRole('button', { name: 'Aplicar' }).click()
 
-  await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
+  await (await mediaUploadChooser(page, first, 'Imagem')).setFiles({ name: 'nova.png', mimeType: 'image/png', buffer: png })
 
   let payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
   expect(payload.embeds[0].image.url).toBe('attachment://nova.png')
@@ -225,7 +228,7 @@ test('media picker rejects unsupported images and attachment names stay unique',
   const first = page.locator('.canvas-embed').first()
   const bytes = Buffer.from('teste')
 
-  const mediaPicker = await mediaUploadChooser(page, first, 'imagem')
+  const mediaPicker = await mediaUploadChooser(page, first, 'Imagem')
   expect(await mediaPicker.element().getAttribute('accept')).toContain('.png')
   expect(await mediaPicker.element().evaluate((input) => (input as HTMLInputElement).multiple)).toBe(false)
   await mediaPicker.setFiles({ name: 'vetor.svg', mimeType: 'image/svg+xml', buffer: bytes })
@@ -254,7 +257,7 @@ test('same-name media replacement keeps the original path in exported code', asy
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
   for (let index = 0; index < 2; index += 1) {
-    await (await mediaUploadChooser(page, first, 'imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
+    await (await mediaUploadChooser(page, first, 'Imagem')).setFiles({ name: 'capa.png', mimeType: 'image/png', buffer: png })
   }
 
   const payload = JSON.parse((await page.locator('.json-panel pre').first().textContent())!)
@@ -284,5 +287,131 @@ test('restored duplicate attachment names do not block sending without embed ref
 
   await page.goto(`/app#/composer/${encoded}`)
   await page.getByPlaceholder('https://fluxer.com/api/v1/webhooks/…').fill('https://fluxer.com/api/v1/webhooks/123/token')
-  await expect(page.getByRole('button', { name: /enviar webhook/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /enviar webhook/i })).toBeEnabled()
+})
+
+test('editor shortcuts preserve the draft and Escape restores focus in nested controls', async ({ page }) => {
+  await page.goto('/app')
+  await expect(page.locator('.share-copy-button')).toBeEnabled()
+  const url = page.url()
+  await page.keyboard.press('Tab')
+  const jumps = page.getByRole('navigation', { name: 'Atalhos do editor' })
+  await expect(jumps.getByRole('button', { name: 'Mensagem' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#destino')).toBeFocused()
+  await expect(page).toHaveURL(url)
+
+  const trigger = page.getByRole('button', { name: 'Configurar embed 1' })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const panel = page.getByRole('dialog', { name: 'Configurações do embed 1' })
+  await expect(panel).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(panel.getByRole('button', { name: 'Fechar configurações' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Cor hexadecimal')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel.getByRole('button', { name: 'Escolher cor do embed' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+
+  const image = page.getByRole('button', { name: 'Imagem', exact: true })
+  await image.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Inserir link' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(image).toBeFocused()
+})
+
+test('editor keeps the share link available when clipboard access fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: () => Promise.reject(new Error('Denied')),
+    } })
+  })
+  await page.goto('/app')
+  await page.getByRole('button', { name: 'Copiar link vivo' }).click()
+  await expect(page.locator('#destino [role=status]')).toContainText('Não foi possível copiar')
+  await expect(page.getByLabel('Selecione o link manualmente')).toHaveValue(page.url())
+})
+
+test('footer icon accepts an upload and releases it when replaced by a link', async ({ page }) => {
+  await page.goto('/app')
+  const embed = page.locator('.canvas-embed').first()
+  const chooser = await mediaUploadChooser(page, embed, 'Ícone do rodapé')
+  await chooser.setFiles({
+    name: 'icone.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+  })
+  const output = page.locator('.json-panel pre')
+  await expect(output).toContainText('attachment://icone.png')
+  await expect(page.locator('.preview-footer img')).toHaveAttribute('src', /^blob:/)
+  await embed.getByRole('button', { name: 'Ícone do rodapé', exact: true }).click()
+  await embed.getByRole('button', { name: 'Inserir link' }).click()
+  await embed.getByLabel('Link do ícone do rodapé').fill('https://example.com/logo.png')
+  await embed.getByRole('button', { name: 'Aplicar' }).click()
+  const payload = JSON.parse((await output.textContent())!)
+  expect(payload.embeds[0].footer.icon_url).toBe('https://example.com/logo.png')
+  expect(payload.attachments).toBeUndefined()
+})
+
+test('editor ocean covers the viewport without pushing the toolbar down', async ({ page }) => {
+  await page.goto('/app')
+  for (const viewport of [{ width: 1920, height: 970 }, { width: 390, height: 740 }]) {
+    await page.setViewportSize(viewport)
+    const ocean = page.locator('.editor-ocean')
+    await expect(ocean).toHaveCSS('position', 'fixed')
+    expect(await ocean.boundingBox()).toEqual({ x: 0, y: 0, ...viewport })
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height)
+    expect((await page.locator('.composer-toolbar').boundingBox())!.y).toBeLessThan(32)
+  }
+})
+
+test('webhook identity stays out of the payload and each override clears independently', async ({ page }) => {
+  const id = '123456789012345678'
+  const endpoint = `https://fluxer.com/api/v1/webhooks/${id}/token-de-teste`
+  await page.route(endpoint, route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: { id, name: 'Equipe', avatar: 'foto' },
+  }))
+  await page.route('https://fluxerusercontent.com/**', route => route.fulfill({ path: 'public/logo.svg' }))
+  await page.goto('/app')
+  const username = page.getByLabel('Nome por mensagem', { exact: false })
+  const avatar = page.getByLabel('Avatar por mensagem', { exact: true })
+  const names = page.locator('.message-meta strong')
+  const photos = page.locator('.avatar-preview img')
+  const output = page.locator('.json-panel pre')
+  await expect(username).toHaveValue('')
+  await page.getByLabel('URL do webhook', { exact: false }).fill(endpoint)
+  await expect(names).toHaveText(['Equipe', 'Equipe'])
+  await expect(photos).toHaveCount(2)
+  await expect(output).not.toContainText('"username"')
+  await expect(output).not.toContainText('"avatar_url"')
+  await username.fill('Manual')
+  await expect(names).toHaveText(['Manual', 'Manual'])
+  await expect(photos.first()).toHaveAttribute('src', /avatars.*foto/)
+  await avatar.fill(new URL('/logo.svg', page.url()).href)
+  await username.fill('')
+  await expect(names).toHaveText(['Equipe', 'Equipe'])
+  await expect(photos.first()).toHaveAttribute('src', /logo.svg/)
+  await avatar.fill('')
+  await expect(photos.first()).toHaveAttribute('src', /avatars.*foto/)
+  await page.getByLabel('URL do webhook', { exact: false }).fill('')
+  await expect(photos).toHaveCount(0)
+})
+
+test('avatar file becomes a fetchable thumbnail without a message attachment', async ({ page }) => {
+  await page.goto('/app')
+  const picker = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Enviar avatar' }).click()
+  await (await picker).setFiles('public/social-card.png')
+  await expect(page.locator('.avatar-preview img')).toHaveCount(2)
+  await expect.poll(() => page.locator('.avatar-preview img').first().evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  const payload = JSON.parse((await page.locator('.json-panel pre').textContent())!)
+  expect(payload.avatar_url).toContain('/avatar/')
+  expect(payload.avatar_url.length).toBeLessThanOrEqual(2048)
+  expect(payload.attachments).toBeUndefined()
 })

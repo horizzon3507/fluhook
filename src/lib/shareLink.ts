@@ -1,5 +1,5 @@
 import { attachmentUploadName, createEmbed, createField, initialMessage } from './payload'
-import type { AttachmentState, EmbedState, MessageState, PreviewTheme } from '../types'
+import type { AttachmentState, EmbedMediaKey, EmbedState, MessageState, PreviewTheme } from '../types'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -15,7 +15,7 @@ interface SharedAttachment {
   data: string
   uploadName?: string
   embedId?: string
-  mediaKey?: 'imageUrl' | 'thumbnailUrl'
+  mediaKey?: EmbedMediaKey
 }
 
 interface SharedState {
@@ -169,7 +169,7 @@ export function decodeShareState(hash = window.location.hash): DecodedShareState
         }),
         ...(typeof attachment.uploadName === 'string' ? { uploadName: attachment.uploadName } : {}),
         ...(typeof attachment.embedId === 'string' ? { embedId: attachment.embedId } : {}),
-        ...(attachment.mediaKey === 'imageUrl' || attachment.mediaKey === 'thumbnailUrl' ? { mediaKey: attachment.mediaKey } : {}),
+        ...(attachment.mediaKey === 'imageUrl' || attachment.mediaKey === 'thumbnailUrl' || attachment.mediaKey === 'footerIconUrl' ? { mediaKey: attachment.mediaKey } : {}),
       }))
 
     return {

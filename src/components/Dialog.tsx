@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { IconX } from '@tabler/icons-react'
+import { IconX } from '../DuoIcons'
 
 interface DialogProps {
   open: boolean

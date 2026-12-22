@@ -12,18 +12,16 @@ export function useFloatingPopover(
     const rect = root.current?.getBoundingClientRect()
     if (!rect) return
 
-    const viewportWidth = window.innerWidth
-    const viewportHeight = window.innerHeight
-    const popoverWidth = Math.min(width, viewportWidth - 16)
-    const maxHeight = Math.max(180, viewportHeight - 16)
-    const left = Math.max(8, Math.min(rect.left, viewportWidth - popoverWidth - 8))
-    const below = rect.bottom + 8
-    const above = rect.top - height - 8
-    let top = below
-
-    if (below + height > viewportHeight - 8 && above >= 8) top = above
-    else top = Math.min(below, viewportHeight - height - 8)
-    top = Math.max(8, top)
+    const canvas = root.current?.closest('.editable-chat-canvas')?.getBoundingClientRect()
+    const workspace = root.current?.closest('.workspace-layout')?.getBoundingClientRect()
+    const start = Math.max(0, canvas?.left ?? 0) + 6
+    const end = Math.min(window.innerWidth, canvas?.right ?? window.innerWidth) - 6
+    const upper = Math.max(0, workspace?.top ?? 0, canvas?.top ?? 0) + 6
+    const lower = Math.min(window.innerHeight, canvas?.bottom ?? window.innerHeight) - 6
+    const popoverWidth = Math.min(width, end - start)
+    const maxHeight = Math.max(40, lower - upper)
+    const left = Math.max(start, Math.min(rect.right + 4, end - popoverWidth))
+    const top = Math.max(upper, Math.min(rect.top + 8, lower - height))
 
     setStyle({
       position: 'fixed',
